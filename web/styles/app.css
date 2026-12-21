@@ -39,11 +39,30 @@ h1,h2,h3{margin:0;font-weight:600;overflow-wrap:break-word;min-width:0}
 .check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .check input{margin-top:6px;accent-color:var(--accent);width:18px;height:18px}
 /* learn */
-.learn{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:32px 22px 96px}
-.side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:15px}
+.learn-bar{display:flex;align-items:center;gap:14px;max-width:1840px;margin:0 auto;padding:14px 22px 0}
+/* One grid for every lesson page so the reading column never jumps: [toc] [article] [animation] */
+.learn-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;max-width:1840px;margin:0 auto;padding:12px 22px 96px}
+.learn-wrap .article{max-width:860px;width:100%;margin:0;min-width:0}
+.lesson-col{min-width:0;order:-1}.lesson-col .btn{margin-top:12px}
+@media (min-width:1100px){
+  .learn-wrap{grid-template-columns:minmax(0,860px) minmax(520px,clamp(520px,34vw,720px));justify-content:center;align-items:start}
+  .learn-wrap .article{grid-column:1;grid-row:1}
+  .lesson-col{grid-column:2;grid-row:1;order:0;position:sticky;top:64px}
+}
+@media (min-width:1480px){
+  .learn-wrap.docked{grid-template-columns:260px minmax(0,860px) clamp(520px,34vw,720px)}
+  .learn-wrap.docked .side{grid-column:1;grid-row:1;position:sticky;top:64px;left:auto;bottom:auto;width:auto;max-height:calc(100vh - 80px);padding:0 10px 0 0;background:none;border:0;box-shadow:none;transform:none;visibility:visible;transition:none;z-index:auto}
+  .learn-wrap.docked .article{grid-column:2}
+  .learn-wrap.docked .lesson-col{grid-column:3}
+}
+/* table of contents drawer */
+.side{position:fixed;z-index:60;top:48px;bottom:0;left:0;width:min(340px,86vw);overflow:auto;padding:18px 20px 32px;font-size:15px;background:var(--bg);border-right:1px solid var(--line);box-shadow:8px 0 32px rgba(0,0,0,.18);transform:translateX(-102%);visibility:hidden;transition:transform var(--t-ui) var(--ease),visibility 0s linear var(--t-ui)}
+.side.open{transform:none;visibility:visible;transition:transform var(--t-ui) var(--ease)}
+.toc-backdrop{position:fixed;z-index:55;inset:48px 0 0 0;background:rgba(0,0,0,.4)}
 .side details{margin-bottom:6px}.side summary{cursor:pointer;font-weight:600;padding:6px 0}
 .side a{display:block;color:var(--text-2);padding:4px 0 4px 12px;border-left:2px solid var(--line)}
 .side a[aria-current]{color:var(--accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.side,.side.open{transition:none}}
 .article h1{font-size:clamp(30px,4.5vw,48px);letter-spacing:-.02em;margin:8px 0 20px}
 .crumb{color:var(--text-2);font-size:14px}
 .article p,.article li{max-width:68ch}
@@ -76,7 +95,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}dialog input,dialog select{font:inher
 /* reveal */
 [data-reveal]{opacity:0;transform:translateY(24px);transition:opacity var(--t-reveal) var(--ease),transform var(--t-reveal) var(--ease);transition-delay:calc(var(--i,0)*60ms)}
 [data-reveal].is-in{opacity:1;transform:none}
-@media (max-width:860px){.learn{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.pair{grid-template-columns:1fr}.grades{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){.pair{grid-template-columns:1fr}.grades{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.nav-in{gap:12px;padding:0 12px;font-size:13px;overflow-x:auto;scrollbar-width:none}.nav-in::-webkit-scrollbar{display:none}.nav-in>*{flex:none;white-space:nowrap}.nav-in .brand{font-size:0}.nav-in .brand::before{content:"JIS";font-size:14px;font-weight:700}.nav-in .grow{display:none}.nav-in #theme{margin-left:auto}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}[data-reveal]{opacity:1;transform:none;transition:none}.bar>i,.btn{transition:none}}
 .lesson-page{padding-top:32px;padding-bottom:96px}.lesson-page h1{font-size:clamp(30px,4.5vw,52px);letter-spacing:-.02em;margin:6px 0 24px}
