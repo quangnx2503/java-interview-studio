@@ -272,3 +272,248 @@
 - *What should stay out of the gateway?* → Business logic. It handles cross-cutting concerns such as routing, authentication, rate limiting and TLS, otherwise it becomes a bottleneck and a monolith.
 - *What is the risk of a gateway?* → It is a single entry point: it must be highly available, scaled horizontally, and kept fast.
 - *Gateway vs BFF?* → A gateway is generic for all clients. A backend-for-frontend is tailored to one client type (web, mobile) and shapes responses for it.
+
+### hashmap-hoat-dong-the-nao
+- *Why can two different keys have the same hashCode?* → `hashCode()` is an `int`, so there are only 2^32 possible values while the number of possible keys is unlimited, so collisions are unavoidable (the pigeonhole principle). For example `"Aa"` and `"BB"` both hash to 2112. Even different hashes can land in the same bucket, because the index uses only the low bits: `hash & (n - 1)`. That is why HashMap always confirms the key with `equals` inside the bucket.
+- *Why is the default load factor 0.75?* → It is a trade-off between memory and speed. A lower value wastes space on empty buckets; a higher value makes buckets longer and lookups slower. At 0.75 the expected bucket length stays well below one.
+- *Why does HashMap allow one null key?* → `null` gets hash 0 and always goes to bucket 0, so it needs no `hashCode()` call. ConcurrentHashMap forbids null because `get` returning null could not tell "missing" from "mapped to null" without a race.
+
+### hashmap-hashtable-va-concurrenthashmap-khac-gi-nhau
+- *What can go wrong when two threads write a plain HashMap?* → Updates can be lost, size can be wrong, and a concurrent resize can corrupt the bucket links. Before Java 8 that could even create a cycle and an infinite loop in `get`.
+- *Why does ConcurrentHashMap not allow null keys or values?* → In a concurrent map `get(k) == null` would be ambiguous: missing, or mapped to null? Checking with `containsKey` afterwards is not atomic, so null is simply forbidden.
+
+### concurrentmodificationexception-va-fail-fast
+- *How does the iterator detect the change?* → The collection increments `modCount` on every structural change. The iterator stores the value when it is created and compares it on each `next()`; a mismatch throws.
+- *Why does iterator.remove() not throw?* → It removes the element and updates the iterator's expected count at the same time, so the iterator stays consistent with the collection.
+- *Is fail-fast a thread-safety guarantee?* → No. It is best-effort and can miss races. For concurrent use choose `ConcurrentHashMap` (weakly consistent iterators) or `CopyOnWriteArrayList` (iterates over a snapshot, good when reads far outnumber writes).
+- *Why can removing in a for-each loop sometimes not throw?* → If you remove the second-to-last element, `hasNext()` returns false before the check runs, so the loop just ends silently and skips the last element. That is why you should never rely on the exception.
+
+### arraylist-va-linkedlist
+- *Why is ArrayList usually faster even for inserts in the middle?* → Shifting elements is a single memory copy over contiguous data that the CPU cache handles well, while LinkedList must chase pointers node by node to find the position, with a cache miss at almost every step.
+
+### hashset-linkedhashset-treeset-va-hashmap-linkedhashmap-treem
+- *Why is TreeMap O(log n) and not O(1)?* → It keeps keys sorted in a red-black tree, a balanced binary search tree whose height stays about log n. The ordering is what buys range queries such as `subMap`, `headMap` and `floorKey`.
+
+### synchronized-volatile-reentrantlock-va-atomic
+- *Why is count++ not atomic?* → It is three steps: read, add one, write back. Two threads can read the same value and both write value + 1, so one increment is lost.
+- *Why is volatile enough for a stop flag but not for a counter?* → A flag is a single write read by others, so visibility is all that is needed. A counter needs read-modify-write as one step, which volatile does not provide.
+
+### thread-pool-va-executorservice
+- *Why reuse threads instead of creating one per task?* → A platform thread maps to an OS thread with its own stack (often about 1 MB) and costly creation. Reusing a bounded set also caps concurrency, so load spikes queue up instead of exhausting memory and CPU.
+- *Why does the pool fill the queue before adding threads beyond core size?* → The design assumes core threads are enough for steady load and the queue absorbs short bursts. Extra threads are a last resort when the queue is full. With an unbounded queue the max size is never reached.
+
+### completablefuture
+- *Why is CompletableFuture better than a plain Future?* → A `Future` can only be checked or blocked on with `get()`. CompletableFuture can be chained, combined and given error handling and timeouts without blocking a thread at each step.
+
+### bo-nho-jvm-va-gc
+- *Why does GC stop the application at all?* → To find live objects safely the collector needs a consistent view of references. Modern collectors do most work concurrently and pause only briefly at safepoints; ZGC keeps pauses around a millisecond.
+- *Can Java leak memory if GC exists?* → Yes. GC frees only unreachable objects. Anything still referenced, such as a growing static map, an unbounded cache, listeners never removed or ThreadLocal values in pooled threads, stays forever.
+
+### vi-sao-string-bat-bien-immutable
+- *How is String made immutable?* → The class is `final`, the internal `byte[]` is `private final` and never exposed, and every method that seems to modify returns a new String.
+- *Why does immutability matter for security?* → Strings carry file paths, URLs, class names and SQL. If they were mutable, code could validate a value and then have it changed by another reference before it is used.
+- *Why can the hash code be cached?* → The content never changes, so the hash computed the first time stays correct. That makes String a fast HashMap key.
+- *What does the String pool save, and what does intern() do?* → Equal literals share one object, so many repeated strings cost memory once. `intern()` returns the pooled copy, which can reduce memory for many duplicate values but costs a lookup.
+
+### string-stringbuilder-va-stringbuffer
+- *Why is += on a String in a loop O(n squared)?* → Each iteration creates a new String and copies all characters so far, so the total copied grows with the square of the length. StringBuilder appends into a buffer that grows by doubling, so the total is linear.
+
+### checked-va-unchecked-exception
+- *Why do many teams avoid checked exceptions in modern Java?* → They force every layer to declare or wrap them, leak implementation details into signatures, and do not work with lambdas and streams. Unchecked exceptions with one central handler keep code simpler.
+
+### stream-api
+- *Why is a stream usable only once?* → A stream is a one-pass view over its source, not a container. It may be reading a file or a generator that cannot be rewound, so after a terminal operation it is closed; create a new stream from the source instead.
+
+### threadlocal-va-ro-ri-bo-nho
+- *Why is the key of ThreadLocalMap a weak reference but the value is not?* → If the ThreadLocal object is no longer used, the weak key lets it be collected. The value is still strongly referenced by the thread's map until the entry is cleaned, which is exactly the leak that `remove()` prevents.
+
+### solid
+- *Why does SOLID matter in a Spring service?* → It keeps change local: a new rule becomes a new bean implementing an interface instead of another branch in a big class, and constructor-injected interfaces make unit tests easy with mocks.
+- *When is applying SOLID over-engineering?* → When every class gets an interface with one implementation and no second one is likely. Add the abstraction when a second variant or a test seam actually needs it.
+
+### design-pattern-hay-hoi
+- *Why prefer composition over inheritance?* → Inheritance ties the subclass to the parent's internals and fixes the behavior at compile time. Composition (Strategy, Decorator) lets you combine and swap behaviors at runtime and test each part alone.
+
+### ioc-va-dependency-injection
+- *Why is it called inversion of control?* → Normally your code controls creating and finding its dependencies. With IoC that control is inverted: the framework creates objects and calls your code, the "Hollywood principle": do not call us, we will call you.
+
+### bean-scope-va-singleton-co-thread-safe-khong
+- *Why is singleton the default scope?* → Most beans are stateless services, so one shared instance saves memory and creation time, and the container can fully manage and proxy it.
+
+### aop-va-proxy
+- *Why does Spring use proxies instead of weaving bytecode like AspectJ?* → Proxies need no special compiler or agent and work with plain Java, which covers most needs such as transactions. AspectJ weaving can advise self-calls, private methods and field access, but adds build complexity.
+
+### n-1-query-trong-jpa-hibernate
+- *Why does N+1 often go unnoticed until production?* → With a few rows in development the extra queries are fast. With real data the count grows with the result size, and each query adds a network round-trip, so a page that ran 10 queries now runs 1,000.
+
+### xu-ly-loi-tap-trung
+- *Why not return the exception message directly to the client?* → Internal messages can leak SQL, class names or data. Return a stable error code and a safe message, log the details with a trace id, and let the client use the code.
+
+### spring-security-voi-jwt
+- *How does the server verify a JWT without a database?* → The token carries header, claims and a signature. The server recomputes or verifies the signature with its secret (HS256) or the issuer's public key (RS256). If any claim was changed, the signature no longer matches.
+
+### luong-request-trong-spring-mvc
+- *Why have a single front controller?* → One entry point lets the framework apply mapping, conversion, validation, interceptors and error handling the same way for every endpoint, instead of each servlet doing it differently.
+
+### vong-doi-entity-jpa-lazy-loading-va-dirty-checking
+- *Why does dirty checking cost memory and CPU?* → Hibernate keeps a snapshot copy of every managed entity and compares all of them at flush. Loading thousands of entities in one transaction makes flush slow; use read-only transactions or projections for large reads.
+
+### synchronized-volatile-reentrantlock-atomicinteger
+- *Why is a volatile flag correct for stopping a thread?* → Only one thread writes it and others just need to see the new value, which volatile guarantees. Without volatile the loop may keep reading a cached false forever.
+- *Why use tryLock with a timeout?* → So a thread does not wait forever: if it cannot get the lock in time it gives up, logs or retries, which also breaks potential deadlocks.
+- *When does AtomicInteger become slow?* → Under heavy contention many CAS attempts fail and retry. `LongAdder` spreads updates across cells and is faster for counters written by many threads.
+
+### jdk-dynamic-proxy-va-cglib
+- *Why doesn't @Transactional work on a private method?* → The proxy can only intercept calls that come from outside through an overridable method. A private method is called directly inside the object.
+- *Why does Spring Boot default to CGLIB?* → It works whether or not the bean has an interface, and injecting by the concrete class does not fail. The cost is that final classes and methods cannot be proxied.
+- *How does a JDK dynamic proxy work?* → `Proxy.newProxyInstance` creates a class at runtime implementing the given interfaces; every call goes to an `InvocationHandler`, which runs the extra behavior and calls the real object with reflection.
+
+### singleton-va-prototype-bean
+- *You inject a prototype bean into a singleton. How many prototype instances do you get?* → Only one, created when the singleton was built. To get a new one each time, use `ObjectProvider<T>.getObject()` or `@Lookup`.
+- *Why does Spring not destroy prototype beans?* → It does not keep a reference after handing them out, so it cannot know when they are no longer used. The caller must release their resources.
+
+### so-sanh-chuyen-sau-java-va-spring-checked-va-unchecked-exception
+- *A service throws a checked exception inside @Transactional and the data is still saved. Why?* → Checked exceptions do not trigger rollback by default. Add `rollbackFor = Exception.class` or throw an unchecked business exception.
+- *Why did Spring choose this default?* → It follows the EJB convention: a checked exception is an expected business outcome the caller may handle, while a runtime exception signals an unexpected failure that should undo the work.
+
+### index-trong-mysql-hoat-dong-the-nao
+- *Why does every extra index slow down writes?* → Each insert, update of an indexed column or delete must also update every index tree, which means more page writes and more locks. Keep only indexes that real queries use.
+
+### composite-index-va-quy-tac-leftmost-prefix
+- *Why does a range condition stop the following columns from filtering?* → After a range on the second column the matching entries are no longer sorted by the third column, so the index can only scan the range; later columns are checked row by row (or with index condition pushdown).
+
+### isolation-level-va-cac-hien-tuong-doc
+- *Why do some teams switch MySQL to READ COMMITTED?* → It takes fewer gap locks, so fewer deadlocks and less waiting under heavy writes, and each statement sees the latest committed data. The price is non-repeatable reads inside a transaction.
+
+### deadlock-trong-db-xu-ly-the-nao
+- *Why does a missing index make deadlocks more likely?* → Without an index InnoDB has to scan and lock many more rows (and gaps) to find the target, so two transactions overlap on locks far more often.
+
+### khi-nao-dung-mongodb-thay-mysql
+- *Why is embedding fast in MongoDB and when does it hurt?* → One document holds the whole aggregate, so one read returns it without joins. It hurts when the embedded array grows without limit (the 16 MB document limit and costly rewrites) or the data is shared by many parents.
+
+### cache-voi-redis
+- *Why is TTL still needed if I delete the key on every write?* → A delete can fail or race with a read that writes back an old value. A TTL bounds how long stale data can survive, and also frees memory for data nobody reads.
+
+### distributed-lock-bang-redis
+- *Why is a Redis lock not enough for strict correctness?* → A GC pause or network delay can make the lock expire while the holder still thinks it owns it, so two workers act at once. Use a fencing token or a database constraint or version check as the final guard.
+
+### rate-limiting
+- *Why return 429 instead of just slowing the request?* → Holding requests open keeps threads and connections busy, which is the overload you are trying to avoid. A fast 429 with `Retry-After` frees resources and tells a good client exactly when to retry.
+
+### service-discovery-va-load-balancing
+- *Why is a health check not just "the process is running"?* → A process can be up but unable to serve, for example with a full connection pool or a dead database. Readiness should check what the instance needs to answer requests, so traffic goes only to instances that can really serve.
+
+### thiet-ke-rest-api-tot
+- *Why does it matter that GET is safe and PUT is idempotent?* → Browsers, proxies and clients may retry or prefetch based on these meanings. A GET that changes data or a non-idempotent PUT turns a harmless retry into a duplicate change.
+
+### bao-mat-luong-du-lieu-secure-data-flow
+- *Why validate input on the server even if the front end validates it?* → Anyone can call the API directly with any payload. Client-side checks are for user experience; the server is the only place that can enforce rules.
+
+### goi-service-khac-bi-cham-hoac-chet-thi-sao
+- *Why add jitter to retry backoff?* → If many clients fail at once and retry on the same schedule, their retries arrive together and hit the recovering service in waves. Random jitter spreads them out.
+
+### tich-hop-voi-he-thong-co-san-enterprise-integration
+- *Why put an adapter between my code and an external system?* → It keeps the external format, quirks and errors in one class. My domain depends on my own interface, so changing partner or API version means writing a new adapter, not touching business logic.
+- *How do I make the integration reliable?* → Set timeouts, retry only idempotent calls, log every request and response with a correlation id, store what was sent, and run a periodic reconciliation to catch anything missed.
+- *How do I test against an external system I do not control?* → Unit test the adapter's mapping with recorded responses, use a stub server such as WireMock for error and timeout cases, and keep a small contract test against the partner's sandbox.
+- *What if the external system has no idempotency support?* → Keep my own record of each request with a unique reference, check it before resending, and reconcile by reference so a retry after a timeout does not create a duplicate.
+
+### theo-doi-he-thong-va-xu-ly-su-co-production
+- *Why mitigate before finding the root cause?* → Users are affected every minute the incident lasts. Rolling back, disabling a feature or scaling up stops the damage; the root cause can then be found calmly from logs and metrics.
+
+### scale-mot-service-the-nao
+- *Why must a service be stateless to scale out?* → With several instances behind a load balancer, the next request may land on any of them. State kept in one instance's memory, like a session, is missing on the others.
+
+### optimistic-va-pessimistic-locking
+- *Why is optimistic locking a poor fit for a hot row?* → When many transactions update the same row, most version checks fail and retry, wasting work. Waiting on a row lock, or one atomic `UPDATE … SET qty = qty - ? WHERE qty >= ?`, is cheaper.
+
+### sqs-rabbitmq-va-kafka
+- *Why can Kafka keep order only within a partition?* → Each partition is an append-only log read by one consumer in a group, so its order is preserved. Across partitions consumers run in parallel, so use the same key (such as the order id) to keep related events in one partition.
+
+### giao-tiep-dong-bo-va-bat-dong-bo-giua-service
+- *Service A saves to its database and then sends a message, but sending fails. What now?* → The data and the event are out of sync. The outbox pattern fixes it: save the event in an outbox table in the same transaction, and a separate job publishes it later.
+- *Why can the caller not just wait for an async result?* → That turns it back into a synchronous call with extra parts. If the user needs feedback, return 202 Accepted with a status link, or notify later by push or webhook.
+- *How does the consumer handle duplicates from the outbox job?* → The relay may publish an event twice after a crash. Each event carries a unique id, and the consumer records processed ids or makes the update idempotent.
+
+### unit-test-va-integration-test
+- *Why not test everything with an in-memory database like H2?* → H2 behaves differently from MySQL in locking, SQL syntax and isolation, so concurrency bugs can pass in tests and fail in production. Testcontainers runs a real MySQL.
+- *Why have many unit tests and fewer integration tests?* → Unit tests are fast and point exactly at the broken logic, so they run on every change. Integration tests are slower and broader, so a smaller set covers wiring, queries and configuration.
+
+### kafka
+- *Why is ordering guaranteed only within a partition?* → Each partition is an append-only log read in order by one consumer of a group. Different partitions are processed in parallel, so give related events the same key to keep them in one partition.
+- *What is a consumer group and how does it scale?* → Consumers in one group share the partitions, each partition read by exactly one of them, so adding consumers up to the partition count adds parallelism. Separate groups read the same topic independently.
+- *Why commit the offset after processing?* → Committing first and then crashing loses the message (at-most-once). Committing after processing can redeliver it after a crash (at-least-once), which is safe if the consumer is idempotent.
+- *Why is Kafka fast?* → It appends sequentially to disk, relies on the OS page cache, batches and compresses messages, and sends data from file to socket with zero-copy.
+
+### saga-va-outbox
+- *Why not use a distributed transaction (two-phase commit) instead of a saga?* → 2PC needs every service and database to support it, holds locks until all agree, and blocks if the coordinator fails. Sagas keep each service independent at the cost of eventual consistency.
+- *Choreography or orchestration: how do I choose?* → Choreography (services react to events) suits a few steps with loose coupling. Orchestration (one coordinator calls each step) is easier to follow, monitor and change when the flow is long or has many branches.
+- *What makes a good compensating action?* → It is a new business action that semantically undoes the step, such as cancel a reservation or refund a payment, not a database rollback. It must be idempotent and retryable.
+- *How does the outbox relay publish events?* → A scheduled job or change data capture (for example Debezium reading the binlog) reads unsent outbox rows, publishes them and marks them sent. It can publish twice after a crash, so consumers stay idempotent.
+
+### spring-transactional
+- *Why must I not call an external API inside a long transaction?* → The transaction holds database locks and a connection while waiting on the network, and if it rolls back the external call cannot be undone. Call outside the transaction or use an outbox.
+- *What does readOnly = true actually do?* → It hints that no writes happen: Hibernate skips dirty checking and flush, and some drivers route to a replica. It does not by itself forbid writes in every database.
+- *Why do only RuntimeException and Error roll back by default?* → Spring treats checked exceptions as expected business outcomes the caller may handle. Use `rollbackFor` when a checked exception should undo the work.
+
+### testing-chuan-bi-mot-cau-ngan-phong-khi-bi-hoi
+- *What makes a test valuable?* → It fails only when behavior is really broken, runs fast, and says clearly what went wrong. Tests that mirror implementation details break on every refactor and get ignored.
+- *Why use Testcontainers instead of mocks for the repository layer?* → Queries, constraints, locking and migrations only show their real behavior on the real database. A container gives that in a test without a shared environment.
+- *How do I review AI-generated tests?* → Check that they assert meaningful behavior, cover edge and failure cases, do not just repeat the implementation, and actually fail when I break the code.
+
+### distributed-lock-dung-gi-instance-giu-lock-bi-crash-thi-sao
+- *Why is try-finally not enough to release a lock?* → If the process is killed or the machine dies, the finally block never runs. Only an expiry (lease) guarantees the lock is eventually freed.
+- *What if the work takes longer than the lease?* → Another worker can take the lock while the first is still running. Renew the lease while working (a heartbeat or watchdog) and check a fencing token or version when writing.
+- *Why use a unique constraint for the lock table?* → The database guarantees that only one insert for the same key succeeds, even when two instances try at the same instant, so mutual exclusion does not depend on application timing.
+
+### idempotency-cho-sqs-message
+- *Why do duplicate messages happen at all?* → The broker redelivers when a consumer does not delete or acknowledge in time, for example after a crash or a visibility timeout that expired during slow processing. At-least-once delivery means duplicates are normal.
+- *Why insert the key in the same transaction as the business update?* → If they were separate, a crash between them would either process without recording the key (duplicate later) or record the key without processing (lost work). One transaction makes both happen or neither.
+- *How long do I keep processed keys?* → At least longer than the broker's maximum redelivery window. Old keys can be purged on a schedule or kept with a TTL.
+
+### transactional-goi-noi-bo-trong-cung-class
+- *Why does changing the propagation not fix a self-call?* → The annotation is read only by the proxy. A self-call never reaches the proxy, so no propagation setting is ever applied.
+- *How do I confirm a method really runs in a transaction?* → Log `TransactionSynchronizationManager.isActualTransactionActive()` inside it, or turn on transaction debug logging for `org.springframework.transaction`.
+- *What are the ways to fix it?* → Move the method into another bean, use `TransactionTemplate` for programmatic control, or inject the bean's own proxy (self-injection), which works but hides the design problem.
+
+### cau-hoi-ky-thuat-da-luyen-optimistic-va-pessimistic-locking
+- *Why is a conditional UPDATE often the best answer for stock?* → `UPDATE stock SET qty = qty - :x WHERE sku_id = :id AND qty >= :x` checks and changes in one atomic statement. If zero rows are updated there was not enough stock, with no read-then-write race and no long lock.
+- *What does the user see when optimistic retries run out?* → A clear business status such as "awaiting stock" or a 409 conflict with a reason, not a generic 500 error.
+- *Which one causes deadlocks?* → Pessimistic locking, when transactions lock rows in different orders. Optimistic locking takes no locks while reading, so it cannot deadlock on those reads.
+
+### sqs-va-kafka
+- *Why does a standard SQS queue not guarantee order?* → It is spread over many servers for scale and availability, and may deliver messages out of order and occasionally twice. FIFO queues keep order per message group at lower throughput.
+- *What is a visibility timeout in SQS?* → After a consumer receives a message it is hidden from others for that time. If the consumer does not delete it before the timeout, the message becomes visible again and is redelivered.
+- *Why can Kafka replay and SQS cannot?* → Kafka keeps messages for a retention period and each group only moves its offset, so a group can rewind. SQS deletes a message once it is processed.
+
+### thiet-ke-inventory-service-chong-ban-vuot
+- *Why keep on-hand and reserved as separate numbers?* → Reserved stock is promised to orders not yet shipped. Available = on hand minus reserved, so a cancelled order just releases its reservation and shipping turns a reservation into a real deduction.
+- *Why record every stock movement?* → The current number alone cannot explain how it got there. Movements give an audit trail and let me rebuild or reconcile stock when numbers drift.
+- *What happens to reservations that are never paid?* → They get an expiry; a scheduled job releases expired reservations so stock does not stay locked by abandoned orders.
+
+### khach-bam-dat-hang-hai-lan
+- *Why does the client create the key and not the server?* → Only the client knows that two requests are the same attempt. A key generated by the server for each request would be different every time and could not detect the retry.
+- *What if the same key comes with a different body?* → That is a client bug or misuse. Return a 409 or 422 error instead of silently returning the old order, so the mismatch is visible.
+- *Why is disabling the button not enough?* → Network retries, double submits from slow pages, mobile reconnects or scripts can still send the request twice. Only the server can enforce uniqueness.
+
+### ai-doc-du-lieu-mysql-an-toan-the-nao
+- *Why give the AI APIs instead of direct database access?* → APIs expose only the data and filters intended, apply the user's permissions and are logged. Direct SQL access lets a confused or manipulated model read anything the database user can.
+- *What is prompt injection and why does it matter here?* → Text in the data or the request can instruct the model to do something else, such as reveal other records. Safety must come from permissions enforced outside the model, not from instructions in the prompt.
+- *How do I limit sensitive data sent to the model?* → Return only needed fields, mask personal data, keep the model on-premise or under a no-retention agreement, and log what was sent.
+
+### microservices-mot-buoc-loi-thi-giu-du-lieu-nhat-quan-the-nao
+- *Why not one database transaction across services?* → Each service owns its database, and a transaction cannot span them without two-phase commit, which couples services and blocks on failure.
+- *What does reconciliation mean here?* → A periodic job compares the records of the services involved, finds steps that are stuck or mismatched, and fixes them automatically or flags them for a person.
+- *How do I make each step safe to retry?* → Give each operation a unique id, make the receiving service idempotent on that id, and use conditional updates so repeating a step does not apply it twice.
+
+### circular-dependency
+- *Why is a circular dependency a design smell and not just a wiring problem?* → It means two classes each need the other's internals, so they cannot be understood, tested or changed alone. Usually one responsibility is split across both and belongs in a third class.
+
+### mysql-va-mongodb
+- *Why do MongoDB multi-document transactions cost more?* → MongoDB is built around single-document atomicity; a multi-document transaction adds coordination, locks and a time limit, especially across shards. If you need them everywhere, the data is probably relational.
+
+### singleton-va-prototype-bean
+- *When is prototype scope actually useful?* → For stateful, short-lived helpers such as a builder or a parser holding per-use state, or objects that are not thread-safe. Most services should stay singleton and stateless.
+
+### so-sanh-chuyen-sau-java-va-spring-checked-va-unchecked-exception
+- *How do I make a checked exception roll back without changing every method?* → Set `rollbackFor = Exception.class` on the transactional methods or a class-level annotation, or wrap the checked exception into an unchecked domain exception at the boundary.

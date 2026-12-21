@@ -67,7 +67,13 @@ h1,h2,h3{margin:0;font-weight:600;overflow-wrap:break-word;min-width:0}
 .crumb{color:var(--text-2);font-size:14px}
 .article p,.article li{max-width:68ch}
 .article .answer{background:var(--bg-alt);border-radius:var(--r-card);padding:18px 22px;font-size:18px;transition:filter var(--t-ui) var(--ease)}
-.hide-answers .answer{filter:blur(8px);cursor:pointer}
+.hide-answers .answer,.hide-answers .wwh{filter:blur(8px);cursor:pointer}
+.wwh{margin:18px 0 24px;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;font-size:16px;transition:filter var(--t-ui) var(--ease)}
+.wwh>div{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:12px 18px;border-top:1px solid var(--line)}.wwh>div:first-child{border-top:0}
+.wwh dt{font-weight:600;font-size:14px;padding-top:2px}.wwh dd{margin:0;color:var(--text)}
+.wwh-what dt{color:var(--accent)}.wwh-how dt{color:var(--good)}.wwh-why dt{color:var(--warn)}
+.wwh-why{background:var(--bg-alt)}
+@media (max-width:600px){.wwh>div{grid-template-columns:1fr;gap:4px}}
 .article pre{background:#1d1d1f;color:#f5f5f7;border-radius:14px;padding:18px;overflow:auto;font:14px/1.5 var(--mono);letter-spacing:0}
 .article code{font-family:var(--mono);font-size:.9em;background:var(--bg-alt);padding:2px 6px;border-radius:6px;letter-spacing:0}.article pre code{background:none;padding:0}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;margin:16px 0}

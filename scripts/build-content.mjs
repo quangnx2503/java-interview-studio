@@ -34,23 +34,36 @@ function parse(text) {
 const chapters = parse(src);
 
 // Extra, public-safe content kept in the repo (content/extra/*.md):
-//  - deepen.md: "### <existing card title>" blocks holding only "- *Q* → A" lines, appended to that card.
-//  - any other file: whole chapters, inserted right after the "Java core" chapter.
+//  - deepen.md: "### <card title or id>" blocks holding only "- *Q* → A" lines, appended to that card.
+//  - wwh.md: what/how/why lines per card id (see below).
+//  - any other file: whole chapters, inserted after the chapter named in a first line
+//    "<!-- after: <chapter title> -->" (default "Java core").
 const extraDir = join(root, 'content/extra');
 const extraChapters = [];
 let deepenCount = 0;
+let deepenText = '';
+// wwh.md: "### <card id>" blocks with "- **Là gì:** …", "- **Thế nào:** …", "- **Vì sao:** …" lines,
+// shown as a what/how/why box at the top of the card.
+const wwh = new Map();
+const WWH_KEYS = { 'Là gì': 'what', 'Thế nào': 'how', 'Vì sao': 'why' };
+// A block title may be a card title, its id, or "<chapter id>-<card id>" for cards with duplicate titles.
+const findCard = (key) => {
+  for (const c of chapters) for (const k of c.cards) if (k.title === key || slug(k.title) === key) return k;
+  for (const c of chapters) for (const k of c.cards) if (`${slug(c.title)}-${slug(k.title)}`.slice(0, 80) === key) return k;
+  return null;
+};
 if (existsSync(extraDir)) {
   for (const f of readdirSync(extraDir).filter((n) => n.endsWith('.md')).sort()) {
     const text = readFileSync(join(extraDir, f), 'utf8').replace(/\r\n/g, '\n');
-    if (f === 'deepen.md') {
-      const blocks = parse('## x\n' + text)[0].cards;
-      for (const b of blocks) {
-        const hit = chapters.flatMap((c) => c.cards).find((k) => k.title === b.title);
-        if (!hit) { if (!isPublic) console.warn(`deepen: no card titled "${b.title}"`); continue; }
-        const add = b.lines.join('\n').trim();
-        if (!/Câu đào sâu/.test(hit.lines.join('\n'))) hit.lines.push('', '**Câu đào sâu:**', '');
-        hit.lines.push(add); deepenCount += (add.match(/^- \*/gm) || []).length;
+    if (f === 'wwh.md') {
+      for (const b of parse('## x\n' + text)[0].cards) {
+        const v = {};
+        for (const m of b.lines.join('\n').matchAll(/^- \*\*(Là gì|Thế nào|Vì sao):\*\*\s*(.+)$/gm)) v[WWH_KEYS[m[1]]] = m[2].trim();
+        if (!v.what || !v.how || !v.why) console.warn(`wwh: "${b.title}" is missing a line`);
+        wwh.set(b.title, v);
       }
+    } else if (f === 'deepen.md') {
+      deepenText = text;
     } else {
       const after = (text.match(/^<!--\s*after:\s*(.+?)\s*-->/) || [])[1] ?? 'Java core';
       extraChapters.push(...parse(text).map((c) => ({ ...c, after })));
@@ -64,9 +77,18 @@ if (existsSync(extraDir)) {
     while (chapters[at + 1] && chapters[at + 1].extra) at++;
     chapters.splice(at + 1, 0, { ...chap, extra: true });
   }
+  // Follow-ups are merged after the extra chapters are in place, so they can target those cards too.
+  for (const b of deepenText ? parse('## x\n' + deepenText)[0].cards : []) {
+    const hit = findCard(b.title);
+    if (!hit) { if (!isPublic) console.warn(`deepen: no card titled "${b.title}"`); continue; }
+    const add = b.lines.join('\n').trim();
+    if (!/Câu đào sâu/.test(hit.lines.join('\n'))) hit.lines.push('', '**Câu đào sâu:**', '');
+    hit.lines.push(add); deepenCount += (add.match(/^- \*/gm) || []).length;
+  }
 }
 
 const used = new Set();
+const wwhUsed = new Set();
 const cards = [];
 const chapterMeta = [];
 const dropped = [];
@@ -90,6 +112,8 @@ for (const c of chapters) {
     let id = slug(k.title);
     if (used.has(id)) id = `${cid}-${id}`.slice(0, 80);
     used.add(id);
+    const w = wwh.get(id); if (w) wwhUsed.add(id);
+    const wwhHtml = w ? `<dl class="wwh">${[['what', 'Là gì'], ['how', 'Thế nào'], ['why', 'Vì sao']].map(([k, l]) => `<div class="wwh-${k}"><dt>${l}</dt><dd>${inline(w[k] || '')}</dd></div>`).join('')}</dl>\n` : '';
     // English model answers are the italic paragraphs that start with a quote.
     const answers = [...md.matchAll(/^\*["“”](.+?)["“”]\*\s*$/gm)].map((m) => m[1]);
     const answerEn = answers[0] ?? '';
@@ -98,7 +122,8 @@ for (const c of chapters) {
     cards.push({
       id, chapter: cid, title: k.title, answerEn, followUps,
       hasCode: code.length > 0, hasTable: /^\|/m.test(md),
-      html: render(md), text: md.replace(/[`*#|>\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000),
+      ...(w ? { wwh: w } : {}),
+      html: wwhHtml + render(md), text: md.replace(/[`*#|>\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000),
     });
   }
 }
@@ -131,3 +156,7 @@ if (dropped.length) console.log('dropped:\n  ' + dropped.join('\n  '));
 const noAnswer = cards.filter((c) => !c.answerEn).length;
 console.log(`deep follow-ups added from extra: ${deepenCount}; total follow-ups: ${cards.reduce((n, c) => n + c.followUps.length, 0)}`);
 console.log(`cards with English model answer: ${cards.length - noAnswer}`);
+const noWwh = cards.filter((c) => !c.wwh).map((c) => c.id);
+console.log(`cards with what/how/why: ${cards.length - noWwh.length}/${cards.length}`);
+if (process.argv.includes('--list-missing-wwh')) console.log(noWwh.join('\n'));
+if (!isPublic) for (const k of wwh.keys()) if (!wwhUsed.has(k)) console.warn(`wwh: no card with id "${k}"`);

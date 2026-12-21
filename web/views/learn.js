@@ -74,7 +74,7 @@ export async function learn(el, [id], api) {
   el.querySelector('#hide')?.addEventListener('click', () => {
     art.classList.toggle('hide-answers'); art.classList.contains('hide-answers') ? localStorage.setItem('hideAnswers', '1') : localStorage.removeItem('hideAnswers');
   });
-  art.addEventListener('click', (e) => { if (e.target.closest('.answer') && art.classList.contains('hide-answers')) e.target.closest('.answer').style.filter = 'none'; });
+  art.addEventListener('click', (e) => { const box = e.target.closest('.answer, .wwh'); if (box && art.classList.contains('hide-answers')) box.style.filter = 'none'; });
   document.title = `${card.title} · Java Interview Studio`;
   if (hit) {
     const scene = await fetch(`content/scenes/${hit.id}.json`).then((r) => r.json());
