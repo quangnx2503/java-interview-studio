@@ -46,3 +46,14 @@
 @media (max-width:560px){.swipe-hint{display:block;position:sticky;left:0;width:calc(100vw - 52px);margin:0;padding:6px 12px;font-size:12px;text-align:center;color:var(--ink);background:var(--stage-card);border-bottom:1.5px solid var(--ink);animation:nudge 1.6s var(--ease) 2}}
 @keyframes nudge{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.swipe-hint{animation:none}}
+/* Stacked (narrow container): keep canvas + step panel + rail within one screen so nothing needs scrolling back up */
+.lesson{scroll-margin-top:60px;scroll-margin-bottom:12px}
+@container lesson (max-width:860px){
+  .lesson{gap:10px}
+  .lesson-stage .lesson-svg{height:min(32vh,280px);max-height:none}
+  .lesson-panel{padding:14px 18px;gap:8px}
+  .lesson-panel h2{font-size:20px}
+  .lesson-panel .step-body{font-size:15px;line-height:1.5}
+  .lesson-panel .kbd{display:none}
+  .rail{padding:8px 14px;gap:8px}.rail button{width:30px;height:30px;font-size:13px}
+}

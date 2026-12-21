@@ -43,6 +43,15 @@ export function mountPlayer(host, scene, { lang = 'vi', onLang } = {}) {
   </div>`;
   const svg = host.querySelector('svg');
   const stageEl = host.querySelector('.lesson-stage');
+  // After the user changes step, bring the whole lesson back into view if it was scrolled partly off-screen.
+  const lessonEl = host.querySelector('.lesson');
+  host.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-act=next],[data-act=back],[data-act=replay],.rail button')) return;
+    requestAnimationFrame(() => {
+      const r = lessonEl.getBoundingClientRect();
+      if (r.top < 52 || r.bottom > innerHeight) lessonEl.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    });
+  });
   stageEl?.addEventListener('scroll', () => host.querySelector('[data-hint]')?.remove(), { once: true, passive: true });
   const defs = el('defs', {}, svg);
   const grid = el('pattern', { id: `g-${scene.id}`, width: 28, height: 28, patternUnits: 'userSpaceOnUse' }, defs);
