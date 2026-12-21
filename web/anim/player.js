@@ -47,10 +47,10 @@ export function mountPlayer(host, scene, { lang = 'vi', onLang } = {}) {
   const lessonEl = host.querySelector('.lesson');
   host.addEventListener('click', (e) => {
     if (!e.target.closest('[data-act=next],[data-act=back],[data-act=replay],.rail button')) return;
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       const r = lessonEl.getBoundingClientRect();
-      if (r.top < 52 || r.bottom > innerHeight) lessonEl.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    });
+      if (r.top < 52 || r.bottom > innerHeight) lessonEl.scrollIntoView({ block: r.top < 52 || r.height > innerHeight - 64 ? 'start' : 'nearest', behavior: 'instant' });
+    }, 160);
   });
   stageEl?.addEventListener('scroll', () => host.querySelector('[data-hint]')?.remove(), { once: true, passive: true });
   const defs = el('defs', {}, svg);

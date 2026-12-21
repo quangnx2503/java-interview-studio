@@ -50,8 +50,8 @@
 .lesson{scroll-margin-top:60px;scroll-margin-bottom:12px}
 @container lesson (max-width:860px){
   .lesson{gap:10px}
-  .lesson-stage .lesson-svg{height:min(32vh,280px);max-height:none}
-  .lesson-panel{padding:14px 18px;gap:8px}
+  .lesson-stage .lesson-svg{flex:none;height:clamp(170px,calc(100vh - 520px),300px);max-height:none}
+  .lesson-panel{padding:14px 18px;gap:8px;min-height:230px;max-height:clamp(230px,calc(100vh - 470px),340px);overflow-y:auto}
   .lesson-panel h2{font-size:20px}
   .lesson-panel .step-body{font-size:15px;line-height:1.5}
   .lesson-panel .kbd{display:none}
