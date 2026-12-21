@@ -1,0 +1,394 @@
+{
+ "id": "bean-lifecycle",
+ "title": {
+  "vi": "Vòng đời của một Spring bean",
+  "en": "The life of a Spring bean"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "s0",
+   "at": [
+    20,
+    230
+   ],
+   "kind": "box",
+   "label": "Tạo object",
+   "sub": "constructor",
+   "w": 130,
+   "h": 80
+  },
+  {
+   "id": "s1",
+   "at": [
+    170,
+    230
+   ],
+   "kind": "box",
+   "label": "Inject",
+   "sub": "dependency",
+   "w": 130,
+   "h": 80
+  },
+  {
+   "id": "s2",
+   "at": [
+    320,
+    230
+   ],
+   "kind": "box",
+   "label": "@PostConstruct",
+   "sub": "khởi tạo",
+   "w": 130,
+   "h": 80
+  },
+  {
+   "id": "s3",
+   "at": [
+    470,
+    230
+   ],
+   "kind": "box",
+   "label": "PostProcessor",
+   "sub": "tạo proxy",
+   "w": 130,
+   "h": 80
+  },
+  {
+   "id": "s4",
+   "at": [
+    620,
+    230
+   ],
+   "kind": "box",
+   "label": "Sẵn sàng",
+   "sub": "singleton",
+   "w": 130,
+   "h": 80
+  },
+  {
+   "id": "s5",
+   "at": [
+    770,
+    230
+   ],
+   "kind": "box",
+   "label": "@PreDestroy",
+   "sub": "dọn dẹp",
+   "w": 130,
+   "h": 80
+  },
+  {
+   "id": "bean",
+   "at": [
+    45,
+    150
+   ],
+   "kind": "pill",
+   "label": "bean",
+   "w": 80,
+   "h": 36,
+   "tone": "blue"
+  },
+  {
+   "id": "proxy",
+   "at": [
+    480,
+    90
+   ],
+   "kind": "pill",
+   "label": "proxy",
+   "w": 110,
+   "h": 34,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    80,
+    360
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 760,
+   "h": 40,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Tổng quan",
+    "en": "Overview"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Sáu chặng từ tạo đến huỷ",
+    "en": "Six stages from creation to destruction"
+   },
+   "body": {
+    "vi": "Spring quản lý bean qua các chặng cố định. Biết thứ tự này giúp bạn biết **khi nào** dependency đã sẵn sàng và proxy được tạo ở đâu.",
+    "en": "Spring manages a bean through fixed stages. Knowing the order tells you **when** dependencies are ready and where proxies are made."
+   },
+   "set": [
+    {
+     "id": "s0",
+     "tone": "blue"
+    }
+   ],
+   "short": {
+    "vi": "Tạo",
+    "en": "Create"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chặng 1",
+    "en": "Stage 1"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tạo object",
+    "en": "Instantiate"
+   },
+   "body": {
+    "vi": "Spring gọi constructor để tạo object. Lúc này các field `@Autowired` chưa có giá trị (với constructor injection thì dependency đã nằm trong tham số).",
+    "en": "Spring calls the constructor. Field `@Autowired` values are not set yet (with constructor injection the dependencies arrive as parameters)."
+   },
+   "set": [
+    {
+     "id": "s0",
+     "tone": "blue"
+    }
+   ],
+   "short": {
+    "vi": "Inject",
+    "en": "Inject"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chặng 2",
+    "en": "Stage 2"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Inject dependency",
+    "en": "Inject dependencies"
+   },
+   "body": {
+    "vi": "Spring gán các dependency vào bean. Vì thế nên ưu tiên **constructor injection**: bean luôn đầy đủ ngay từ lúc sinh ra và dễ test.",
+    "en": "Spring wires in the dependencies. That is why **constructor injection** is preferred: the bean is complete from birth and easy to test."
+   },
+   "set": [
+    {
+     "id": "s0",
+     "tone": "green"
+    },
+    {
+     "id": "s1",
+     "tone": "blue"
+    },
+    {
+     "id": "bean",
+     "at": [
+      195,
+      150
+     ],
+     "delay": 200
+    }
+   ],
+   "short": {
+    "vi": "PostConstruct",
+    "en": "PostConstruct"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chặng 3",
+    "en": "Stage 3"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "@PostConstruct: nạp dữ liệu khởi động",
+    "en": "@PostConstruct: load startup data"
+   },
+   "body": {
+    "vi": "Dependency đã sẵn sàng, nên đây là chỗ nạp cache khi khởi động: ví dụ đọc danh mục sản phẩm từ database vào một `Map` bất biến.",
+    "en": "Dependencies are ready, so this is where to warm a cache at startup: for example load a product catalogue from the database into an immutable `Map`."
+   },
+   "set": [
+    {
+     "id": "s0",
+     "tone": "green"
+    },
+    {
+     "id": "s1",
+     "tone": "green"
+    },
+    {
+     "id": "s2",
+     "tone": "blue"
+    },
+    {
+     "id": "bean",
+     "at": [
+      345,
+      150
+     ]
+    }
+   ],
+   "short": {
+    "vi": "Proxy",
+    "en": "Proxy"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chặng 4",
+    "en": "Stage 4"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "BeanPostProcessor tạo proxy",
+    "en": "BeanPostProcessor creates the proxy"
+   },
+   "body": {
+    "vi": "Quanh bước khởi tạo, các `BeanPostProcessor` chạy. Đây là chỗ proxy cho `@Transactional` hoặc AOP được tạo và **thay thế** bean gốc trong container.",
+    "en": "Around initialisation, `BeanPostProcessor`s run. This is where proxies for `@Transactional` or AOP are created and **replace** the original bean in the container."
+   },
+   "key": {
+    "vi": "Lý do `this.method()` bỏ qua `@Transactional`: object đang gọi là bean gốc, không phải proxy.",
+    "en": "This is why `this.method()` bypasses `@Transactional`: the caller is the raw bean, not the proxy."
+   },
+   "set": [
+    {
+     "id": "s2",
+     "tone": "green"
+    },
+    {
+     "id": "s3",
+     "tone": "purple"
+    },
+    {
+     "id": "bean",
+     "at": [
+      495,
+      150
+     ]
+    },
+    {
+     "id": "proxy",
+     "show": true,
+     "delay": 500
+    }
+   ],
+   "short": {
+    "vi": "Sẵn sàng",
+    "en": "Ready"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chặng 5",
+    "en": "Stage 5"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Sẵn sàng sử dụng",
+    "en": "Ready for use"
+   },
+   "body": {
+    "vi": "Bean (hoặc proxy của nó) được đưa vào container. Mặc định scope là **singleton**: một instance dùng chung, nên bean không được giữ state có thể thay đổi nếu không đồng bộ.",
+    "en": "The bean (or its proxy) goes into the container. The default scope is **singleton**: one shared instance, so a bean must not hold mutable state unless it is synchronised."
+   },
+   "set": [
+    {
+     "id": "s3",
+     "tone": "green"
+    },
+    {
+     "id": "s4",
+     "tone": "green"
+    },
+    {
+     "id": "bean",
+     "at": [
+      645,
+      150
+     ]
+    },
+    {
+     "id": "proxy",
+     "show": true,
+     "at": [
+      630,
+      90
+     ]
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "singleton: dùng chung giữa mọi thread",
+     "tone": "yellow"
+    }
+   ],
+   "short": {
+    "vi": "Huỷ",
+    "en": "Destroy"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chặng 6",
+    "en": "Stage 6"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "@PreDestroy khi tắt ứng dụng",
+    "en": "@PreDestroy on shutdown"
+   },
+   "body": {
+    "vi": "Khi context đóng, Spring gọi `@PreDestroy`: đóng kết nối, dừng thread pool, flush dữ liệu.",
+    "en": "When the context closes, Spring calls `@PreDestroy`: close connections, stop thread pools, flush data."
+   },
+   "set": [
+    {
+     "id": "s4",
+     "tone": "green"
+    },
+    {
+     "id": "s5",
+     "tone": "orange"
+    },
+    {
+     "id": "bean",
+     "at": [
+      795,
+      150
+     ],
+     "tone": "orange"
+    },
+    {
+     "id": "proxy",
+     "show": false
+    },
+    {
+     "id": "note",
+     "label": "dọn dẹp tài nguyên trước khi tiến trình dừng"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "bean-lifecycle"
+ ]
+}

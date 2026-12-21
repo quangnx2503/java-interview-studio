@@ -1,0 +1,481 @@
+{
+ "id": "thread-pool",
+ "title": {
+  "vi": "Thread pool: core, queue, max",
+  "en": "Thread pool: core, queue, max"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    30,
+    170
+   ],
+   "kind": "box",
+   "label": "Tasks",
+   "sub": "submit()",
+   "tone": "blue"
+  },
+  {
+   "id": "ql",
+   "at": [
+    300,
+    118
+   ],
+   "kind": "pill",
+   "label": "work queue (cap 3)",
+   "w": 200,
+   "h": 28
+  },
+  {
+   "id": "queue",
+   "at": [
+    300,
+    150
+   ],
+   "kind": "queue",
+   "label": "",
+   "w": 210,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "q0",
+   "at": [
+    320,
+    186
+   ],
+   "kind": "cell",
+   "label": "T3",
+   "w": 48,
+   "h": 44,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "q1",
+   "at": [
+    378,
+    186
+   ],
+   "kind": "cell",
+   "label": "T4",
+   "w": 48,
+   "h": 44,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "q2",
+   "at": [
+    436,
+    186
+   ],
+   "kind": "cell",
+   "label": "T5",
+   "w": 48,
+   "h": 44,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "w1",
+   "at": [
+    700,
+    60
+   ],
+   "kind": "box",
+   "label": "core 1",
+   "w": 150,
+   "tone": "green"
+  },
+  {
+   "id": "w2",
+   "at": [
+    700,
+    150
+   ],
+   "kind": "box",
+   "label": "core 2",
+   "w": 150,
+   "tone": "green"
+  },
+  {
+   "id": "x1",
+   "at": [
+    700,
+    240
+   ],
+   "kind": "box",
+   "label": "extra 3",
+   "w": 150,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "x2",
+   "at": [
+    700,
+    330
+   ],
+   "kind": "box",
+   "label": "extra 4",
+   "w": 150,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    130,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 520,
+   "h": 36,
+   "tone": "red",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-w1",
+   "from": "client",
+   "to": "w1"
+  },
+  {
+   "id": "c-w2",
+   "from": "client",
+   "to": "w2"
+  },
+  {
+   "id": "c-q",
+   "from": "client",
+   "to": "queue",
+   "hidden": true
+  },
+  {
+   "id": "q-w1",
+   "from": "queue",
+   "to": "w1",
+   "hidden": true
+  },
+  {
+   "id": "q-x1",
+   "from": "client",
+   "to": "x1",
+   "bend": 90,
+   "hidden": true
+  },
+  {
+   "id": "q-x2",
+   "from": "client",
+   "to": "x2",
+   "bend": 150,
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Core thread nhận việc trước",
+    "en": "Core threads take work first"
+   },
+   "body": {
+    "vi": "Pool ví dụ: core = 2, max = 4, queue chứa tối đa 3. Hai task đầu tiên được giao thẳng cho hai core thread.",
+    "en": "Example pool: core = 2, max = 4, queue holds 3. The first two tasks go straight to the two core threads."
+   },
+   "set": [
+    {
+     "id": "w1",
+     "show": true,
+     "sub": "T1",
+     "tone": "orange",
+     "delay": 800
+    },
+    {
+     "id": "w2",
+     "show": true,
+     "sub": "T2",
+     "tone": "orange",
+     "delay": 1000
+    }
+   ],
+   "send": [
+    {
+     "link": "c-w1",
+     "label": "T1",
+     "dur": 800
+    },
+    {
+     "link": "c-w2",
+     "label": "T2",
+     "dur": 800
+    }
+   ],
+   "short": {
+    "vi": "Hàng đợi",
+    "en": "Queue"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Core đầy thì task vào hàng đợi",
+    "en": "When core is busy, tasks wait in the queue"
+   },
+   "body": {
+    "vi": "Task thứ 3, 4, 5 chưa có thread rảnh nên xếp vào queue. Pool **chưa** tạo thread mới.",
+    "en": "Tasks 3, 4 and 5 find no free thread, so they queue up. The pool does **not** create new threads yet."
+   },
+   "key": {
+    "vi": "Thread mới chỉ được tạo khi queue đã đầy.",
+    "en": "New threads appear only once the queue is full."
+   },
+   "set": [
+    {
+     "id": "w1",
+     "show": true,
+     "sub": "T1",
+     "tone": "orange"
+    },
+    {
+     "id": "w2",
+     "show": true,
+     "sub": "T2",
+     "tone": "orange"
+    },
+    {
+     "id": "c-q",
+     "show": true
+    },
+    {
+     "id": "q0",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "q1",
+     "show": true,
+     "delay": 950
+    },
+    {
+     "id": "q2",
+     "show": true,
+     "delay": 1400
+    }
+   ],
+   "send": [
+    {
+     "link": "c-q",
+     "label": "T3",
+     "dur": 700,
+     "par": true
+    },
+    {
+     "link": "c-q",
+     "label": "T4",
+     "dur": 700,
+     "wait": 250,
+     "par": true
+    },
+    {
+     "link": "c-q",
+     "label": "T5",
+     "dur": 700,
+     "wait": 500
+    }
+   ],
+   "short": {
+    "vi": "Tăng đến max",
+    "en": "Grow to max"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Queue đầy thì mới tăng đến max",
+    "en": "Only a full queue grows the pool to max"
+   },
+   "body": {
+    "vi": "Task 6 và 7 đến khi queue đã đầy. Lúc này pool mới tạo thêm thread thứ 3 và 4, cho đến `maximumPoolSize`.",
+    "en": "Tasks 6 and 7 arrive when the queue is full. Only now does the pool add threads 3 and 4, up to `maximumPoolSize`."
+   },
+   "set": [
+    {
+     "id": "x1",
+     "show": true
+    },
+    {
+     "id": "x2",
+     "show": true
+    },
+    {
+     "id": "q-x1",
+     "show": true
+    },
+    {
+     "id": "q-x2",
+     "show": true
+    },
+    {
+     "id": "x1",
+     "show": true,
+     "sub": "T6",
+     "tone": "orange",
+     "delay": 900
+    },
+    {
+     "id": "x2",
+     "show": true,
+     "sub": "T7",
+     "tone": "orange",
+     "delay": 1100
+    }
+   ],
+   "send": [
+    {
+     "link": "q-x1",
+     "label": "T6",
+     "dur": 900,
+     "tone": "purple"
+    },
+    {
+     "link": "q-x2",
+     "label": "T7",
+     "dur": 1000,
+     "tone": "purple"
+    }
+   ],
+   "short": {
+    "vi": "Từ chối",
+    "en": "Reject"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Tất cả đầy: rejection policy quyết định",
+    "en": "Everything is full: the rejection policy decides"
+   },
+   "body": {
+    "vi": "Task 8 đến khi 4 thread bận và queue đầy. `AbortPolicy` ném `RejectedExecutionException`. `CallerRunsPolicy` bắt **chính thread gọi** tự chạy task, nên nguồn nạp việc tự chậm lại (backpressure).",
+    "en": "Task 8 arrives with 4 busy threads and a full queue. `AbortPolicy` throws `RejectedExecutionException`. `CallerRunsPolicy` makes the **calling thread** run the task, which slows the producer down (backpressure)."
+   },
+   "key": {
+    "vi": "Ví dụ migrate 5 triệu document: pool cố định 8 thread, queue 100, CallerRuns.",
+    "en": "Migration example: fixed pool of 8, queue of 100, CallerRuns."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "CallerRunsPolicy: thread gọi tự chạy task → chậm lại",
+     "tone": "yellow"
+    },
+    {
+     "id": "client",
+     "show": true,
+     "sub": "tự chạy T8",
+     "tone": "orange",
+     "delay": 900
+    }
+   ],
+   "send": [
+    {
+     "link": "c-q",
+     "label": "T8",
+     "dur": 900,
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Queue vô hạn",
+    "en": "Unbounded"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Queue không giới hạn là cái bẫy",
+    "en": "An unbounded queue is a trap"
+   },
+   "body": {
+    "vi": "Với `LinkedBlockingQueue` không giới hạn, queue **không bao giờ đầy**, nên pool không bao giờ vượt core và `max` vô nghĩa. Dưới tải cao, queue phình ra đến `OutOfMemoryError`.",
+    "en": "With an unbounded `LinkedBlockingQueue` the queue **never fills**, so the pool never goes beyond core and `max` is meaningless. Under load the queue grows until `OutOfMemoryError`."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "queue vô hạn → không bao giờ tăng đến max → OOM",
+     "tone": "red"
+    },
+    {
+     "id": "client",
+     "show": true,
+     "sub": "submit()",
+     "tone": "blue"
+    }
+   ],
+   "short": {
+    "vi": "Java 21",
+    "en": "Java 21"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Virtual thread cho việc chờ I/O",
+    "en": "Virtual threads for I/O waits"
+   },
+   "body": {
+    "vi": "Java 21 có **virtual thread**, rất rẻ, hợp cho tác vụ chờ I/O như gọi API hay DB. Việc nặng CPU vẫn cần pool giới hạn theo số core.",
+    "en": "Java 21 adds **virtual threads**, very cheap and a good fit for I/O waits such as API or DB calls. CPU-heavy work still needs a pool bounded by core count."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "I/O chờ → virtual threads · CPU nặng → pool cố định",
+     "tone": "green"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "thread-pool-va-executorservice"
+ ]
+}

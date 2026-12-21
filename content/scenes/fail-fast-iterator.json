@@ -1,0 +1,310 @@
+{
+ "id": "fail-fast-iterator",
+ "title": {
+  "vi": "ConcurrentModificationException và fail-fast",
+  "en": "ConcurrentModificationException and fail-fast"
+ },
+ "level": "Java core",
+ "minutes": 3,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "l0",
+   "at": [
+    150,
+    190
+   ],
+   "kind": "cell",
+   "label": "a",
+   "sub": "index 0",
+   "w": 90,
+   "h": 64
+  },
+  {
+   "id": "l1",
+   "at": [
+    270,
+    190
+   ],
+   "kind": "cell",
+   "label": "b",
+   "sub": "index 1",
+   "w": 90,
+   "h": 64
+  },
+  {
+   "id": "l2",
+   "at": [
+    390,
+    190
+   ],
+   "kind": "cell",
+   "label": "c",
+   "sub": "index 2",
+   "w": 90,
+   "h": 64
+  },
+  {
+   "id": "l3",
+   "at": [
+    510,
+    190
+   ],
+   "kind": "cell",
+   "label": "d",
+   "sub": "index 3",
+   "w": 90,
+   "h": 64
+  },
+  {
+   "id": "l4",
+   "at": [
+    630,
+    190
+   ],
+   "kind": "cell",
+   "label": "e",
+   "sub": "index 4",
+   "w": 90,
+   "h": 64
+  },
+  {
+   "id": "it",
+   "at": [
+    140,
+    110
+   ],
+   "kind": "pill",
+   "label": "iterator",
+   "w": 110,
+   "h": 32,
+   "tone": "blue"
+  },
+  {
+   "id": "mc",
+   "at": [
+    270,
+    40
+   ],
+   "kind": "pill",
+   "label": "modCount = 5 · expected = 5",
+   "w": 380,
+   "h": 34,
+   "tone": "green"
+  },
+  {
+   "id": "ex",
+   "at": [
+    200,
+    310
+   ],
+   "kind": "pill",
+   "label": "ConcurrentModificationException",
+   "w": 460,
+   "h": 40,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    100,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 700,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Iterator nhớ số lần danh sách bị sửa",
+    "en": "The iterator remembers the list's edit count"
+   },
+   "body": {
+    "vi": "`ArrayList` đếm số lần sửa cấu trúc (`modCount`). Khi tạo iterator, nó lưu lại giá trị đó (`expectedModCount`). Mỗi lần `next()` so hai số.",
+    "en": "`ArrayList` counts structural changes (`modCount`). When an iterator is created it stores that value (`expectedModCount`). Every `next()` compares the two."
+   },
+   "set": [
+    {
+     "id": "it",
+     "at": [
+      260,
+      110
+     ],
+     "delay": 500
+    },
+    {
+     "id": "it",
+     "at": [
+      380,
+      110
+     ],
+     "delay": 1100
+    }
+   ],
+   "short": {
+    "vi": "Xoá khi lặp",
+    "en": "Remove in loop"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Xoá trong for-each làm hai số lệch nhau",
+    "en": "Removing in a for-each makes the two diverge"
+   },
+   "body": {
+    "vi": "Code `items.remove(i)` khi đang lặp. List tăng `modCount` lên 6 nhưng iterator vẫn nhớ 5. Lần `next()` kế tiếp thấy lệch và ném `ConcurrentModificationException`.",
+    "en": "The code calls `items.remove(i)` while iterating. The list bumps `modCount` to 6 but the iterator still expects 5. The next `next()` sees the mismatch and throws `ConcurrentModificationException`."
+   },
+   "key": {
+    "vi": "\"Fail-fast\": báo lỗi ngay thay vì cho chạy tiếp với dữ liệu không nhất quán.",
+    "en": "\"Fail-fast\": report the error at once instead of continuing on inconsistent data."
+   },
+   "set": [
+    {
+     "id": "it",
+     "at": [
+      260,
+      110
+     ]
+    },
+    {
+     "id": "l1",
+     "tone": "red"
+    },
+    {
+     "id": "l1",
+     "show": false,
+     "delay": 800
+    },
+    {
+     "id": "mc",
+     "label": "modCount = 6 · expected = 5",
+     "tone": "red",
+     "delay": 800
+    },
+    {
+     "id": "it",
+     "at": [
+      380,
+      110
+     ],
+     "delay": 1600
+    },
+    {
+     "id": "ex",
+     "show": true,
+     "delay": 2000
+    }
+   ],
+   "short": {
+    "vi": "Cách sửa",
+    "en": "Fixes"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Xoá qua iterator hoặc removeIf",
+    "en": "Remove through the iterator or removeIf"
+   },
+   "body": {
+    "vi": "`iterator.remove()` cập nhật cả `modCount` lẫn `expectedModCount`, nên hai số vẫn khớp. `list.removeIf(Item::isExpired)` gọn hơn và an toàn.",
+    "en": "`iterator.remove()` updates both `modCount` and `expectedModCount`, so they stay equal. `list.removeIf(Item::isExpired)` is shorter and safe."
+   },
+   "set": [
+    {
+     "id": "it",
+     "at": [
+      260,
+      110
+     ]
+    },
+    {
+     "id": "l1",
+     "tone": "red",
+     "delay": 600
+    },
+    {
+     "id": "l1",
+     "show": false,
+     "delay": 1200
+    },
+    {
+     "id": "mc",
+     "label": "modCount = 6 · expected = 6",
+     "tone": "green",
+     "delay": 1200
+    },
+    {
+     "id": "it",
+     "at": [
+      380,
+      110
+     ],
+     "delay": 1800
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "items.removeIf(Item::isExpired)  ✓",
+     "tone": "green",
+     "delay": 1800
+    }
+   ],
+   "short": {
+    "vi": "Đa luồng",
+    "en": "Threads"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Nhiều thread: dùng collection concurrent",
+    "en": "Many threads: use concurrent collections"
+   },
+   "body": {
+    "vi": "Fail-fast chỉ là cơ chế phát hiện nỗ lực tốt nhất, **không** thay thế đồng bộ hoá. Với nhiều thread dùng `ConcurrentHashMap` hoặc `CopyOnWriteArrayList` (iterator lặp trên bản chụp, không ném lỗi).",
+    "en": "Fail-fast is a best-effort check, **not** a substitute for synchronisation. For many threads use `ConcurrentHashMap` or `CopyOnWriteArrayList` (its iterator walks a snapshot and never throws)."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "ConcurrentHashMap · CopyOnWriteArrayList: iterator không ném CME",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "concurrentmodificationexception-va-fail-fast"
+ ]
+}

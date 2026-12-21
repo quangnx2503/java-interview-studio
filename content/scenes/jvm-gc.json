@@ -1,0 +1,495 @@
+{
+ "id": "jvm-gc",
+ "title": {
+  "vi": "Bộ nhớ JVM và GC",
+  "en": "JVM memory and GC"
+ },
+ "level": "Java core",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "eden",
+   "at": [
+    40,
+    100
+   ],
+   "kind": "box",
+   "label": "",
+   "w": 250,
+   "h": 130,
+   "tone": "green"
+  },
+  {
+   "id": "surv",
+   "at": [
+    320,
+    100
+   ],
+   "kind": "box",
+   "label": "",
+   "w": 150,
+   "h": 130,
+   "tone": "yellow"
+  },
+  {
+   "id": "old",
+   "at": [
+    500,
+    100
+   ],
+   "kind": "box",
+   "label": "",
+   "w": 250,
+   "h": 130,
+   "tone": "orange"
+  },
+  {
+   "id": "lblE",
+   "at": [
+    40,
+    62
+   ],
+   "kind": "pill",
+   "label": "Eden",
+   "w": 250,
+   "h": 28
+  },
+  {
+   "id": "lblS",
+   "at": [
+    320,
+    62
+   ],
+   "kind": "pill",
+   "label": "Survivor",
+   "w": 150,
+   "h": 28
+  },
+  {
+   "id": "lblO",
+   "at": [
+    500,
+    62
+   ],
+   "kind": "pill",
+   "label": "Old generation",
+   "w": 250,
+   "h": 28
+  },
+  {
+   "id": "lblY",
+   "at": [
+    40,
+    22
+   ],
+   "kind": "pill",
+   "label": "Young generation",
+   "w": 430,
+   "h": 26,
+   "tone": "green"
+  },
+  {
+   "id": "stack",
+   "at": [
+    40,
+    280
+   ],
+   "kind": "box",
+   "label": "Stack (mỗi thread)",
+   "sub": "frame · biến cục bộ",
+   "w": 250,
+   "tone": "blue"
+  },
+  {
+   "id": "meta",
+   "at": [
+    320,
+    280
+   ],
+   "kind": "box",
+   "label": "Metaspace",
+   "sub": "class metadata",
+   "w": 210,
+   "tone": "purple"
+  },
+  {
+   "id": "note",
+   "at": [
+    60,
+    375
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 760,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "o0",
+   "at": [
+    56,
+    152
+   ],
+   "kind": "cell",
+   "label": "a",
+   "w": 34,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "o1",
+   "at": [
+    94,
+    152
+   ],
+   "kind": "cell",
+   "label": "b",
+   "w": 34,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "o2",
+   "at": [
+    132,
+    152
+   ],
+   "kind": "cell",
+   "label": "c",
+   "w": 34,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "o3",
+   "at": [
+    170,
+    152
+   ],
+   "kind": "cell",
+   "label": "d",
+   "w": 34,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "o4",
+   "at": [
+    208,
+    152
+   ],
+   "kind": "cell",
+   "label": "e",
+   "w": 34,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "o5",
+   "at": [
+    246,
+    152
+   ],
+   "kind": "cell",
+   "label": "f",
+   "w": 34,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Heap chia thành young và old",
+    "en": "The heap splits into young and old"
+   },
+   "body": {
+    "vi": "**Heap** chứa object, chia thành young generation (Eden và Survivor) và old generation. Mỗi thread có **stack** riêng cho lời gọi method và biến cục bộ. Metadata của class nằm ở **Metaspace**.",
+    "en": "The **heap** holds objects, split into a young generation (Eden and Survivor) and an old generation. Each thread has its own **stack** for method calls and locals. Class metadata lives in **Metaspace**."
+   },
+   "short": {
+    "vi": "Cấp phát",
+    "en": "Allocation"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Object mới vào Eden",
+    "en": "New objects start in Eden"
+   },
+   "body": {
+    "vi": "Mỗi `new` cấp phát trong Eden. Phần lớn object chết rất nhanh (biến tạm, kết quả trung gian).",
+    "en": "Every `new` allocates in Eden. Most objects die very quickly (temporaries, intermediate results)."
+   },
+   "set": [
+    {
+     "id": "o0",
+     "show": true,
+     "delay": 400
+    },
+    {
+     "id": "o1",
+     "show": true,
+     "delay": 750
+    },
+    {
+     "id": "o2",
+     "show": true,
+     "delay": 1100
+    },
+    {
+     "id": "o3",
+     "show": true,
+     "delay": 1450
+    },
+    {
+     "id": "o4",
+     "show": true,
+     "delay": 1800
+    },
+    {
+     "id": "o5",
+     "show": true,
+     "delay": 2150
+    }
+   ],
+   "short": {
+    "vi": "Minor GC",
+    "en": "Minor GC"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Minor GC: dọn Eden",
+    "en": "Minor GC: clearing Eden"
+   },
+   "body": {
+    "vi": "Eden đầy, JVM chạy **minor GC**. Object không còn được tham chiếu (b, d, f) bị xoá. Object còn sống (a, c, e) được chép sang Survivor.",
+    "en": "Eden fills up and the JVM runs a **minor GC**. Unreferenced objects (b, d, f) are removed. Live objects (a, c, e) are copied to Survivor."
+   },
+   "key": {
+    "vi": "Minor GC nhanh vì chỉ quét young generation.",
+    "en": "Minor GC is fast because it only scans the young generation."
+   },
+   "set": [
+    {
+     "id": "o1",
+     "tone": "red"
+    },
+    {
+     "id": "o3",
+     "tone": "red"
+    },
+    {
+     "id": "o5",
+     "tone": "red"
+    },
+    {
+     "id": "o1",
+     "show": false,
+     "delay": 900
+    },
+    {
+     "id": "o3",
+     "show": false,
+     "delay": 900
+    },
+    {
+     "id": "o5",
+     "show": false,
+     "delay": 900
+    },
+    {
+     "id": "o0",
+     "at": [
+      336,
+      152
+     ],
+     "tone": "yellow",
+     "delay": 1500
+    },
+    {
+     "id": "o2",
+     "at": [
+      376,
+      152
+     ],
+     "tone": "yellow",
+     "delay": 1500
+    },
+    {
+     "id": "o4",
+     "at": [
+      416,
+      152
+     ],
+     "tone": "yellow",
+     "delay": 1500
+    }
+   ],
+   "short": {
+    "vi": "Lên old",
+    "en": "Promotion"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Sống đủ lâu thì lên Old",
+    "en": "Long-lived objects get promoted to Old"
+   },
+   "body": {
+    "vi": "Mỗi lần sống sót qua một minor GC, tuổi object tăng. Đủ tuổi thì được **thăng cấp** sang old generation.",
+    "en": "Each minor GC an object survives raises its age. Old enough, it is **promoted** to the old generation."
+   },
+   "set": [
+    {
+     "id": "o0",
+     "at": [
+      536,
+      152
+     ],
+     "tone": "orange",
+     "delay": 600
+    },
+    {
+     "id": "o2",
+     "at": [
+      576,
+      152
+     ],
+     "tone": "orange",
+     "delay": 900
+    },
+    {
+     "id": "o4",
+     "show": false,
+     "delay": 1200
+    }
+   ],
+   "short": {
+    "vi": "G1",
+    "en": "G1"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "G1: chia heap thành region",
+    "en": "G1: the heap is split into regions"
+   },
+   "body": {
+    "vi": "Từ Java 9 collector mặc định là **G1**: chia heap thành nhiều region, thu gom trước những region nhiều rác nhất, nhắm vào thời gian pause ngắn.",
+    "en": "Since Java 9 the default collector is **G1**: it splits the heap into regions, collects the ones with the most garbage first, and targets short pauses."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "G1: region-based · ưu tiên region nhiều rác · pause ngắn",
+     "tone": "yellow"
+    }
+   ],
+   "short": {
+    "vi": "OOM",
+    "en": "OOM"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Tình huống",
+    "en": "Case"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "OutOfMemoryError khi export báo cáo",
+    "en": "OutOfMemoryError in a report export"
+   },
+   "body": {
+    "vi": "Export nạp cả trăm nghìn bản ghi vào một `List`, các object đều còn được tham chiếu nên GC không dọn được. Old generation đầy: `OutOfMemoryError: Java heap space`.",
+    "en": "The export loads hundreds of thousands of rows into one `List`. Every object is still referenced, so GC cannot free them. The old generation fills up: `OutOfMemoryError: Java heap space`."
+   },
+   "key": {
+    "vi": "Bật `-XX:+HeapDumpOnOutOfMemoryError`, mở dump bằng Eclipse MAT để thấy cái gì giữ bộ nhớ.",
+    "en": "Enable `-XX:+HeapDumpOnOutOfMemoryError` and open the dump in Eclipse MAT to see what holds the memory."
+   },
+   "set": [
+    {
+     "id": "old",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "MAT: một ArrayList giữ phần lớn heap → đọc và ghi theo batch",
+     "tone": "red"
+    },
+    {
+     "id": "o1",
+     "show": true,
+     "at": [
+      554,
+      152
+     ],
+     "tone": "red"
+    },
+    {
+     "id": "o3",
+     "show": true,
+     "at": [
+      630,
+      152
+     ],
+     "tone": "red"
+    },
+    {
+     "id": "o5",
+     "show": true,
+     "at": [
+      706,
+      152
+     ],
+     "tone": "red"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "bo-nho-jvm-va-gc"
+ ]
+}

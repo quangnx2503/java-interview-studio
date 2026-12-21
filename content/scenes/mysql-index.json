@@ -1,0 +1,651 @@
+{
+ "id": "mysql-index",
+ "title": {
+  "vi": "Index B+Tree và leftmost prefix",
+  "en": "B+Tree index and the leftmost prefix"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "r0",
+   "at": [
+    30,
+    210
+   ],
+   "kind": "cell",
+   "label": "row 1",
+   "sub": "sku=…",
+   "w": 130,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "r1",
+   "at": [
+    178,
+    210
+   ],
+   "kind": "cell",
+   "label": "row 2",
+   "sub": "sku=…",
+   "w": 130,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "r2",
+   "at": [
+    326,
+    210
+   ],
+   "kind": "cell",
+   "label": "row 3",
+   "sub": "sku=…",
+   "w": 130,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "r3",
+   "at": [
+    474,
+    210
+   ],
+   "kind": "cell",
+   "label": "row 4",
+   "sub": "sku=…",
+   "w": 130,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "r4",
+   "at": [
+    622,
+    210
+   ],
+   "kind": "cell",
+   "label": "row 5",
+   "sub": "sku=SKU-01",
+   "w": 130,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "r5",
+   "at": [
+    770,
+    210
+   ],
+   "kind": "cell",
+   "label": "row 6",
+   "sub": "sku=…",
+   "w": 130,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "scan",
+   "at": [
+    50,
+    130
+   ],
+   "kind": "pill",
+   "label": "đang quét",
+   "w": 110,
+   "h": 30,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "sql",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "pill",
+   "label": "WHERE sku_id = 'SKU-01'",
+   "w": 330,
+   "h": 36,
+   "tone": "blue"
+  },
+  {
+   "id": "root",
+   "at": [
+    385,
+    60
+   ],
+   "kind": "box",
+   "label": "root",
+   "sub": "A–Z",
+   "w": 150,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "l1",
+   "at": [
+    130,
+    185
+   ],
+   "kind": "box",
+   "label": "leaf",
+   "sub": "A–F",
+   "w": 150,
+   "hidden": true
+  },
+  {
+   "id": "l2",
+   "at": [
+    385,
+    185
+   ],
+   "kind": "box",
+   "label": "leaf",
+   "sub": "G–P (có SKU-01)",
+   "w": 150,
+   "hidden": true
+  },
+  {
+   "id": "l3",
+   "at": [
+    640,
+    185
+   ],
+   "kind": "box",
+   "label": "leaf",
+   "sub": "Q–Z",
+   "w": 150,
+   "hidden": true
+  },
+  {
+   "id": "hit",
+   "at": [
+    385,
+    330
+   ],
+   "kind": "box",
+   "label": "row SKU-01",
+   "sub": "clustered theo PK",
+   "w": 150,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "p1",
+   "at": [
+    60,
+    110
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 40,
+   "hidden": true
+  },
+  {
+   "id": "p2",
+   "at": [
+    60,
+    170
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 40,
+   "hidden": true
+  },
+  {
+   "id": "p3",
+   "at": [
+    60,
+    230
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 40,
+   "hidden": true
+  },
+  {
+   "id": "p4",
+   "at": [
+    60,
+    290
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 40,
+   "hidden": true
+  },
+  {
+   "id": "p5",
+   "at": [
+    60,
+    350
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 40,
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "rt-l1",
+   "from": "root",
+   "to": "l1",
+   "hidden": true
+  },
+  {
+   "id": "rt-l2",
+   "from": "root",
+   "to": "l2",
+   "hidden": true
+  },
+  {
+   "id": "rt-l3",
+   "from": "root",
+   "to": "l3",
+   "hidden": true
+  },
+  {
+   "id": "l2-hit",
+   "from": "l2",
+   "to": "hit",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Không có index: quét cả bảng",
+    "en": "No index: a full table scan"
+   },
+   "body": {
+    "vi": "MySQL phải đọc từng dòng để xem có khớp `sku_id` không. Bảng 200.000 dòng nghĩa là 200.000 lần so sánh. `EXPLAIN` hiện `type = ALL`.",
+    "en": "MySQL has to read row after row to check `sku_id`. 200,000 rows means 200,000 comparisons. `EXPLAIN` shows `type = ALL`."
+   },
+   "set": [
+    {
+     "id": "scan",
+     "show": true
+    },
+    {
+     "id": "scan",
+     "show": true,
+     "at": [
+      198,
+      150
+     ],
+     "delay": 1300
+    },
+    {
+     "id": "scan",
+     "show": true,
+     "at": [
+      346,
+      150
+     ],
+     "delay": 2000
+    },
+    {
+     "id": "scan",
+     "show": true,
+     "at": [
+      494,
+      150
+     ],
+     "delay": 2700
+    },
+    {
+     "id": "scan",
+     "show": true,
+     "at": [
+      642,
+      150
+     ],
+     "delay": 3400
+    },
+    {
+     "id": "r4",
+     "show": true,
+     "tone": "green",
+     "delay": 3400
+    }
+   ],
+   "short": {
+    "vi": "B+Tree",
+    "en": "B+Tree"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "B+Tree: đi từ gốc xuống lá",
+    "en": "B+Tree: walk from root to leaf"
+   },
+   "body": {
+    "vi": "Index InnoDB là cây B+. Từ gốc, mỗi bước thu hẹp khoảng khoá, vài bước là tới lá chứa giá trị cần tìm. `EXPLAIN` hiện `type = ref`, `rows = 3`.",
+    "en": "An InnoDB index is a B+ tree. From the root, each step narrows the key range; a few hops reach the leaf holding the value. `EXPLAIN` shows `type = ref`, `rows = 3`."
+   },
+   "key": {
+    "vi": "Số bước tăng theo log của số dòng, không theo số dòng.",
+    "en": "The hop count grows with the log of the row count, not with the row count."
+   },
+   "set": [
+    {
+     "id": "r0",
+     "show": false
+    },
+    {
+     "id": "r1",
+     "show": false
+    },
+    {
+     "id": "r2",
+     "show": false
+    },
+    {
+     "id": "r3",
+     "show": false
+    },
+    {
+     "id": "r4",
+     "show": false
+    },
+    {
+     "id": "r5",
+     "show": false
+    },
+    {
+     "id": "scan",
+     "show": false
+    },
+    {
+     "id": "root",
+     "show": true
+    },
+    {
+     "id": "l1",
+     "show": true
+    },
+    {
+     "id": "l2",
+     "show": true
+    },
+    {
+     "id": "l3",
+     "show": true
+    },
+    {
+     "id": "rt-l1",
+     "show": true
+    },
+    {
+     "id": "rt-l2",
+     "show": true
+    },
+    {
+     "id": "rt-l3",
+     "show": true
+    },
+    {
+     "id": "hit",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "l2-hit",
+     "show": true
+    },
+    {
+     "id": "rt-l2",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "l2-hit",
+     "show": true,
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "rt-l2",
+     "label": "SKU-01",
+     "dur": 900,
+     "tone": "green"
+    },
+    {
+     "link": "l2-hit",
+     "label": "→ row",
+     "dur": 900,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Clustered",
+    "en": "Clustered"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Clustered và secondary index",
+    "en": "Clustered versus secondary index"
+   },
+   "body": {
+    "vi": "Khoá chính là **clustered index**: dòng dữ liệu nằm ngay trong lá. Index phụ chỉ lưu cột được index cộng khoá chính, nên có thể cần bước thứ hai để đọc dòng, trừ khi index **bao phủ** (covering) mọi cột câu truy vấn cần.",
+    "en": "The primary key is the **clustered index**: the rows live in its leaves. A secondary index stores the indexed columns plus the primary key, so a second step may be needed to read the row, unless the index **covers** every column the query needs."
+   },
+   "set": [
+    {
+     "id": "hit",
+     "show": true,
+     "sub": "1 bước nữa: tra theo PK"
+    },
+    {
+     "id": "l2",
+     "show": true,
+     "sub": "(sku_id, PK)"
+    }
+   ],
+   "short": {
+    "vi": "Leftmost",
+    "en": "Leftmost"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Quy tắc",
+    "en": "Rule"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Composite index (a, b, c): leftmost prefix",
+    "en": "Composite index (a, b, c): leftmost prefix"
+   },
+   "body": {
+    "vi": "Index dùng được cho điều kiện trên `a`, trên `a, b`, hoặc `a, b, c`. Không dùng được nếu bỏ `a`.",
+    "en": "The index serves conditions on `a`, on `a, b`, or on `a, b, c`. It cannot serve a condition that skips `a`."
+   },
+   "set": [
+    {
+     "id": "root",
+     "show": false
+    },
+    {
+     "id": "l1",
+     "show": false
+    },
+    {
+     "id": "l2",
+     "show": false
+    },
+    {
+     "id": "l3",
+     "show": false
+    },
+    {
+     "id": "hit",
+     "show": false
+    },
+    {
+     "id": "rt-l1",
+     "show": false
+    },
+    {
+     "id": "rt-l2",
+     "show": false
+    },
+    {
+     "id": "rt-l3",
+     "show": false
+    },
+    {
+     "id": "l2-hit",
+     "show": false
+    },
+    {
+     "id": "sql",
+     "show": false
+    },
+    {
+     "id": "p1",
+     "show": true,
+     "label": "WHERE a = ?                    ✓ dùng index",
+     "tone": "green"
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "label": "WHERE a = ? AND b = ?          ✓ dùng index",
+     "tone": "green"
+    },
+    {
+     "id": "p3",
+     "show": true,
+     "label": "WHERE a = ? AND b = ? AND c = ?     ✓",
+     "tone": "green"
+    },
+    {
+     "id": "p4",
+     "show": true,
+     "label": "WHERE b = ?                    ✗ bỏ qua index",
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Thứ tự cột",
+    "en": "Column order"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Quy tắc",
+    "en": "Rule"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Bằng trước, khoảng sau",
+    "en": "Equality first, range last"
+   },
+   "body": {
+    "vi": "Truy vấn `sku_id = ? AND created_at BETWEEN ...` hợp với `(sku_id, created_at)`. Đặt cột khoảng đứng trước thì cột sau không lọc được nữa.",
+    "en": "`sku_id = ? AND created_at BETWEEN ...` suits `(sku_id, created_at)`. Put the range column first and the later column can no longer filter."
+   },
+   "set": [
+    {
+     "id": "p1",
+     "show": true,
+     "label": "INDEX (sku_id, created_at)        ✓ đúng",
+     "tone": "green"
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "label": "INDEX (created_at, sku_id)        ✗ kém",
+     "tone": "red"
+    },
+    {
+     "id": "p3",
+     "show": false
+    },
+    {
+     "id": "p4",
+     "show": false
+    }
+   ],
+   "short": {
+    "vi": "Index bị bỏ qua",
+    "en": "Ignored index"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Những cách làm index bị bỏ qua",
+    "en": "Ways to lose the index"
+   },
+   "body": {
+    "vi": "Kiểm tra bằng `EXPLAIN`, nhìn `type`, `key`, `rows`.",
+    "en": "Check with `EXPLAIN`, looking at `type`, `key` and `rows`."
+   },
+   "set": [
+    {
+     "id": "p1",
+     "show": true,
+     "label": "WHERE DATE(created_at) = '2026-11-05'   ✗ bọc cột trong hàm",
+     "tone": "red"
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "label": "WHERE name LIKE '%abc'                  ✗ wildcard đứng đầu",
+     "tone": "red"
+    },
+    {
+     "id": "p3",
+     "show": true,
+     "label": "WHERE sku_id = 123 (cột là chuỗi)    ✗ sai kiểu dữ liệu",
+     "tone": "red"
+    },
+    {
+     "id": "p4",
+     "show": true,
+     "label": "Viết lại: created_at >= ... AND created_at < ...",
+     "tone": "green"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "index-trong-mysql-hoat-dong-the-nao",
+  "composite-index-va-quy-tac-leftmost-prefix"
+ ]
+}

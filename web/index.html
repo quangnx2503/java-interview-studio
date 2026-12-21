@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Interview Studio</title>
+<meta name="description" content="Học và ôn phỏng vấn Senior Java Backend: thẻ ôn tập, từ khoá tiếng Anh kỹ thuật, ví dụ minh hoạ.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/lesson.css">
+</head>
+<body>
+<a class="skip" href="#app">Bỏ qua điều hướng</a>
+<header class="nav" id="nav">
+  <nav class="nav-in" aria-label="Chính">
+    <a class="brand" href="#/">Java Interview Studio</a>
+    <a href="#/learn" data-nav="learn">Học</a>
+    <a href="#/lab" data-nav="lab">Hoạt hình</a>
+    <a href="#/review" data-nav="review">Ôn tập</a>
+    <a href="#/quiz" data-nav="quiz">Quiz</a>
+    <a href="#/mock" data-nav="mock">Thi thử</a>
+    <a href="#/english" data-nav="english">Tiếng Anh</a>
+    <span class="grow"></span>
+    <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng/tối">◐</button>
+    <button class="icon-btn" id="settings" aria-label="Tiến độ và hồ sơ">⚙</button>
+  </nav>
+</header>
+<main id="app" tabindex="-1"><noscript><p class="wrap">Trang cần JavaScript để lưu tiến độ học.</p></noscript></main>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

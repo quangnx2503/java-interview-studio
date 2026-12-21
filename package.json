@@ -1,0 +1,13 @@
+{
+  "name": "java-interview-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:content": "node scripts/build-content.mjs",
+    "build:public": "node scripts/build-content.mjs --public && node scripts/build.mjs --public",
+    "build": "node scripts/build-content.mjs && node scripts/build.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test"
+  }
+}

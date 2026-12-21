@@ -1,0 +1,422 @@
+{
+ "id": "completable-future",
+ "title": {
+  "vi": "CompletableFuture: gọi song song",
+  "en": "CompletableFuture: parallel calls"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    20,
+    170
+   ],
+   "kind": "box",
+   "label": "Request",
+   "sub": "chi tiết đơn hàng",
+   "tone": "blue"
+  },
+  {
+   "id": "join",
+   "at": [
+    400,
+    170
+   ],
+   "kind": "box",
+   "label": "allOf(...)",
+   "w": 150,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "s1",
+   "at": [
+    700,
+    50
+   ],
+   "kind": "box",
+   "label": "orderService",
+   "sub": "300 ms",
+   "tone": "green"
+  },
+  {
+   "id": "s2",
+   "at": [
+    700,
+    160
+   ],
+   "kind": "box",
+   "label": "stockService",
+   "sub": "500 ms",
+   "tone": "green"
+  },
+  {
+   "id": "s3",
+   "at": [
+    700,
+    270
+   ],
+   "kind": "box",
+   "label": "shippingService",
+   "sub": "200 ms",
+   "tone": "green"
+  },
+  {
+   "id": "clock",
+   "at": [
+    300,
+    60
+   ],
+   "kind": "pill",
+   "label": "tổng: 0 ms",
+   "w": 300,
+   "h": 36
+  },
+  {
+   "id": "note",
+   "at": [
+    100,
+    375
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 680,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-1",
+   "from": "client",
+   "to": "s1"
+  },
+  {
+   "id": "c-2",
+   "from": "client",
+   "to": "s2"
+  },
+  {
+   "id": "c-3",
+   "from": "client",
+   "to": "s3"
+  },
+  {
+   "id": "c-j",
+   "from": "client",
+   "to": "join",
+   "hidden": true
+  },
+  {
+   "id": "j-1",
+   "from": "join",
+   "to": "s1",
+   "hidden": true
+  },
+  {
+   "id": "j-2",
+   "from": "join",
+   "to": "s2",
+   "hidden": true
+  },
+  {
+   "id": "j-3",
+   "from": "join",
+   "to": "s3",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Gọi tuần tự: thời gian cộng dồn",
+    "en": "Sequential calls add up"
+   },
+   "body": {
+    "vi": "Màn hình cần đơn hàng, tồn kho và vận chuyển. Gọi lần lượt thì tổng thời gian là tổng ba lần gọi.",
+    "en": "The screen needs the order, the stock and the shipping info. Called one after another, the total time is the sum of three calls."
+   },
+   "set": [
+    {
+     "id": "clock",
+     "label": "tổng: 300 ms",
+     "delay": 1400
+    },
+    {
+     "id": "clock",
+     "label": "tổng: 800 ms",
+     "delay": 2800
+    },
+    {
+     "id": "clock",
+     "label": "tổng: 1000 ms",
+     "tone": "red",
+     "delay": 4000
+    }
+   ],
+   "send": [
+    {
+     "link": "c-1",
+     "label": "order",
+     "dur": 700
+    },
+    {
+     "link": "c-1",
+     "label": "ok",
+     "dur": 500,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "c-2",
+     "label": "stock",
+     "dur": 700
+    },
+    {
+     "link": "c-2",
+     "label": "ok",
+     "dur": 500,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "c-3",
+     "label": "shipping",
+     "dur": 700
+    },
+    {
+     "link": "c-3",
+     "label": "ok",
+     "dur": 500,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Song song",
+    "en": "Parallel"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "supplyAsync: chạy song song",
+    "en": "supplyAsync: run in parallel"
+   },
+   "body": {
+    "vi": "Mỗi lời gọi là một `CompletableFuture.supplyAsync(...)` chạy trên một executor. Cả ba chạy cùng lúc, thời gian bằng lần gọi **chậm nhất**.",
+    "en": "Each call is a `CompletableFuture.supplyAsync(...)` on an executor. All three run at once, and the time equals the **slowest** call."
+   },
+   "set": [
+    {
+     "id": "clock",
+     "label": "tổng: max(300, 500, 200) = 500 ms",
+     "tone": "green",
+     "delay": 1500
+    }
+   ],
+   "send": [
+    {
+     "link": "c-1",
+     "label": "order",
+     "dur": 900,
+     "par": true
+    },
+    {
+     "link": "c-2",
+     "label": "stock",
+     "dur": 900,
+     "par": true
+    },
+    {
+     "link": "c-3",
+     "label": "shipping",
+     "dur": 900
+    }
+   ],
+   "short": {
+    "vi": "allOf",
+    "en": "allOf"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "allOf chờ tất cả rồi ghép kết quả",
+    "en": "allOf waits for all, then combines"
+   },
+   "body": {
+    "vi": "`CompletableFuture.allOf(...)` hoàn thành khi cả ba xong. Sau đó `thenApply` ghép thành `OrderDetail`. Dùng `thenCompose` khi bước sau phụ thuộc kết quả bước trước.",
+    "en": "`CompletableFuture.allOf(...)` completes when all three finish. Then `thenApply` builds the `OrderDetail`. Use `thenCompose` when the next step depends on the previous result."
+   },
+   "set": [
+    {
+     "id": "c-1",
+     "show": false
+    },
+    {
+     "id": "c-2",
+     "show": false
+    },
+    {
+     "id": "c-3",
+     "show": false
+    },
+    {
+     "id": "join",
+     "show": true
+    },
+    {
+     "id": "c-j",
+     "show": true
+    },
+    {
+     "id": "j-1",
+     "show": true
+    },
+    {
+     "id": "j-2",
+     "show": true
+    },
+    {
+     "id": "j-3",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "j-1",
+     "label": "order",
+     "dur": 800,
+     "back": true,
+     "par": true
+    },
+    {
+     "link": "j-2",
+     "label": "stock",
+     "dur": 800,
+     "back": true,
+     "par": true
+    },
+    {
+     "link": "j-3",
+     "label": "shipping",
+     "dur": 800,
+     "back": true
+    },
+    {
+     "link": "c-j",
+     "label": "OrderDetail",
+     "dur": 800,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Lỗi",
+    "en": "Errors"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một service chậm hoặc lỗi",
+    "en": "One service is slow or fails"
+   },
+   "body": {
+    "vi": "`orTimeout(3, SECONDS)` ngăn chờ mãi, `exceptionally` hoặc `handle` trả dữ liệu tối thiểu khi lỗi. Người dùng vẫn thấy một màn hình, thay vì treo hay lỗi trắng.",
+    "en": "`orTimeout(3, SECONDS)` stops the wait, and `exceptionally` or `handle` returns minimal data on failure. The user still sees a screen instead of a hang or a blank error."
+   },
+   "set": [
+    {
+     "id": "s2",
+     "tone": "red",
+     "sub": "timeout"
+    },
+    {
+     "id": "client",
+     "sub": "OrderDetail.partial()",
+     "tone": "orange",
+     "delay": 1500
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "orTimeout + exceptionally → trả dữ liệu một phần",
+     "tone": "yellow"
+    }
+   ],
+   "send": [
+    {
+     "link": "j-2",
+     "label": "timeout",
+     "dur": 1200,
+     "tone": "red",
+     "back": true
+    },
+    {
+     "link": "c-j",
+     "label": "partial",
+     "dur": 800,
+     "tone": "orange",
+     "back": true,
+     "wait": 300
+    }
+   ],
+   "short": {
+    "vi": "Executor",
+    "en": "Executor"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Luôn truyền executor riêng",
+    "en": "Always pass your own executor"
+   },
+   "body": {
+    "vi": "Không truyền executor thì `supplyAsync` dùng **common pool**, dùng chung cả ứng dụng. Một tác vụ chặn I/O làm đói các tác vụ khác. Hãy truyền pool riêng cho việc I/O.",
+    "en": "Without an executor `supplyAsync` uses the **common pool**, shared by the whole application. One blocking I/O task starves the others. Pass a dedicated pool for I/O work."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "supplyAsync(() -> …, ioPool): đừng dùng common pool cho I/O",
+     "tone": "green"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "completablefuture"
+ ]
+}

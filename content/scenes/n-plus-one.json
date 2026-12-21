@@ -1,0 +1,316 @@
+{
+ "id": "n-plus-one",
+ "title": {
+  "vi": "N+1 query trong JPA/Hibernate",
+  "en": "The N+1 query problem"
+ },
+ "level": "Spring Data",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "svc",
+   "at": [
+    30,
+    170
+   ],
+   "kind": "box",
+   "label": "Service",
+   "sub": "orders.forEach(…)",
+   "tone": "blue"
+  },
+  {
+   "id": "db",
+   "at": [
+    730,
+    150
+   ],
+   "kind": "db",
+   "label": "MySQL",
+   "w": 150,
+   "h": 110
+  },
+  {
+   "id": "cnt",
+   "at": [
+    300,
+    60
+   ],
+   "kind": "pill",
+   "label": "queries: 0",
+   "w": 300,
+   "h": 38,
+   "tone": "neutral"
+  },
+  {
+   "id": "note",
+   "at": [
+    120,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 620,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "s-d",
+   "from": "svc",
+   "to": "db"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Một query lấy danh sách",
+    "en": "One query loads the list"
+   },
+   "body": {
+    "vi": "Service tải 100 đơn hàng bằng một câu `SELECT`. Mỗi đơn có danh sách dòng sản phẩm (`lines`) được khai báo `LAZY`: chưa được tải.",
+    "en": "The service loads 100 orders with one `SELECT`. Each order has a `lines` collection declared `LAZY`: it is not loaded yet."
+   },
+   "set": [
+    {
+     "id": "cnt",
+     "label": "queries: 1",
+     "tone": "green",
+     "delay": 900
+    }
+   ],
+   "send": [
+    {
+     "link": "s-d",
+     "label": "SELECT orders",
+     "dur": 800,
+     "tone": "green"
+    },
+    {
+     "link": "s-d",
+     "label": "100 rows",
+     "dur": 700,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Vòng lặp",
+    "en": "The loop"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mỗi đơn thêm một query",
+    "en": "Each order triggers one more query"
+   },
+   "body": {
+    "vi": "Code lặp qua từng đơn và đụng vào `getLines()`. Hibernate tải lazy collection cho **từng** đơn: 1 query ban đầu cộng thêm N query con.",
+    "en": "The code loops over the orders and touches `getLines()`. Hibernate loads the lazy collection **per order**: 1 initial query plus N child queries."
+   },
+   "key": {
+    "vi": "Một query biến thành N + 1. Với N = 100 là 101 query.",
+    "en": "One query becomes N + 1. With N = 100 that is 101 queries."
+   },
+   "set": [
+    {
+     "id": "cnt",
+     "label": "queries: 2",
+     "tone": "orange",
+     "delay": 900
+    },
+    {
+     "id": "cnt",
+     "label": "queries: 3",
+     "delay": 1700
+    },
+    {
+     "id": "cnt",
+     "label": "queries: 4",
+     "delay": 2500
+    },
+    {
+     "id": "cnt",
+     "label": "queries: 101",
+     "tone": "red",
+     "delay": 3500
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "cùng một câu SELECT lặp lại, chỉ khác id",
+     "tone": "red",
+     "delay": 3500
+    }
+   ],
+   "send": [
+    {
+     "link": "s-d",
+     "label": "lines #1",
+     "dur": 700,
+     "tone": "orange"
+    },
+    {
+     "link": "s-d",
+     "label": "lines #2",
+     "dur": 700,
+     "tone": "orange"
+    },
+    {
+     "link": "s-d",
+     "label": "lines #3",
+     "dur": 700,
+     "tone": "orange"
+    },
+    {
+     "link": "s-d",
+     "label": "… ×97",
+     "dur": 700,
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Join fetch",
+    "en": "Join fetch"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Fetch join: một query cho tất cả",
+    "en": "Fetch join: one query for everything"
+   },
+   "body": {
+    "vi": "`join fetch i.lines` bảo Hibernate lấy đơn và dòng sản phẩm trong **cùng một** câu `SELECT ... JOIN`.",
+    "en": "`join fetch i.lines` tells Hibernate to load orders and lines in **one** `SELECT ... JOIN`."
+   },
+   "key": {
+    "vi": "Cùng kết quả bằng `@EntityGraph(attributePaths = \"lines\")`.",
+    "en": "`@EntityGraph(attributePaths = \"lines\")` gives the same result."
+   },
+   "set": [
+    {
+     "id": "cnt",
+     "label": "queries: 1",
+     "tone": "green",
+     "delay": 1400
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "select distinct i from Order i join fetch i.lines",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "s-d",
+     "label": "SELECT … JOIN FETCH",
+     "dur": 1000,
+     "tone": "green"
+    },
+    {
+     "link": "s-d",
+     "label": "orders + lines",
+     "dur": 800,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Batch",
+    "en": "Batch"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Batch fetching khi có phân trang",
+    "en": "Batch fetching when you paginate"
+   },
+   "body": {
+    "vi": "Join fetch một collection kết hợp phân trang sẽ phân trang **trong bộ nhớ**. Khi đó dùng `@BatchSize`: Hibernate tải dòng sản phẩm của nhiều đơn bằng `WHERE order_id IN (...)`, còn 2 query thay vì 101.",
+    "en": "Join fetching a collection together with pagination paginates **in memory**. Use `@BatchSize` instead: Hibernate loads lines for many orders with `WHERE order_id IN (...)`, giving 2 queries instead of 101."
+   },
+   "set": [
+    {
+     "id": "cnt",
+     "label": "queries: 2",
+     "tone": "green",
+     "delay": 1800
+    },
+    {
+     "id": "note",
+     "label": "@BatchSize(100): WHERE order_id IN (… 100 id)",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "s-d",
+     "label": "SELECT orders (page)",
+     "dur": 800,
+     "tone": "green"
+    },
+    {
+     "link": "s-d",
+     "label": "lines IN (…)",
+     "dur": 900,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Phát hiện",
+    "en": "Detect"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cách phát hiện",
+    "en": "How to spot it"
+   },
+   "body": {
+    "vi": "Bật `spring.jpa.show-sql=true` (hoặc log Hibernate) và tìm một câu `SELECT` lặp lại nhiều lần với id khác nhau. Giữ quan hệ `LAZY` theo mặc định và lấy đúng dữ liệu mỗi use case cần.",
+    "en": "Turn on `spring.jpa.show-sql=true` (or Hibernate logging) and look for one `SELECT` repeated with different ids. Keep relations `LAZY` by default and fetch what each use case needs."
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "log SQL → thấy SELECT lặp lại → sửa fetch",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "n-1-query-trong-jpa-hibernate"
+ ]
+}

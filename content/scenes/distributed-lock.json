@@ -1,0 +1,314 @@
+{
+ "id": "distributed-lock",
+ "title": {
+  "vi": "Distributed lock và lease hết hạn",
+  "en": "Distributed lock and lease expiry"
+ },
+ "level": "Concurrency",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "wa",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "box",
+   "label": "Worker A",
+   "tone": "blue"
+  },
+  {
+   "id": "wb",
+   "at": [
+    30,
+    300
+   ],
+   "kind": "box",
+   "label": "Worker B",
+   "tone": "orange"
+  },
+  {
+   "id": "lock",
+   "at": [
+    470,
+    160
+   ],
+   "kind": "db",
+   "label": "lock",
+   "sub": "trống",
+   "w": 230,
+   "h": 120
+  },
+  {
+   "id": "note",
+   "at": [
+    120,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 660,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-l",
+   "from": "wa",
+   "to": "lock"
+  },
+  {
+   "id": "b-l",
+   "from": "wb",
+   "to": "lock"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Worker A lấy được lock",
+    "en": "Worker A takes the lock"
+   },
+   "body": {
+    "vi": "Bảng lock có ràng buộc `UNIQUE` trên business key, cùng cột `owner` và `expires_at`. Worker A `INSERT` thành công, thế là A giữ lock.",
+    "en": "The lock table has a `UNIQUE` constraint on the business key, plus `owner` and `expires_at` columns. Worker A's `INSERT` succeeds, so A holds the lock."
+   },
+   "set": [
+    {
+     "id": "lock",
+     "sub": "owner=A · hết hạn sau 30s",
+     "tone": "green",
+     "delay": 900
+    },
+    {
+     "id": "wa",
+     "tone": "green",
+     "sub": "đang xử lý",
+     "delay": 900
+    }
+   ],
+   "send": [
+    {
+     "link": "a-l",
+     "label": "INSERT key,A",
+     "dur": 900,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Tranh chấp",
+    "en": "Contention"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Worker B bị chặn",
+    "en": "Worker B is blocked"
+   },
+   "body": {
+    "vi": "B cố `INSERT` cùng key và nhận lỗi duplicate key. B chờ rồi thử lại, hoặc đẩy message về queue xử lý sau.",
+    "en": "B tries to `INSERT` the same key and gets a duplicate-key error. B waits and retries, or sends the message back to the queue for later."
+   },
+   "set": [
+    {
+     "id": "wb",
+     "tone": "red",
+     "sub": "duplicate key → retry",
+     "delay": 1000
+    }
+   ],
+   "send": [
+    {
+     "link": "b-l",
+     "label": "INSERT key,B",
+     "dur": 900,
+     "tone": "red"
+    },
+    {
+     "link": "b-l",
+     "label": "duplicate key",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Crash",
+    "en": "Crash"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "A bị crash: finally không chạy",
+    "en": "A crashes: finally never runs"
+   },
+   "body": {
+    "vi": "Process của A bị kill giữa chừng. Khối `finally` không bao giờ chạy, nên không ai xoá dòng lock. Nếu lock không có hạn, B chờ mãi.",
+    "en": "A's process is killed midway. The `finally` block never runs, so nobody deletes the lock row. Without an expiry, B waits forever."
+   },
+   "key": {
+    "vi": "`try-finally` không đủ khi process bị kill. Phải có thời hạn (lease).",
+    "en": "`try-finally` is not enough when a process is killed. You need a lease."
+   },
+   "set": [
+    {
+     "id": "wa",
+     "tone": "red",
+     "sub": "CRASH"
+    },
+    {
+     "id": "lock",
+     "sub": "owner=A (A đã chết)",
+     "tone": "red",
+     "delay": 800
+    }
+   ],
+   "short": {
+    "vi": "Lease",
+    "en": "Lease"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Lease hết hạn thì B được tiếp quản",
+    "en": "When the lease expires B takes over"
+   },
+   "body": {
+    "vi": "Dòng lock có `expires_at`. Qua thời điểm đó lock coi như tự nhả: B xoá dòng hết hạn rồi `INSERT` lại thành công.",
+    "en": "The lock row has `expires_at`. Past that moment the lock is released by itself: B removes the expired row and its `INSERT` now succeeds."
+   },
+   "set": [
+    {
+     "id": "lock",
+     "sub": "hết hạn",
+     "tone": "yellow",
+     "delay": 700
+    },
+    {
+     "id": "lock",
+     "sub": "owner=B · hết hạn sau 30s",
+     "tone": "green",
+     "delay": 2000
+    },
+    {
+     "id": "wb",
+     "tone": "green",
+     "sub": "đã tiếp quản",
+     "delay": 2000
+    }
+   ],
+   "send": [
+    {
+     "link": "b-l",
+     "label": "INSERT key,B",
+     "dur": 900,
+     "tone": "green",
+     "wait": 900
+    }
+   ],
+   "short": {
+    "vi": "Redis",
+    "en": "Redis"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Cách làm với Redis",
+    "en": "The Redis way"
+   },
+   "body": {
+    "vi": "`SET key ownerId NX PX 30000`: chỉ tạo nếu chưa có, tự hết hạn. Nhả lock bằng một script Lua kiểm tra owner rồi mới xoá, để không xoá nhầm lock của người khác.",
+    "en": "`SET key ownerId NX PX 30000`: create only if absent, and it expires by itself. Release with a Lua script that checks the owner before deleting, so you never delete someone else's lock."
+   },
+   "key": {
+    "vi": "Redisson có sẵn `RLock` và watchdog gia hạn lease khi việc còn chạy.",
+    "en": "Redisson gives you `RLock` and a watchdog that renews the lease while work is running."
+   },
+   "set": [
+    {
+     "id": "lock",
+     "label": "Redis key",
+     "sub": "owner=A · TTL 30s",
+     "tone": "neutral"
+    },
+    {
+     "id": "wa",
+     "tone": "blue",
+     "sub": ""
+    },
+    {
+     "id": "wb",
+     "tone": "orange",
+     "sub": ""
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "SET key owner NX PX 30000 · release bằng Lua",
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Job lâu",
+    "en": "Long job"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Job chạy lâu hơn lease",
+    "en": "A job outlives its lease"
+   },
+   "body": {
+    "vi": "Nếu việc chạy lâu hơn lease, lock tự hết hạn khi A vẫn đang làm và B vào làm song song. Cần gia hạn (watchdog) hoặc đặt lease đủ dài, và thao tác vẫn phải idempotent.",
+    "en": "If the work runs longer than the lease, the lock expires while A is still working and B starts in parallel. Renew the lease (watchdog) or set it long enough, and keep the operation idempotent."
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "lease ngắn hơn job → hai worker cùng chạy → cần gia hạn",
+     "tone": "red"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "distributed-lock-bang-redis",
+  "distributed-lock-dung-gi-instance-giu-lock-bi-crash-thi-sao"
+ ]
+}

@@ -1,0 +1,705 @@
+{
+ "id": "kafka-vs-sqs",
+ "title": {
+  "vi": "Kafka khác SQS ở đâu",
+  "en": "Kafka versus SQS"
+ },
+ "level": "Messaging",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  470
+ ],
+ "actors": [
+  {
+   "id": "lblS",
+   "at": [
+    20,
+    24
+   ],
+   "kind": "pill",
+   "label": "SQS: hàng đợi",
+   "w": 170,
+   "h": 30,
+   "tone": "orange"
+  },
+  {
+   "id": "prodS",
+   "at": [
+    30,
+    90
+   ],
+   "kind": "box",
+   "label": "Producer",
+   "tone": "blue"
+  },
+  {
+   "id": "queue",
+   "at": [
+    330,
+    90
+   ],
+   "kind": "queue",
+   "label": "Queue",
+   "sub": "mỗi message 1 consumer",
+   "w": 210,
+   "tone": "yellow"
+  },
+  {
+   "id": "m1",
+   "at": [
+    350,
+    148
+   ],
+   "kind": "cell",
+   "label": "m1",
+   "w": 44,
+   "h": 38,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "consS",
+   "at": [
+    720,
+    90
+   ],
+   "kind": "box",
+   "label": "Consumer",
+   "tone": "green"
+  },
+  {
+   "id": "consS2",
+   "at": [
+    720,
+    175
+   ],
+   "kind": "box",
+   "label": "Consumer 2",
+   "sub": "",
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "lblK",
+   "at": [
+    20,
+    268
+   ],
+   "kind": "pill",
+   "label": "Kafka: nhật ký phân tán",
+   "w": 230,
+   "h": 30,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "prodK",
+   "at": [
+    30,
+    345
+   ],
+   "kind": "box",
+   "label": "Producer",
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "part",
+   "at": [
+    300,
+    296
+   ],
+   "kind": "pill",
+   "label": "orders · partition 0",
+   "w": 200,
+   "h": 26,
+   "hidden": true
+  },
+  {
+   "id": "logbox",
+   "at": [
+    300,
+    326
+   ],
+   "kind": "box",
+   "label": "",
+   "w": 340,
+   "h": 66,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "o0",
+   "at": [
+    310,
+    335
+   ],
+   "kind": "cell",
+   "label": "0",
+   "w": 46,
+   "h": 46,
+   "hidden": true
+  },
+  {
+   "id": "o1",
+   "at": [
+    364,
+    335
+   ],
+   "kind": "cell",
+   "label": "1",
+   "w": 46,
+   "h": 46,
+   "hidden": true
+  },
+  {
+   "id": "o2",
+   "at": [
+    418,
+    335
+   ],
+   "kind": "cell",
+   "label": "2",
+   "w": 46,
+   "h": 46,
+   "hidden": true
+  },
+  {
+   "id": "o3",
+   "at": [
+    472,
+    335
+   ],
+   "kind": "cell",
+   "label": "3",
+   "w": 46,
+   "h": 46,
+   "hidden": true
+  },
+  {
+   "id": "o4",
+   "at": [
+    526,
+    335
+   ],
+   "kind": "cell",
+   "label": "4",
+   "w": 46,
+   "h": 46,
+   "hidden": true
+  },
+  {
+   "id": "o5",
+   "at": [
+    580,
+    335
+   ],
+   "kind": "cell",
+   "label": "5",
+   "w": 46,
+   "h": 46,
+   "hidden": true
+  },
+  {
+   "id": "consA",
+   "at": [
+    730,
+    300
+   ],
+   "kind": "box",
+   "label": "Group A",
+   "sub": "offset 0",
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "consB",
+   "at": [
+    730,
+    380
+   ],
+   "kind": "box",
+   "label": "Group B",
+   "sub": "offset 0",
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "ord",
+   "at": [
+    260,
+    414
+   ],
+   "kind": "pill",
+   "label": "cùng key → cùng partition → giữ thứ tự",
+   "w": 380,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "chS",
+   "at": [
+    40,
+    214
+   ],
+   "kind": "pill",
+   "label": "SQS: job nền đơn giản trên AWS",
+   "w": 380,
+   "h": 34,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "chK",
+   "at": [
+    460,
+    214
+   ],
+   "kind": "pill",
+   "label": "Kafka: event stream, nhiều service cùng đọc",
+   "w": 420,
+   "h": 34,
+   "tone": "purple",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "pS-q",
+   "from": "prodS",
+   "to": "queue",
+   "label": "send"
+  },
+  {
+   "id": "q-cS",
+   "from": "queue",
+   "to": "consS",
+   "label": "receive"
+  },
+  {
+   "id": "q-cS2",
+   "from": "queue",
+   "to": "consS2",
+   "hidden": true
+  },
+  {
+   "id": "pK-l",
+   "from": "prodK",
+   "to": "logbox",
+   "label": "append",
+   "hidden": true
+  },
+  {
+   "id": "l-A",
+   "from": "logbox",
+   "to": "consA",
+   "label": "poll",
+   "hidden": true
+  },
+  {
+   "id": "l-B",
+   "from": "logbox",
+   "to": "consB",
+   "label": "poll",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "SQS",
+    "en": "SQS"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Message được xử lý một lần rồi bị xoá",
+    "en": "A message is processed once, then deleted"
+   },
+   "body": {
+    "vi": "SQS là hàng đợi được quản lý. Producer gửi message, **một** consumer nhận và xử lý, xong thì message bị **xoá** khỏi queue.",
+    "en": "SQS is a managed queue. A producer sends a message, **one** consumer receives and processes it, and then the message is **deleted** from the queue."
+   },
+   "key": {
+    "vi": "Hợp cho việc nền: gửi email, resize ảnh, tính toán.",
+    "en": "Good for background jobs: email, image resize, calculations."
+   },
+   "set": [
+    {
+     "id": "m1",
+     "show": true
+    },
+    {
+     "id": "consS",
+     "sub": "đang xử lý m1",
+     "delay": 1800
+    },
+    {
+     "id": "m1",
+     "show": false,
+     "delay": 2600
+    },
+    {
+     "id": "consS",
+     "sub": "xong → xoá m1",
+     "delay": 2700
+    }
+   ],
+   "send": [
+    {
+     "link": "pS-q",
+     "label": "m1",
+     "dur": 900
+    },
+    {
+     "link": "q-cS",
+     "label": "m1",
+     "dur": 900
+    }
+   ],
+   "short": {
+    "vi": "Mất message",
+    "en": "Gone"
+   }
+  },
+  {
+   "tag": {
+    "vi": "SQS",
+    "en": "SQS"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Consumer thứ hai không thấy gì",
+    "en": "A second consumer sees nothing"
+   },
+   "body": {
+    "vi": "Sau khi xoá, message không còn. Consumer khác không thể đọc lại, và bạn không thể phát lại sự kiện cũ.",
+    "en": "After deletion the message is gone. Another consumer cannot read it, and you cannot replay old events."
+   },
+   "key": {
+    "vi": "SQS standard không đảm bảo thứ tự. Cần thứ tự thì dùng queue FIFO (loại riêng).",
+    "en": "SQS standard does not guarantee order. For order use a FIFO queue (a separate type)."
+   },
+   "set": [
+    {
+     "id": "consS2",
+     "show": true,
+     "sub": "queue rỗng"
+    },
+    {
+     "id": "q-cS2",
+     "show": true,
+     "tone": "red"
+    }
+   ],
+   "send": [
+    {
+     "link": "q-cS2",
+     "label": "∅",
+     "dur": 800,
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Nhật ký",
+    "en": "The log"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Kafka",
+    "en": "Kafka"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Kafka giữ lại một nhật ký",
+    "en": "Kafka keeps a log"
+   },
+   "body": {
+    "vi": "Producer **ghi nối** event vào một partition, mỗi event có một **offset**. Event không bị xoá khi có người đọc; nó được giữ theo thời gian lưu (retention).",
+    "en": "A producer **appends** events to a partition, and every event gets an **offset**. Events are not deleted when read; they stay for the retention period."
+   },
+   "set": [
+    {
+     "id": "lblS",
+     "show": false
+    },
+    {
+     "id": "prodS",
+     "show": false
+    },
+    {
+     "id": "queue",
+     "show": false
+    },
+    {
+     "id": "consS",
+     "show": false
+    },
+    {
+     "id": "consS2",
+     "show": false
+    },
+    {
+     "id": "pS-q",
+     "show": false
+    },
+    {
+     "id": "q-cS",
+     "show": false
+    },
+    {
+     "id": "q-cS2",
+     "show": false
+    },
+    {
+     "id": "lblK",
+     "show": true
+    },
+    {
+     "id": "prodK",
+     "show": true
+    },
+    {
+     "id": "part",
+     "show": true
+    },
+    {
+     "id": "logbox",
+     "show": true
+    },
+    {
+     "id": "pK-l",
+     "show": true
+    },
+    {
+     "id": "o0",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "o1",
+     "show": true,
+     "delay": 1050
+    },
+    {
+     "id": "o2",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "o3",
+     "show": true,
+     "delay": 1750
+    },
+    {
+     "id": "o4",
+     "show": true,
+     "delay": 2100
+    },
+    {
+     "id": "o5",
+     "show": true,
+     "delay": 2450
+    }
+   ],
+   "send": [
+    {
+     "link": "pK-l",
+     "label": "e0..e5",
+     "dur": 1000
+    }
+   ],
+   "short": {
+    "vi": "Consumer group",
+    "en": "Consumer groups"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Kafka",
+    "en": "Kafka"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Consumer group nhớ offset của mình",
+    "en": "Each group tracks its own offset"
+   },
+   "body": {
+    "vi": "Group A đọc từ đầu và nhớ vị trí đã đọc: **offset**. Commit offset sau khi xử lý xong nghĩa là at-least-once, nên consumer phải idempotent.",
+    "en": "Group A reads from the start and remembers its position: the **offset**. Committing after processing means at-least-once, so consumers must be idempotent."
+   },
+   "set": [
+    {
+     "id": "consA",
+     "show": true
+    },
+    {
+     "id": "l-A",
+     "show": true
+    },
+    {
+     "id": "consA",
+     "sub": "offset 4",
+     "delay": 1800
+    }
+   ],
+   "send": [
+    {
+     "link": "l-A",
+     "label": "e0..e3",
+     "dur": 1100
+    }
+   ],
+   "short": {
+    "vi": "Nhóm khác",
+    "en": "Another group"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Kafka",
+    "en": "Kafka"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Nhóm khác đọc độc lập",
+    "en": "Another group reads independently"
+   },
+   "body": {
+    "vi": "Group B cũng đọc cùng topic nhưng offset riêng. Nhiều service có thể dùng chung một luồng event, điều mà SQS không làm được.",
+    "en": "Group B reads the same topic with its own offset. Many services can share one event stream, which SQS cannot do."
+   },
+   "set": [
+    {
+     "id": "consB",
+     "show": true
+    },
+    {
+     "id": "l-B",
+     "show": true
+    },
+    {
+     "id": "consB",
+     "sub": "offset 2",
+     "delay": 1500
+    }
+   ],
+   "send": [
+    {
+     "link": "l-B",
+     "label": "e0..e1",
+     "dur": 1000
+    }
+   ],
+   "short": {
+    "vi": "Phát lại",
+    "en": "Replay"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Kafka",
+    "en": "Kafka"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Phát lại bằng cách lùi offset",
+    "en": "Replay by moving the offset back"
+   },
+   "body": {
+    "vi": "Có lỗi trong consumer? Sửa lỗi, đưa offset về 0 và đọc lại. Event vẫn còn vì retention.",
+    "en": "A bug in the consumer? Fix it, reset the offset to 0, and read again. The events are still there thanks to retention."
+   },
+   "key": {
+    "vi": "Phát lại là khác biệt lớn nhất so với SQS.",
+    "en": "Replay is the biggest difference from SQS."
+   },
+   "set": [
+    {
+     "id": "consA",
+     "tone": "orange",
+     "sub": "offset 0 (replay)"
+    },
+    {
+     "id": "consA",
+     "tone": "green",
+     "sub": "offset 6",
+     "delay": 2000
+    }
+   ],
+   "send": [
+    {
+     "link": "l-A",
+     "label": "e0..e5",
+     "dur": 1400,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Thứ tự",
+    "en": "Order"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Kafka",
+    "en": "Kafka"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Thứ tự chỉ đảm bảo trong một partition",
+    "en": "Order only holds inside one partition"
+   },
+   "body": {
+    "vi": "Message cùng key (ví dụ `orderId`) luôn vào cùng partition, nên các event của một đơn hàng được xử lý đúng thứ tự.",
+    "en": "Messages with the same key (for example `orderId`) always land in the same partition, so one order's events are processed in order."
+   },
+   "set": [
+    {
+     "id": "ord",
+     "show": true
+    }
+   ],
+   "short": {
+    "vi": "Chọn cái nào",
+    "en": "Which one"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chọn",
+    "en": "Choose"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Chọn SQS hay Kafka",
+    "en": "Choosing between them"
+   },
+   "body": {
+    "vi": "\"SQS is a managed queue: one consumer, then the message is deleted. Kafka is a distributed log: messages are kept, each group tracks its own offset, and you can replay.\"",
+    "en": "\"SQS is a managed queue: one consumer, then the message is deleted. Kafka is a distributed log: messages are kept, each group tracks its own offset, and you can replay.\""
+   },
+   "key": {
+    "vi": "Trung thực khi phỏng vấn: bạn dùng SQS/RabbitMQ trong sản phẩm, Kafka thì mới ở mức khái niệm và lab.",
+    "en": "Be honest in the interview: SQS/RabbitMQ in production, Kafka at concept and lab level."
+   },
+   "set": [
+    {
+     "id": "chS",
+     "show": true
+    },
+    {
+     "id": "chK",
+     "show": true
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "kafka",
+  "sqs-rabbitmq-va-kafka",
+  "sqs-va-kafka"
+ ]
+}

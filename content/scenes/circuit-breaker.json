@@ -1,0 +1,426 @@
+{
+ "id": "circuit-breaker",
+ "title": {
+  "vi": "Circuit breaker: đừng kéo sập cả hệ thống",
+  "en": "Circuit breaker: do not take everything down"
+ },
+ "level": "Resilience",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "shop",
+   "at": [
+    30,
+    170
+   ],
+   "kind": "box",
+   "label": "Shop API",
+   "tone": "blue"
+  },
+  {
+   "id": "cb",
+   "at": [
+    330,
+    170
+   ],
+   "kind": "box",
+   "label": "Circuit breaker",
+   "sub": "Resilience4j",
+   "w": 190,
+   "tone": "purple"
+  },
+  {
+   "id": "payment",
+   "at": [
+    710,
+    170
+   ],
+   "kind": "box",
+   "label": "Payment API",
+   "sub": "tạo thanh toán",
+   "tone": "green"
+  },
+  {
+   "id": "state",
+   "at": [
+    330,
+    80
+   ],
+   "kind": "pill",
+   "label": "CLOSED",
+   "w": 190,
+   "h": 36,
+   "tone": "green"
+  },
+  {
+   "id": "rate",
+   "at": [
+    330,
+    290
+   ],
+   "kind": "pill",
+   "label": "lỗi: 0%",
+   "w": 190,
+   "h": 34
+  },
+  {
+   "id": "note",
+   "at": [
+    120,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "s-cb",
+   "from": "shop",
+   "to": "cb"
+  },
+  {
+   "id": "cb-b",
+   "from": "cb",
+   "to": "payment"
+  },
+  {
+   "id": "cb-s",
+   "from": "cb",
+   "to": "shop",
+   "label": "fallback",
+   "bend": 70,
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "CLOSED: mọi request đi qua",
+    "en": "CLOSED: every request goes through"
+   },
+   "body": {
+    "vi": "Bình thường, circuit breaker ở trạng thái **CLOSED**. Nó chỉ quan sát và đếm tỉ lệ lỗi.",
+    "en": "Normally the breaker is **CLOSED**. It just watches and counts the failure rate."
+   },
+   "send": [
+    {
+     "link": "s-cb",
+     "label": "createPayment",
+     "dur": 700
+    },
+    {
+     "link": "cb-b",
+     "label": "createPayment",
+     "dur": 700
+    },
+    {
+     "link": "cb-b",
+     "label": "200",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "s-cb",
+     "label": "paid",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Payment chậm",
+    "en": "Slow payment"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Dịch vụ thanh toán bắt đầu chậm hoặc lỗi",
+    "en": "The payment starts timing out"
+   },
+   "body": {
+    "vi": "Mỗi request treo chờ payment. Thread của Shop bị giữ lại, hàng đợi dài ra, và các chức năng không liên quan cũng chậm theo.",
+    "en": "Every request hangs waiting for the payment service. Shop's threads are held, queues grow, and unrelated features slow down too."
+   },
+   "key": {
+    "vi": "Một service chậm có thể kéo sập cả chuỗi.",
+    "en": "One slow service can take down the whole chain."
+   },
+   "set": [
+    {
+     "id": "payment",
+     "tone": "red",
+     "sub": "chậm / lỗi"
+    },
+    {
+     "id": "rate",
+     "label": "lỗi: 20%",
+     "delay": 1000
+    },
+    {
+     "id": "rate",
+     "label": "lỗi: 50%",
+     "tone": "orange",
+     "delay": 2000
+    },
+    {
+     "id": "rate",
+     "label": "lỗi: 60% > ngưỡng 50%",
+     "tone": "red",
+     "delay": 3000
+    }
+   ],
+   "send": [
+    {
+     "link": "s-cb",
+     "label": "createPayment",
+     "dur": 600
+    },
+    {
+     "link": "cb-b",
+     "label": "createPayment",
+     "dur": 600,
+     "tone": "red"
+    },
+    {
+     "link": "cb-b",
+     "label": "timeout",
+     "dur": 900,
+     "tone": "red",
+     "back": true
+    },
+    {
+     "link": "cb-b",
+     "label": "createPayment",
+     "dur": 600,
+     "tone": "red"
+    },
+    {
+     "link": "cb-b",
+     "label": "timeout",
+     "dur": 900,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "OPEN",
+    "en": "OPEN"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "OPEN: ngừng gọi và trả fallback",
+    "en": "OPEN: stop calling and return a fallback"
+   },
+   "body": {
+    "vi": "Vượt ngưỡng lỗi (ví dụ 50%), breaker chuyển sang **OPEN**. Trong 30 giây nó **không gọi** payment nữa, trả ngay fallback: \"thử lại sau vài giây\".",
+    "en": "Past the failure threshold (say 50%) the breaker goes **OPEN**. For 30 seconds it **does not call** the payment service and returns a fallback at once: \"try again in a few seconds\"."
+   },
+   "key": {
+    "vi": "Fail fast: lỗi trả về trong mili giây, thay vì treo cả phút.",
+    "en": "Fail fast: the error comes back in milliseconds instead of hanging for a minute."
+   },
+   "set": [
+    {
+     "id": "state",
+     "label": "OPEN",
+     "tone": "red"
+    },
+    {
+     "id": "cb-b",
+     "tone": "red"
+    },
+    {
+     "id": "cb-s",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "cb",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "wait-duration-in-open-state: 30s",
+     "tone": "yellow"
+    }
+   ],
+   "send": [
+    {
+     "link": "s-cb",
+     "label": "createPayment",
+     "dur": 600
+    },
+    {
+     "link": "cb-s",
+     "label": "fallback: thử lại sau",
+     "dur": 700,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Thử lại",
+    "en": "Probe"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "HALF-OPEN: thử một vài request",
+    "en": "HALF-OPEN: try a few requests"
+   },
+   "body": {
+    "vi": "Hết thời gian chờ, breaker sang **HALF-OPEN** và cho một ít request đi thử.",
+    "en": "When the wait ends the breaker goes **HALF-OPEN** and lets a few probe requests through."
+   },
+   "set": [
+    {
+     "id": "state",
+     "label": "HALF-OPEN",
+     "tone": "yellow"
+    },
+    {
+     "id": "cb",
+     "tone": "yellow"
+    },
+    {
+     "id": "cb-b",
+     "tone": "neutral"
+    },
+    {
+     "id": "cb-s",
+     "show": false
+    },
+    {
+     "id": "note",
+     "label": "thử vài request để xem payment đã khoẻ chưa"
+    }
+   ],
+   "send": [
+    {
+     "link": "cb-b",
+     "label": "probe",
+     "dur": 800,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Hồi phục",
+    "en": "Recovery"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Thành công thì đóng, thất bại thì mở lại",
+    "en": "Success closes it, failure reopens it"
+   },
+   "body": {
+    "vi": "Các request thử thành công: về **CLOSED**. Nếu vẫn lỗi: quay lại **OPEN** và chờ tiếp.",
+    "en": "If the probes succeed: back to **CLOSED**. If they still fail: back to **OPEN** and wait again."
+   },
+   "set": [
+    {
+     "id": "payment",
+     "tone": "green",
+     "sub": "tạo thanh toán",
+     "delay": 900
+    },
+    {
+     "id": "state",
+     "label": "CLOSED",
+     "tone": "green",
+     "delay": 1500
+    },
+    {
+     "id": "cb",
+     "tone": "purple",
+     "delay": 1500
+    },
+    {
+     "id": "rate",
+     "label": "lỗi: 0%",
+     "tone": "neutral",
+     "delay": 1500
+    },
+    {
+     "id": "note",
+     "label": "probe ok → CLOSED · probe lỗi → OPEN lại",
+     "delay": 1500
+    }
+   ],
+   "send": [
+    {
+     "link": "cb-b",
+     "label": "200",
+     "dur": 800,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Quy tắc",
+    "en": "Rules"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Timeout, retry và breaker đi cùng nhau",
+    "en": "Timeouts, retries and the breaker work together"
+   },
+   "body": {
+    "vi": "Luôn đặt **timeout**. Chỉ **retry** việc idempotent, với exponential backoff. Dùng breaker để một service hỏng không kéo theo service khác.\nTạo thanh toán gọi lại an toàn (cùng mã đơn, cùng kết quả). Một lệnh chuyển tiền thì không retry mù quáng.",
+    "en": "Always set a **timeout**. **Retry** only idempotent calls, with exponential backoff. Use a breaker so one broken service does not drag others down.\nCreating a payment is safe to repeat (same order id, same result). A money transfer is not retried blindly."
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "timeout + retry (idempotent) + circuit breaker",
+     "tone": "green"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "goi-service-khac-bi-cham-hoac-chet-thi-sao"
+ ]
+}

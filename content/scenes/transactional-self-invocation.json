@@ -1,0 +1,558 @@
+{
+ "id": "transactional-self-invocation",
+ "title": {
+  "vi": "@Transactional và lời gọi nội bộ",
+  "en": "@Transactional and self-invocation"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    30,
+    190
+   ],
+   "kind": "box",
+   "label": "Controller",
+   "sub": "caller",
+   "tone": "blue"
+  },
+  {
+   "id": "proxy",
+   "at": [
+    270,
+    190
+   ],
+   "kind": "box",
+   "label": "Spring proxy",
+   "sub": "CGLIB / JDK",
+   "w": 170,
+   "tone": "purple"
+  },
+  {
+   "id": "bean",
+   "at": [
+    530,
+    190
+   ],
+   "kind": "box",
+   "label": "OrderService",
+   "sub": "bean thật",
+   "w": 170
+  },
+  {
+   "id": "db",
+   "at": [
+    770,
+    175
+   ],
+   "kind": "db",
+   "label": "MySQL",
+   "w": 120,
+   "h": 90
+  },
+  {
+   "id": "tx",
+   "at": [
+    265,
+    125
+   ],
+   "kind": "pill",
+   "label": "BEGIN tx",
+   "w": 180,
+   "h": 32,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    470,
+    85
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 300,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "aproxy",
+   "at": [
+    270,
+    335
+   ],
+   "kind": "box",
+   "label": "AuditService proxy",
+   "w": 170,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "abean",
+   "at": [
+    530,
+    335
+   ],
+   "kind": "box",
+   "label": "AuditService",
+   "w": 170,
+   "hidden": true
+  },
+  {
+   "id": "tt",
+   "at": [
+    500,
+    335
+   ],
+   "kind": "pill",
+   "label": "TransactionTemplate",
+   "w": 230,
+   "h": 40,
+   "tone": "green",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-p",
+   "from": "client",
+   "to": "proxy",
+   "label": "placeOrder()"
+  },
+  {
+   "id": "p-b",
+   "from": "proxy",
+   "to": "bean"
+  },
+  {
+   "id": "b-db",
+   "from": "bean",
+   "to": "db"
+  },
+  {
+   "id": "self",
+   "from": "bean",
+   "to": "bean",
+   "label": "this.audit()",
+   "hidden": true
+  },
+  {
+   "id": "b-ap",
+   "from": "bean",
+   "to": "aproxy",
+   "hidden": true
+  },
+  {
+   "id": "ap-ab",
+   "from": "aproxy",
+   "to": "abean",
+   "hidden": true
+  },
+  {
+   "id": "ab-db",
+   "from": "abean",
+   "to": "db",
+   "bend": -60,
+   "hidden": true
+  },
+  {
+   "id": "b-tt",
+   "from": "bean",
+   "to": "tt",
+   "hidden": true
+  },
+  {
+   "id": "tt-db",
+   "from": "tt",
+   "to": "db",
+   "bend": -50,
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Transaction nằm trong proxy",
+    "en": "The transaction lives in the proxy"
+   },
+   "body": {
+    "vi": "Spring không sửa class của bạn. Nó bọc bean trong một **proxy**. Controller gọi proxy, proxy mở transaction, rồi mới gọi method thật, và commit khi method xong.",
+    "en": "Spring does not change your class. It wraps the bean in a proxy. The controller calls the proxy, the proxy opens a transaction, calls the real method, then commits."
+   },
+   "key": {
+    "vi": "`@Transactional` chỉ có tác dụng khi lời gọi đi qua proxy.",
+    "en": "`@Transactional` only works when the call goes through the proxy."
+   },
+   "set": [
+    {
+     "id": "tx",
+     "show": true,
+     "label": "BEGIN tx",
+     "delay": 1000
+    },
+    {
+     "id": "tx",
+     "label": "COMMIT",
+     "delay": 3300
+    }
+   ],
+   "send": [
+    {
+     "link": "c-p",
+     "label": "placeOrder()",
+     "dur": 800
+    },
+    {
+     "link": "p-b",
+     "label": "begin tx",
+     "dur": 800
+    },
+    {
+     "link": "b-db",
+     "label": "UPDATE",
+     "dur": 800,
+     "tone": "green"
+    },
+    {
+     "link": "b-db",
+     "label": "ok",
+     "back": true,
+     "dur": 600,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Gọi nội bộ",
+    "en": "Self-invocation"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Gọi method trong cùng class",
+    "en": "A call inside the same class"
+   },
+   "body": {
+    "vi": "`placeOrder()` gọi tiếp `audit()` có `@Transactional(REQUIRES_NEW)`. Lời gọi `this.audit()` đi thẳng vào object thật, **không qua proxy**.",
+    "en": "`placeOrder()` then calls `audit()`, which has `@Transactional(REQUIRES_NEW)`. The call `this.audit()` goes straight to the real object, **bypassing the proxy**."
+   },
+   "key": {
+    "vi": "Không có transaction mới nào được mở. Lỗi này không báo gì cả.",
+    "en": "No new transaction is opened. Nothing warns you."
+   },
+   "set": [
+    {
+     "id": "self",
+     "show": true,
+     "tone": "red"
+    },
+    {
+     "id": "proxy",
+     "tone": "red",
+     "sub": "không được gọi"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "audit(): không có tx mới",
+     "delay": 900
+    },
+    {
+     "id": "tx",
+     "show": false
+    }
+   ],
+   "send": [
+    {
+     "link": "self",
+     "label": "audit()",
+     "dur": 1000,
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Vì sao",
+    "en": "Why"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "`this` là object thật, không phải proxy",
+    "en": "`this` is the real object, not the proxy"
+   },
+   "body": {
+    "vi": "Proxy là một object khác bao quanh bean. Bên trong bean, `this` trỏ vào chính bean, nên proxy không có cơ hội chen vào.\n`private` hoặc `final` cũng gặp tình trạng tương tự.",
+    "en": "The proxy is a different object that wraps the bean. Inside the bean, `this` is the bean itself, so the proxy never gets a chance to step in.\n`private` and `final` methods have the same problem."
+   },
+   "set": [
+    {
+     "id": "bean",
+     "tone": "orange",
+     "sub": "this = object thật"
+    },
+    {
+     "id": "note",
+     "label": "private / final cũng không có tx",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "self",
+     "label": "this.audit()",
+     "dur": 900,
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Sửa sai",
+    "en": "Wrong fix"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Đổi propagation không giúp",
+    "en": "Changing propagation does not help"
+   },
+   "body": {
+    "vi": "Nhiều người thử `REQUIRES_NEW` hay `REQUIRED` khác. Không có tác dụng, vì annotation không được **đọc** khi lời gọi bỏ qua proxy.",
+    "en": "Many people try `REQUIRES_NEW` or another propagation. It changes nothing, because the annotation is never **read** when the call bypasses the proxy."
+   },
+   "key": {
+    "vi": "Đây là chỗ bạn bị mất điểm khi phỏng vấn: nguyên nhân đúng (proxy) nhưng cách sửa sai.",
+    "en": "This is where marks were lost: right cause (proxy), wrong fix."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "REQUIRES_NEW không đổi được gì",
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Cách 1",
+    "en": "Fix 1"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Cách 1: tách sang bean khác",
+    "en": "Fix 1: move it to another bean"
+   },
+   "body": {
+    "vi": "Đưa `audit()` vào `AuditService`. Lúc này lời gọi đi qua proxy của `AuditService`, nên annotation có hiệu lực và transaction mới được mở.",
+    "en": "Move `audit()` into `AuditService`. Now the call goes through `AuditService`'s proxy, so the annotation is read and a new transaction opens."
+   },
+   "key": {
+    "vi": "Tách bean là cách sạch nhất vì ranh giới transaction nhìn thấy được trong code.",
+    "en": "Splitting the bean is the cleanest, because the transaction boundary is visible in the code."
+   },
+   "set": [
+    {
+     "id": "self",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "proxy",
+     "tone": "purple",
+     "sub": "CGLIB / JDK"
+    },
+    {
+     "id": "bean",
+     "tone": "neutral",
+     "sub": "bean thật"
+    },
+    {
+     "id": "aproxy",
+     "show": true
+    },
+    {
+     "id": "abean",
+     "show": true
+    },
+    {
+     "id": "b-ap",
+     "show": true
+    },
+    {
+     "id": "ap-ab",
+     "show": true
+    },
+    {
+     "id": "ab-db",
+     "show": true
+    },
+    {
+     "id": "tx",
+     "show": true,
+     "label": "REQUIRES_NEW: tx mới",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "b-ap",
+     "label": "audit()",
+     "dur": 800
+    },
+    {
+     "link": "ap-ab",
+     "label": "begin tx mới",
+     "dur": 800
+    },
+    {
+     "link": "ab-db",
+     "label": "INSERT log",
+     "dur": 800,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Cách 2",
+    "en": "Fix 2"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Cách 2: TransactionTemplate",
+    "en": "Fix 2: TransactionTemplate"
+   },
+   "body": {
+    "vi": "Không muốn tách class? Dùng `TransactionTemplate` ngay trong bean. Bạn mở transaction bằng code nên không cần proxy.",
+    "en": "Do not want a new class? Use `TransactionTemplate` inside the bean. You open the transaction in code, so no proxy is needed."
+   },
+   "key": {
+    "vi": "Hai cách sửa cần nhớ: tách bean, hoặc `TransactionTemplate`.",
+    "en": "Two fixes to remember: split the bean, or `TransactionTemplate`."
+   },
+   "set": [
+    {
+     "id": "aproxy",
+     "show": false
+    },
+    {
+     "id": "abean",
+     "show": false
+    },
+    {
+     "id": "b-ap",
+     "show": false
+    },
+    {
+     "id": "ap-ab",
+     "show": false
+    },
+    {
+     "id": "ab-db",
+     "show": false
+    },
+    {
+     "id": "tt",
+     "show": true
+    },
+    {
+     "id": "b-tt",
+     "show": true
+    },
+    {
+     "id": "tt-db",
+     "show": true
+    },
+    {
+     "id": "tx",
+     "show": false
+    }
+   ],
+   "send": [
+    {
+     "link": "b-tt",
+     "label": "execute(...)",
+     "dur": 800
+    },
+    {
+     "link": "tt-db",
+     "label": "INSERT log",
+     "dur": 800,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Tóm tắt",
+    "en": "Recap"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Câu trả lời ngắn",
+    "en": "The short answer"
+   },
+   "body": {
+    "vi": "\"It doesn't apply. Spring applies @Transactional through a proxy, and a self-invocation bypasses it. I would move the method into a separate bean, or use TransactionTemplate.\"",
+    "en": "\"It doesn't apply. Spring applies @Transactional through a proxy, and a self-invocation bypasses it. I would move the method into a separate bean, or use TransactionTemplate.\""
+   },
+   "key": {
+    "vi": "Nguyên nhân: proxy. Cách sửa: tách bean hoặc TransactionTemplate. Không phải đổi propagation.",
+    "en": "Cause: proxy. Fix: split the bean or TransactionTemplate. Not a propagation change."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "rollback mặc định: RuntimeException, Error",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "transactional-goi-noi-bo-trong-cung-class",
+  "spring-transactional",
+  "spring-transactional-required-requires-new-nested"
+ ]
+}

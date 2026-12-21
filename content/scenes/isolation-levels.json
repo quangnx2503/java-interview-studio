@@ -1,0 +1,430 @@
+{
+ "id": "isolation-levels",
+ "title": {
+  "vi": "Isolation level và các hiện tượng đọc",
+  "en": "Isolation levels and read anomalies"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "t1",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "box",
+   "label": "T1 (đọc)",
+   "tone": "blue"
+  },
+  {
+   "id": "t2",
+   "at": [
+    30,
+    300
+   ],
+   "kind": "box",
+   "label": "T2 (ghi)",
+   "tone": "orange"
+  },
+  {
+   "id": "row",
+   "at": [
+    450,
+    160
+   ],
+   "kind": "db",
+   "label": "stock",
+   "sub": "qty = 10",
+   "w": 200,
+   "h": 120
+  },
+  {
+   "id": "r1",
+   "at": [
+    700,
+    70
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 200,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "r2",
+   "at": [
+    700,
+    320
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 200,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    120,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "t1-r",
+   "from": "t1",
+   "to": "row"
+  },
+  {
+   "id": "t2-r",
+   "from": "t2",
+   "to": "row"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bối cảnh",
+    "en": "Setup"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hai transaction cùng đụng một dòng",
+    "en": "Two transactions, one row"
+   },
+   "body": {
+    "vi": "T1 chỉ đọc, T2 ghi. Câu hỏi: T1 được phép thấy những gì T2 làm, và khi nào?",
+    "en": "T1 only reads, T2 writes. The question: what may T1 see of T2's work, and when?"
+   },
+   "short": {
+    "vi": "Dirty read",
+    "en": "Dirty read"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Hiện tượng",
+    "en": "Anomaly"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Dirty read: đọc dữ liệu chưa commit",
+    "en": "Dirty read: reading uncommitted data"
+   },
+   "body": {
+    "vi": "T2 `UPDATE qty = 0` nhưng chưa commit. T1 đọc được số 0. Sau đó T2 **rollback**: T1 đã dùng một con số chưa từng tồn tại.",
+    "en": "T2 runs `UPDATE qty = 0` without committing. T1 reads 0. Then T2 **rolls back**: T1 used a number that never existed."
+   },
+   "key": {
+    "vi": "`READ COMMITTED` trở lên chặn dirty read.",
+    "en": "`READ COMMITTED` and above prevent dirty reads."
+   },
+   "set": [
+    {
+     "id": "row",
+     "show": true,
+     "sub": "qty = 0 (chưa commit)",
+     "tone": "red",
+     "delay": 1000
+    },
+    {
+     "id": "r1",
+     "show": true,
+     "label": "T1 thấy 0",
+     "tone": "red",
+     "delay": 2400
+    },
+    {
+     "id": "row",
+     "show": true,
+     "sub": "qty = 10 (rollback)",
+     "tone": "neutral",
+     "delay": 3600
+    }
+   ],
+   "send": [
+    {
+     "link": "t2-r",
+     "label": "UPDATE qty=0",
+     "dur": 800,
+     "tone": "orange"
+    },
+    {
+     "link": "t1-r",
+     "label": "SELECT",
+     "dur": 700
+    },
+    {
+     "link": "t1-r",
+     "label": "0",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    },
+    {
+     "link": "t2-r",
+     "label": "ROLLBACK",
+     "dur": 700,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Non-repeatable",
+    "en": "Non-repeatable"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Hiện tượng",
+    "en": "Anomaly"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Non-repeatable read: đọc hai lần ra hai số",
+    "en": "Non-repeatable read: two reads, two values"
+   },
+   "body": {
+    "vi": "T1 đọc qty = 10. T2 sửa thành 5 và **commit**. T1 đọc lại cùng dòng và ra 5. Trong một transaction, cùng một câu hỏi cho hai đáp án.",
+    "en": "T1 reads qty = 10. T2 changes it to 5 and **commits**. T1 reads the same row again and gets 5. Within one transaction, the same question gives two answers."
+   },
+   "key": {
+    "vi": "`REPEATABLE READ` (mặc định của MySQL) chặn hiện tượng này.",
+    "en": "`REPEATABLE READ` (MySQL's default) prevents it."
+   },
+   "set": [
+    {
+     "id": "row",
+     "show": true,
+     "sub": "qty = 10",
+     "tone": "neutral"
+    },
+    {
+     "id": "r1",
+     "show": true,
+     "label": "lần 1: 10",
+     "tone": "green",
+     "delay": 1500
+    },
+    {
+     "id": "row",
+     "show": true,
+     "sub": "qty = 5 (commit)",
+     "tone": "green",
+     "delay": 2900
+    },
+    {
+     "id": "r1",
+     "show": true,
+     "label": "lần 1: 10 · lần 2: 5",
+     "tone": "red",
+     "delay": 4300
+    }
+   ],
+   "send": [
+    {
+     "link": "t1-r",
+     "label": "read",
+     "dur": 700
+    },
+    {
+     "link": "t1-r",
+     "label": "10",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "t2-r",
+     "label": "UPDATE 5 + COMMIT",
+     "dur": 900,
+     "tone": "orange"
+    },
+    {
+     "link": "t1-r",
+     "label": "read",
+     "dur": 700
+    },
+    {
+     "link": "t1-r",
+     "label": "5",
+     "dur": 600,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Phantom",
+    "en": "Phantom"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Hiện tượng",
+    "en": "Anomaly"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Phantom read: dòng mới xuất hiện",
+    "en": "Phantom read: new rows appear"
+   },
+   "body": {
+    "vi": "T1 đếm các dòng thoả điều kiện, ra 3. T2 `INSERT` một dòng mới và commit. T1 đếm lại, ra 4. Dòng \"ma\" xuất hiện trong khoảng đã đọc.",
+    "en": "T1 counts rows matching a filter and gets 3. T2 `INSERT`s a new row and commits. T1 counts again and gets 4. A phantom row appeared in the range already read."
+   },
+   "key": {
+    "vi": "InnoDB dùng next-key lock để chặn phần lớn phantom ở `REPEATABLE READ`.",
+    "en": "InnoDB uses next-key locks to prevent most phantoms at `REPEATABLE READ`."
+   },
+   "set": [
+    {
+     "id": "row",
+     "show": true,
+     "label": "orders",
+     "sub": "3 dòng",
+     "tone": "neutral"
+    },
+    {
+     "id": "r1",
+     "show": true,
+     "label": "COUNT: 3",
+     "tone": "green",
+     "delay": 1400
+    },
+    {
+     "id": "row",
+     "show": true,
+     "sub": "4 dòng",
+     "tone": "green",
+     "delay": 2800
+    },
+    {
+     "id": "r1",
+     "show": true,
+     "label": "COUNT: 3 → 4",
+     "tone": "red",
+     "delay": 4200
+    }
+   ],
+   "send": [
+    {
+     "link": "t1-r",
+     "label": "COUNT(*)",
+     "dur": 700
+    },
+    {
+     "link": "t1-r",
+     "label": "3",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "t2-r",
+     "label": "INSERT + COMMIT",
+     "dur": 900,
+     "tone": "orange"
+    },
+    {
+     "link": "t1-r",
+     "label": "COUNT(*)",
+     "dur": 700
+    },
+    {
+     "link": "t1-r",
+     "label": "4",
+     "dur": 600,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Các mức",
+    "en": "Levels"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mức isolation chặn gì",
+    "en": "What each level prevents"
+   },
+   "body": {
+    "vi": "`READ COMMITTED`: chặn dirty read.\n`REPEATABLE READ`: chặn thêm non-repeatable read, và phần lớn phantom trong InnoDB.\n`SERIALIZABLE`: chặn tất cả, đổi lại tranh chấp lock nhiều nhất.",
+    "en": "`READ COMMITTED`: prevents dirty reads.\n`REPEATABLE READ`: also prevents non-repeatable reads, and most phantoms in InnoDB.\n`SERIALIZABLE`: prevents everything, at the cost of the most lock contention."
+   },
+   "set": [
+    {
+     "id": "r1",
+     "show": false
+    },
+    {
+     "id": "row",
+     "show": true,
+     "label": "stock",
+     "sub": "qty = 10"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "mức càng cao càng ít bất thường, càng nhiều lock",
+     "tone": "yellow"
+    }
+   ],
+   "short": {
+    "vi": "Báo cáo",
+    "en": "Reports"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Tình huống",
+    "en": "Case"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "Báo cáo tồn cuối tháng",
+    "en": "A month-end stock report"
+   },
+   "body": {
+    "vi": "Báo cáo cộng tổng nhiều mã hàng trong khi kho vẫn đang xuất hàng. Chạy trong **một** transaction read-only ở `REPEATABLE READ`: mọi con số đến từ cùng một ảnh chụp, nên tổng khớp nhau.",
+    "en": "A report sums many SKUs while the warehouse keeps shipping orders. Run it in **one** read-only transaction at `REPEATABLE READ`: every number comes from the same snapshot, so totals agree."
+   },
+   "set": [
+    {
+     "id": "t1",
+     "show": true,
+     "sub": "read-only · snapshot",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "một snapshot nhất quán → các số khớp nhau",
+     "tone": "green"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "isolation-level-va-cac-hien-tuong-doc",
+  "transactional-propagation-va-isolation"
+ ]
+}

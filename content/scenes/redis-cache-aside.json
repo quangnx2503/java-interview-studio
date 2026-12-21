@@ -1,0 +1,296 @@
+{
+ "id": "redis-cache-aside",
+ "title": {
+  "vi": "Cache-aside với Redis",
+  "en": "Cache-aside with Redis"
+ },
+ "level": "Cache",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "app",
+   "at": [
+    30,
+    170
+   ],
+   "kind": "box",
+   "label": "Service",
+   "sub": "getSpec(code)",
+   "tone": "blue"
+  },
+  {
+   "id": "redis",
+   "at": [
+    470,
+    40
+   ],
+   "kind": "db",
+   "label": "Redis",
+   "sub": "TTL 1h",
+   "w": 190,
+   "h": 100,
+   "tone": "orange"
+  },
+  {
+   "id": "db",
+   "at": [
+    470,
+    300
+   ],
+   "kind": "db",
+   "label": "MySQL",
+   "w": 190,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "p1",
+   "at": [
+    60,
+    100
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 800,
+   "h": 44,
+   "hidden": true
+  },
+  {
+   "id": "p2",
+   "at": [
+    60,
+    180
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 800,
+   "h": 44,
+   "hidden": true
+  },
+  {
+   "id": "p3",
+   "at": [
+    60,
+    260
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 800,
+   "h": 44,
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-r",
+   "from": "app",
+   "to": "redis"
+  },
+  {
+   "id": "a-d",
+   "from": "app",
+   "to": "db"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cache hit: trả ngay từ Redis",
+    "en": "Cache hit: answer straight from Redis"
+   },
+   "body": {
+    "vi": "Cache-aside: ứng dụng tự quản cache. Đọc: hỏi Redis trước. Có key thì trả luôn, không đụng database.",
+    "en": "Cache-aside: the application manages the cache. On read, ask Redis first. If the key exists, return it and never touch the database."
+   },
+   "send": [
+    {
+     "link": "a-r",
+     "label": "GET spec:A1",
+     "dur": 800
+    },
+    {
+     "link": "a-r",
+     "label": "hit",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Cache miss",
+    "en": "Miss"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cache miss: đọc DB rồi ghi vào cache",
+    "en": "Cache miss: read the DB, then fill the cache"
+   },
+   "body": {
+    "vi": "Không có key: đọc database, rồi ghi kết quả vào Redis kèm **TTL**. Lần sau sẽ là hit.",
+    "en": "Key not found: read the database, then write the result to Redis with a **TTL**. The next read is a hit."
+   },
+   "set": [
+    {
+     "id": "redis",
+     "sub": "spec:A9 · TTL 1h",
+     "tone": "green",
+     "delay": 3800
+    }
+   ],
+   "send": [
+    {
+     "link": "a-r",
+     "label": "GET spec:A9",
+     "dur": 700
+    },
+    {
+     "link": "a-r",
+     "label": "miss",
+     "dur": 600,
+     "tone": "red",
+     "back": true
+    },
+    {
+     "link": "a-d",
+     "label": "SELECT",
+     "dur": 700
+    },
+    {
+     "link": "a-d",
+     "label": "row",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "a-r",
+     "label": "SET + TTL",
+     "dur": 800,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Cập nhật",
+    "en": "Update"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Khi sửa dữ liệu: xoá key, đừng ghi đè",
+    "en": "On update: delete the key, do not overwrite"
+   },
+   "body": {
+    "vi": "Ghi database trước, rồi **xoá** key trong cache (`@CacheEvict`). Lần đọc sau tự nạp giá trị mới. Ghi đè cache dễ để lại giá trị cũ khi hai request đua nhau.",
+    "en": "Write the database first, then **delete** the cache key (`@CacheEvict`). The next read reloads the fresh value. Overwriting the cache can leave a stale value when two requests race."
+   },
+   "key": {
+    "vi": "Không cache số tồn kho: nó đổi liên tục và phải chính xác.",
+    "en": "Do not cache stock quantity: it changes constantly and must be exact."
+   },
+   "set": [
+    {
+     "id": "redis",
+     "sub": "(đã xoá key)",
+     "tone": "neutral",
+     "delay": 1900
+    }
+   ],
+   "send": [
+    {
+     "link": "a-d",
+     "label": "UPDATE",
+     "dur": 800,
+     "tone": "orange"
+    },
+    {
+     "link": "a-r",
+     "label": "DEL spec:A9",
+     "dur": 800,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Sự cố",
+    "en": "Incidents"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Sự cố",
+    "en": "Incident"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Ba sự cố cache hay bị hỏi",
+    "en": "Three cache incidents interviewers ask about"
+   },
+   "body": {
+    "vi": "Mỗi sự cố có một cách chặn riêng.",
+    "en": "Each incident has its own defence."
+   },
+   "set": [
+    {
+     "id": "redis",
+     "show": false
+    },
+    {
+     "id": "db",
+     "show": false
+    },
+    {
+     "id": "a-r",
+     "show": false
+    },
+    {
+     "id": "a-d",
+     "show": false
+    },
+    {
+     "id": "app",
+     "show": false
+    },
+    {
+     "id": "p1",
+     "show": true,
+     "label": "Penetration: key không tồn tại bị hỏi liên tục → cache giá trị rỗng / Bloom filter",
+     "tone": "red"
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "label": "Breakdown: key nóng hết hạn, nhiều request cùng xuống DB → lock để một request nạp lại",
+     "tone": "orange"
+    },
+    {
+     "id": "p3",
+     "show": true,
+     "label": "Avalanche: nhiều key hết hạn cùng lúc → cộng thêm TTL ngẫu nhiên",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "cache-voi-redis"
+ ]
+}

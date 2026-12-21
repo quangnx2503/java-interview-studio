@@ -1,0 +1,399 @@
+{
+ "id": "jwt-security",
+ "title": {
+  "vi": "Spring Security với JWT",
+  "en": "Spring Security with JWT"
+ },
+ "level": "Spring",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    20,
+    170
+   ],
+   "kind": "box",
+   "label": "Client",
+   "w": 140,
+   "tone": "blue"
+  },
+  {
+   "id": "filter",
+   "at": [
+    230,
+    170
+   ],
+   "kind": "box",
+   "label": "JwtAuthFilter",
+   "sub": "trước Username…Filter",
+   "w": 170,
+   "tone": "purple"
+  },
+  {
+   "id": "ctx",
+   "at": [
+    470,
+    170
+   ],
+   "kind": "box",
+   "label": "SecurityContext",
+   "sub": "user + roles",
+   "w": 170,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "ctrl",
+   "at": [
+    720,
+    170
+   ],
+   "kind": "box",
+   "label": "Controller",
+   "sub": "approve",
+   "w": 160,
+   "tone": "green"
+  },
+  {
+   "id": "auth",
+   "at": [
+    230,
+    330
+   ],
+   "kind": "box",
+   "label": "POST /auth/login",
+   "w": 190,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "jwt",
+   "at": [
+    230,
+    60
+   ],
+   "kind": "pill",
+   "label": "header . payload . signature",
+   "w": 300,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    60,
+    395
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 800,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-a",
+   "from": "client",
+   "to": "auth",
+   "hidden": true
+  },
+  {
+   "id": "c-f",
+   "from": "client",
+   "to": "filter"
+  },
+  {
+   "id": "f-x",
+   "from": "filter",
+   "to": "ctx",
+   "hidden": true
+  },
+  {
+   "id": "x-c",
+   "from": "ctx",
+   "to": "ctrl",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đăng nhập nhận về một JWT",
+    "en": "Logging in returns a JWT"
+   },
+   "body": {
+    "vi": "Client gửi tài khoản tới `/auth/login`. Server trả một **JWT**: ba phần `header.payload.signature`. Payload chứa user và role; chữ ký chứng minh token không bị sửa.",
+    "en": "The client sends credentials to `/auth/login`. The server returns a **JWT**: three parts, `header.payload.signature`. The payload holds the user and roles; the signature proves it was not altered."
+   },
+   "set": [
+    {
+     "id": "auth",
+     "show": true
+    },
+    {
+     "id": "c-a",
+     "show": true
+    },
+    {
+     "id": "jwt",
+     "show": true,
+     "delay": 1700
+    }
+   ],
+   "send": [
+    {
+     "link": "c-a",
+     "label": "username + password",
+     "dur": 900
+    },
+    {
+     "link": "c-a",
+     "label": "JWT",
+     "dur": 800,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Mỗi request",
+    "en": "Each request"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi request mang token",
+    "en": "Every request carries the token"
+   },
+   "body": {
+    "vi": "Client gửi `Authorization: Bearer <jwt>`. Một **filter** tự viết đọc header, kiểm tra **chữ ký** và **hạn dùng**.",
+    "en": "The client sends `Authorization: Bearer <jwt>`. A custom **filter** reads the header and checks the **signature** and the **expiry**."
+   },
+   "set": [
+    {
+     "id": "auth",
+     "show": false
+    },
+    {
+     "id": "c-a",
+     "show": false
+    },
+    {
+     "id": "filter",
+     "sub": "kiểm tra chữ ký + hạn",
+     "tone": "purple"
+    }
+   ],
+   "send": [
+    {
+     "link": "c-f",
+     "label": "Bearer JWT",
+     "dur": 900
+    }
+   ],
+   "short": {
+    "vi": "Context",
+    "en": "Context"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đặt user và role vào SecurityContext",
+    "en": "Put the user and roles in the SecurityContext"
+   },
+   "body": {
+    "vi": "Token hợp lệ thì filter lưu user và role vào `SecurityContext`, rồi cho request đi tiếp. Từ đây Spring biết \"ai đang gọi\".",
+    "en": "If the token is valid the filter stores the user and roles in the `SecurityContext` and lets the request continue. From here Spring knows who is calling."
+   },
+   "set": [
+    {
+     "id": "ctx",
+     "show": true
+    },
+    {
+     "id": "f-x",
+     "show": true
+    },
+    {
+     "id": "x-c",
+     "show": true
+    },
+    {
+     "id": "filter",
+     "sub": "hợp lệ ✓",
+     "tone": "green",
+     "delay": 800
+    }
+   ],
+   "send": [
+    {
+     "link": "f-x",
+     "label": "user + roles",
+     "dur": 800,
+     "tone": "green"
+    },
+    {
+     "link": "x-c",
+     "label": "request",
+     "dur": 800,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Phân quyền",
+    "en": "Authorise"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "Phân quyền theo role",
+    "en": "Authorise by role"
+   },
+   "body": {
+    "vi": "Endpoint duyệt đơn chỉ cho `ADMIN`. Người không có role đó nhận `403 Forbidden`: đã biết là ai, nhưng không được phép.",
+    "en": "The approve endpoint is for `ADMIN` only. A caller without that role gets `403 Forbidden`: we know who they are, but they are not allowed."
+   },
+   "key": {
+    "vi": "`401`: chưa xác thực. `403`: đã xác thực nhưng thiếu quyền.",
+    "en": "`401`: not authenticated. `403`: authenticated but not authorised."
+   },
+   "set": [
+    {
+     "id": "ctrl",
+     "sub": "hasRole(ADMIN)",
+     "tone": "orange"
+    }
+   ],
+   "send": [
+    {
+     "link": "x-c",
+     "label": "role = STAFF",
+     "dur": 700,
+     "tone": "orange"
+    },
+    {
+     "link": "x-c",
+     "label": "403",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    },
+    {
+     "link": "c-f",
+     "label": "403",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Token hỏng",
+    "en": "Bad token"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Token sai hoặc hết hạn",
+    "en": "Invalid or expired token"
+   },
+   "body": {
+    "vi": "Chữ ký sai hoặc token quá hạn: filter dừng request tại chỗ và trả `401 Unauthorized`. Controller không bao giờ thấy request này.",
+    "en": "A bad signature or an expired token: the filter stops the request on the spot and returns `401 Unauthorized`. The controller never sees it."
+   },
+   "set": [
+    {
+     "id": "ctrl",
+     "sub": "approve",
+     "tone": "green"
+    },
+    {
+     "id": "filter",
+     "sub": "token hết hạn ✗",
+     "tone": "red"
+    }
+   ],
+   "send": [
+    {
+     "link": "c-f",
+     "label": "Bearer (hết hạn)",
+     "dur": 800,
+     "tone": "red"
+    },
+    {
+     "link": "c-f",
+     "label": "401",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Stateless",
+    "en": "Stateless"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "API stateless",
+    "en": "A stateless API"
+   },
+   "body": {
+    "vi": "Server không giữ session: mọi thông tin cần thiết nằm trong token. Vì vậy cấu hình `SessionCreationPolicy.STATELESS` và có thể tắt CSRF cho API dùng JWT.",
+    "en": "The server keeps no session: everything needed is in the token. Hence `SessionCreationPolicy.STATELESS`, and CSRF can be disabled for a JWT API."
+   },
+   "set": [
+    {
+     "id": "filter",
+     "sub": "trước Username…Filter",
+     "tone": "purple"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "STATELESS · csrf off · JwtAuthFilter trước UsernamePasswordAuthenticationFilter",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "spring-security-voi-jwt"
+ ]
+}

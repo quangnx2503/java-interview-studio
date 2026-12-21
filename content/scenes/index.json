@@ -1,0 +1,259 @@
+[
+ {
+  "id": "api-gateway",
+  "title": {
+   "vi": "API gateway làm gì",
+   "en": "What an API gateway does"
+  },
+  "level": "Microservices",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "api-gateway-lam-gi"
+  ]
+ },
+ {
+  "id": "bean-lifecycle",
+  "title": {
+   "vi": "Vòng đời của một Spring bean",
+   "en": "The life of a Spring bean"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 7,
+  "cardIds": [
+   "bean-lifecycle"
+  ]
+ },
+ {
+  "id": "circuit-breaker",
+  "title": {
+   "vi": "Circuit breaker: đừng kéo sập cả hệ thống",
+   "en": "Circuit breaker: do not take everything down"
+  },
+  "level": "Resilience",
+  "minutes": 4,
+  "steps": 6,
+  "cardIds": [
+   "goi-service-khac-bi-cham-hoac-chet-thi-sao"
+  ]
+ },
+ {
+  "id": "completable-future",
+  "title": {
+   "vi": "CompletableFuture: gọi song song",
+   "en": "CompletableFuture: parallel calls"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "completablefuture"
+  ]
+ },
+ {
+  "id": "distributed-lock",
+  "title": {
+   "vi": "Distributed lock và lease hết hạn",
+   "en": "Distributed lock and lease expiry"
+  },
+  "level": "Concurrency",
+  "minutes": 4,
+  "steps": 6,
+  "cardIds": [
+   "distributed-lock-bang-redis",
+   "distributed-lock-dung-gi-instance-giu-lock-bi-crash-thi-sao"
+  ]
+ },
+ {
+  "id": "fail-fast-iterator",
+  "title": {
+   "vi": "ConcurrentModificationException và fail-fast",
+   "en": "ConcurrentModificationException and fail-fast"
+  },
+  "level": "Java core",
+  "minutes": 3,
+  "steps": 4,
+  "cardIds": [
+   "concurrentmodificationexception-va-fail-fast"
+  ]
+ },
+ {
+  "id": "hashmap",
+  "title": {
+   "vi": "HashMap hoạt động thế nào",
+   "en": "How HashMap works"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "hashmap-hoat-dong-the-nao"
+  ]
+ },
+ {
+  "id": "idempotency-key",
+  "title": {
+   "vi": "Khách bấm đặt hàng hai lần",
+   "en": "A customer clicks Order twice"
+  },
+  "level": "API",
+  "minutes": 4,
+  "steps": 6,
+  "cardIds": [
+   "khach-bam-dat-hang-hai-lan",
+   "idempotency-cho-sqs-message"
+  ]
+ },
+ {
+  "id": "isolation-levels",
+  "title": {
+   "vi": "Isolation level và các hiện tượng đọc",
+   "en": "Isolation levels and read anomalies"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 6,
+  "cardIds": [
+   "isolation-level-va-cac-hien-tuong-doc",
+   "transactional-propagation-va-isolation"
+  ]
+ },
+ {
+  "id": "jvm-gc",
+  "title": {
+   "vi": "Bộ nhớ JVM và GC",
+   "en": "JVM memory and GC"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "steps": 6,
+  "cardIds": [
+   "bo-nho-jvm-va-gc"
+  ]
+ },
+ {
+  "id": "jwt-security",
+  "title": {
+   "vi": "Spring Security với JWT",
+   "en": "Spring Security with JWT"
+  },
+  "level": "Spring",
+  "minutes": 5,
+  "steps": 6,
+  "cardIds": [
+   "spring-security-voi-jwt"
+  ]
+ },
+ {
+  "id": "kafka-vs-sqs",
+  "title": {
+   "vi": "Kafka khác SQS ở đâu",
+   "en": "Kafka versus SQS"
+  },
+  "level": "Messaging",
+  "minutes": 4,
+  "steps": 8,
+  "cardIds": [
+   "kafka",
+   "sqs-rabbitmq-va-kafka",
+   "sqs-va-kafka"
+  ]
+ },
+ {
+  "id": "mysql-index",
+  "title": {
+   "vi": "Index B+Tree và leftmost prefix",
+   "en": "B+Tree index and the leftmost prefix"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 6,
+  "cardIds": [
+   "index-trong-mysql-hoat-dong-the-nao",
+   "composite-index-va-quy-tac-leftmost-prefix"
+  ]
+ },
+ {
+  "id": "n-plus-one",
+  "title": {
+   "vi": "N+1 query trong JPA/Hibernate",
+   "en": "The N+1 query problem"
+  },
+  "level": "Spring Data",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "n-1-query-trong-jpa-hibernate"
+  ]
+ },
+ {
+  "id": "optimistic-vs-pessimistic",
+  "title": {
+   "vi": "Optimistic và pessimistic locking",
+   "en": "Optimistic vs pessimistic locking"
+  },
+  "level": "Database",
+  "minutes": 4,
+  "steps": 7,
+  "cardIds": [
+   "optimistic-va-pessimistic-locking",
+   "cau-hoi-ky-thuat-da-luyen-optimistic-va-pessimistic-locking"
+  ]
+ },
+ {
+  "id": "redis-cache-aside",
+  "title": {
+   "vi": "Cache-aside với Redis",
+   "en": "Cache-aside with Redis"
+  },
+  "level": "Cache",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "cache-voi-redis"
+  ]
+ },
+ {
+  "id": "saga-outbox",
+  "title": {
+   "vi": "Saga và outbox",
+   "en": "Saga and outbox"
+  },
+  "level": "Microservices",
+  "minutes": 5,
+  "steps": 6,
+  "cardIds": [
+   "saga-va-outbox",
+   "microservices-mot-buoc-loi-thi-giu-du-lieu-nhat-quan-the-nao"
+  ]
+ },
+ {
+  "id": "thread-pool",
+  "title": {
+   "vi": "Thread pool: core, queue, max",
+   "en": "Thread pool: core, queue, max"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 6,
+  "cardIds": [
+   "thread-pool-va-executorservice"
+  ]
+ },
+ {
+  "id": "transactional-self-invocation",
+  "title": {
+   "vi": "@Transactional và lời gọi nội bộ",
+   "en": "@Transactional and self-invocation"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 7,
+  "cardIds": [
+   "transactional-goi-noi-bo-trong-cung-class",
+   "spring-transactional",
+   "spring-transactional-required-requires-new-nested"
+  ]
+ }
+]

@@ -1,0 +1,450 @@
+{
+ "id": "hashmap",
+ "title": {
+  "vi": "HashMap hoạt động thế nào",
+  "en": "How HashMap works"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "key",
+   "at": [
+    30,
+    50
+   ],
+   "kind": "pill",
+   "label": "put(\"SKU-01\", 5)",
+   "w": 250,
+   "h": 36,
+   "tone": "blue"
+  },
+  {
+   "id": "hash",
+   "at": [
+    360,
+    40
+   ],
+   "kind": "box",
+   "label": "hashCode() → index",
+   "sub": "(h ^ h>>>16) & (n-1)",
+   "w": 210,
+   "tone": "purple"
+  },
+  {
+   "id": "key2",
+   "at": [
+    30,
+    125
+   ],
+   "kind": "pill",
+   "label": "put(\"SKU-07\", 2)",
+   "w": 250,
+   "h": 36,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "b0",
+   "at": [
+    40,
+    230
+   ],
+   "kind": "cell",
+   "label": "[0]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b1",
+   "at": [
+    145,
+    230
+   ],
+   "kind": "cell",
+   "label": "[1]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b2",
+   "at": [
+    250,
+    230
+   ],
+   "kind": "cell",
+   "label": "[2]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b3",
+   "at": [
+    355,
+    230
+   ],
+   "kind": "cell",
+   "label": "[3]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b4",
+   "at": [
+    460,
+    230
+   ],
+   "kind": "cell",
+   "label": "[4]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b5",
+   "at": [
+    565,
+    230
+   ],
+   "kind": "cell",
+   "label": "[5]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b6",
+   "at": [
+    670,
+    230
+   ],
+   "kind": "cell",
+   "label": "[6]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "b7",
+   "at": [
+    775,
+    230
+   ],
+   "kind": "cell",
+   "label": "[7]",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "id": "e1",
+   "at": [
+    355,
+    322
+   ],
+   "kind": "cell",
+   "label": "SKU-01",
+   "w": 90,
+   "h": 46,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "e2",
+   "at": [
+    355,
+    380
+   ],
+   "kind": "cell",
+   "label": "SKU-07",
+   "sub": "",
+   "w": 90,
+   "h": 46,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    140,
+    120
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 640,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "k-h",
+   "from": "key",
+   "to": "hash"
+  },
+  {
+   "id": "k2-h",
+   "from": "key2",
+   "to": "hash",
+   "hidden": true
+  },
+  {
+   "id": "h-b3",
+   "from": "hash",
+   "to": "b3",
+   "hidden": true
+  },
+  {
+   "id": "b3-e1",
+   "from": "b3",
+   "to": "e1",
+   "hidden": true
+  },
+  {
+   "id": "e1-e2",
+   "from": "e1",
+   "to": "e2",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mảng bucket và hashCode",
+    "en": "An array of buckets and hashCode"
+   },
+   "body": {
+    "vi": "HashMap là một mảng **bucket**. Key đi qua `hashCode()` để ra chỉ số bucket. Entry được đặt vào bucket đó.",
+    "en": "A HashMap is an array of **buckets**. The key goes through `hashCode()` to get a bucket index, and the entry is stored there."
+   },
+   "key": {
+    "vi": "`hashCode` chọn bucket, `equals` chọn đúng key trong bucket.",
+    "en": "`hashCode` picks the bucket, `equals` picks the key inside it."
+   },
+   "set": [
+    {
+     "id": "h-b3",
+     "show": true
+    },
+    {
+     "id": "e1",
+     "show": true,
+     "delay": 1800
+    },
+    {
+     "id": "b3",
+     "show": true,
+     "tone": "green",
+     "delay": 1800
+    }
+   ],
+   "send": [
+    {
+     "link": "k-h",
+     "label": "hashCode",
+     "dur": 700
+    },
+    {
+     "link": "h-b3",
+     "label": "index = 3",
+     "dur": 800,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Va chạm",
+    "en": "Collisions"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Hai key vào cùng bucket: va chạm",
+    "en": "Two keys, one bucket: a collision"
+   },
+   "body": {
+    "vi": "Key khác nhau vẫn có thể ra cùng chỉ số. Entry mới được **nối** vào danh sách của bucket đó. Khi tìm, HashMap dùng `equals` để phân biệt.",
+    "en": "Different keys can map to the same index. The new entry is **chained** onto that bucket. On lookup, HashMap uses `equals` to tell them apart."
+   },
+   "set": [
+    {
+     "id": "key2",
+     "show": true
+    },
+    {
+     "id": "k2-h",
+     "show": true
+    },
+    {
+     "id": "e2",
+     "show": true,
+     "delay": 1700
+    },
+    {
+     "id": "e1-e2",
+     "show": true,
+     "delay": 1700
+    },
+    {
+     "id": "b3",
+     "show": true,
+     "tone": "orange",
+     "delay": 1700
+    }
+   ],
+   "send": [
+    {
+     "link": "k2-h",
+     "label": "hashCode",
+     "dur": 700
+    },
+    {
+     "link": "h-b3",
+     "label": "index = 3",
+     "dur": 800,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Cây",
+    "en": "Treeify"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Bucket dài thì chuyển thành cây",
+    "en": "A long bucket becomes a tree"
+   },
+   "body": {
+    "vi": "Khi một bucket có hơn 8 phần tử (và bảng đủ lớn), danh sách liên kết đổi thành **cây cân bằng**. Tìm kiếm từ O(n) xuống O(log n).",
+    "en": "When a bucket holds more than 8 entries (and the table is big enough), the linked list becomes a **balanced tree**. Lookup goes from O(n) to O(log n)."
+   },
+   "set": [
+    {
+     "id": "b3",
+     "show": true,
+     "tone": "purple",
+     "sub": "list → tree"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "> 8 phần tử trong 1 bucket → treeify"
+    },
+    {
+     "id": "key2",
+     "show": false
+    },
+    {
+     "id": "k2-h",
+     "show": false
+    }
+   ],
+   "short": {
+    "vi": "Resize",
+    "en": "Resize"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đầy 75% thì nhân đôi và chia lại",
+    "en": "At 75% full it doubles and redistributes"
+   },
+   "body": {
+    "vi": "Load factor mặc định là 0.75. Khi số entry vượt ngưỡng, mảng tăng gấp đôi và mọi entry được phân bố lại. Một entry có thể chuyển sang bucket khác.",
+    "en": "The default load factor is 0.75. When the entry count passes it, the array doubles and every entry is redistributed. An entry may move to a different bucket."
+   },
+   "key": {
+    "vi": "Biết trước số phần tử thì truyền initial capacity để tránh resize.",
+    "en": "If you know the size, pass an initial capacity to avoid resizing."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "8 bucket × 0.75 = 6 entry → resize lên 16",
+     "tone": "orange"
+    },
+    {
+     "id": "e2",
+     "show": true,
+     "at": [
+      775,
+      322
+     ],
+     "delay": 900
+    },
+    {
+     "id": "b7",
+     "show": true,
+     "tone": "orange",
+     "delay": 900
+    }
+   ],
+   "short": {
+    "vi": "Lỗi kinh điển",
+    "en": "Classic bug"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Ghi đè equals mà quên hashCode",
+    "en": "Overriding equals but not hashCode"
+   },
+   "body": {
+    "vi": "Hai object bằng nhau theo `equals` nhưng khác `hashCode` sẽ rơi vào hai bucket khác nhau. `get()` trả về `null`, tồn bị tính thành hai dòng.",
+    "en": "Two objects equal by `equals` but with different `hashCode` land in different buckets. `get()` returns `null`, and stock is counted on two rows."
+   },
+   "key": {
+    "vi": "Dùng `record` để Java tự sinh cả `equals` lẫn `hashCode`.",
+    "en": "Use a `record` so Java generates both `equals` and `hashCode`."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "equals() có, hashCode() thiếu → get() = null",
+     "tone": "red"
+    },
+    {
+     "id": "b3",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "b7",
+     "show": true,
+     "tone": "red"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "hashmap-hoat-dong-the-nao"
+ ]
+}

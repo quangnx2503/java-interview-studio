@@ -1,0 +1,333 @@
+{
+ "id": "api-gateway",
+ "title": {
+  "vi": "API gateway làm gì",
+  "en": "What an API gateway does"
+ },
+ "level": "Microservices",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    20,
+    170
+   ],
+   "kind": "box",
+   "label": "Client",
+   "tone": "blue"
+  },
+  {
+   "id": "gw",
+   "at": [
+    300,
+    150
+   ],
+   "kind": "box",
+   "label": "API Gateway",
+   "sub": "auth · rate limit · log",
+   "w": 190,
+   "h": 110,
+   "tone": "purple"
+  },
+  {
+   "id": "a",
+   "at": [
+    700,
+    50
+   ],
+   "kind": "box",
+   "label": "Order",
+   "tone": "green"
+  },
+  {
+   "id": "b",
+   "at": [
+    700,
+    170
+   ],
+   "kind": "box",
+   "label": "Inventory",
+   "tone": "green"
+  },
+  {
+   "id": "c",
+   "at": [
+    700,
+    290
+   ],
+   "kind": "box",
+   "label": "Payment",
+   "tone": "green"
+  },
+  {
+   "id": "note",
+   "at": [
+    80,
+    375
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 760,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-g",
+   "from": "client",
+   "to": "gw"
+  },
+  {
+   "id": "g-a",
+   "from": "gw",
+   "to": "a"
+  },
+  {
+   "id": "g-b",
+   "from": "gw",
+   "to": "b"
+  },
+  {
+   "id": "g-c",
+   "from": "gw",
+   "to": "c"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Một cửa vào duy nhất",
+    "en": "One single entry point"
+   },
+   "body": {
+    "vi": "Client chỉ biết một địa chỉ. Gateway **định tuyến** `/orders` sang Order, `/stock` sang Inventory, `/pay` sang Payment.",
+    "en": "The client knows a single address. The gateway **routes** `/orders` to Order, `/stock` to Inventory and `/pay` to Payment."
+   },
+   "send": [
+    {
+     "link": "c-g",
+     "label": "GET /orders",
+     "dur": 800
+    },
+    {
+     "link": "g-a",
+     "label": "route",
+     "dur": 700,
+     "tone": "green"
+    },
+    {
+     "link": "g-a",
+     "label": "200",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    },
+    {
+     "link": "c-g",
+     "label": "200",
+     "dur": 600,
+     "tone": "green",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Xác thực",
+    "en": "Auth"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Xác thực một lần ở cửa",
+    "en": "Authenticate once at the door"
+   },
+   "body": {
+    "vi": "Gateway kiểm tra token ở một chỗ. Request không hợp lệ bị trả `401` ngay, **không** đi tiếp vào service. Các service không phải lặp lại việc này.",
+    "en": "The gateway checks the token in one place. An invalid request gets `401` straight away and **never** reaches a service. Services do not repeat this work."
+   },
+   "set": [
+    {
+     "id": "gw",
+     "sub": "token ✗ → 401",
+     "tone": "orange",
+     "delay": 900
+    },
+    {
+     "id": "gw",
+     "sub": "auth · rate limit · log",
+     "tone": "purple",
+     "delay": 3200
+    }
+   ],
+   "send": [
+    {
+     "link": "c-g",
+     "label": "token sai",
+     "dur": 800,
+     "tone": "red"
+    },
+    {
+     "link": "c-g",
+     "label": "401",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Rate limit",
+    "en": "Rate limit"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Giới hạn tốc độ",
+    "en": "Rate limiting"
+   },
+   "body": {
+    "vi": "Một client gửi quá nhiều request sẽ bị `429 Too Many Requests`, bảo vệ các service phía sau khỏi bị quá tải.",
+    "en": "A client sending too many requests gets `429 Too Many Requests`, protecting the services behind from overload."
+   },
+   "set": [
+    {
+     "id": "gw",
+     "sub": "quá giới hạn → 429",
+     "tone": "orange",
+     "delay": 2000
+    }
+   ],
+   "send": [
+    {
+     "link": "c-g",
+     "label": "req 1",
+     "dur": 500,
+     "par": true
+    },
+    {
+     "link": "c-g",
+     "label": "req 2",
+     "dur": 500,
+     "wait": 120,
+     "par": true
+    },
+    {
+     "link": "c-g",
+     "label": "req 3",
+     "dur": 500,
+     "wait": 240,
+     "par": true
+    },
+    {
+     "link": "c-g",
+     "label": "req 4",
+     "dur": 500,
+     "wait": 360
+    },
+    {
+     "link": "c-g",
+     "label": "429",
+     "dur": 700,
+     "tone": "red",
+     "back": true
+    }
+   ],
+   "short": {
+    "vi": "Log",
+    "en": "Logging"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách hoạt động",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Ghi log và gắn trace-id",
+    "en": "Logging and trace ids"
+   },
+   "body": {
+    "vi": "Gateway ghi log mọi request và gắn một `trace-id` chuyển xuống các service, nhờ đó bạn lần theo một request xuyên nhiều service khi gặp sự cố.",
+    "en": "The gateway logs every request and attaches a `trace-id` passed on to the services, so you can follow one request across services during an incident."
+   },
+   "set": [
+    {
+     "id": "gw",
+     "sub": "auth · rate limit · log",
+     "tone": "purple"
+    }
+   ],
+   "send": [
+    {
+     "link": "c-g",
+     "label": "GET /stock",
+     "dur": 700
+    },
+    {
+     "link": "g-b",
+     "label": "trace-id: 7f3a",
+     "dur": 900,
+     "tone": "purple",
+     "par": true
+    },
+    {
+     "link": "g-c",
+     "label": "trace-id: 7f3a",
+     "dur": 900,
+     "tone": "purple"
+    }
+   ],
+   "short": {
+    "vi": "Đánh đổi",
+    "en": "Trade-offs"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đánh đổi cần biết",
+    "en": "Trade-offs to know"
+   },
+   "body": {
+    "vi": "Gateway là điểm đi qua của mọi request nên phải được **scale** và chạy nhiều bản. Đừng nhét nghiệp vụ vào gateway: nó chỉ lo việc chung như định tuyến, xác thực, giới hạn, log.",
+    "en": "The gateway sits in front of every request, so it must be **scaled** and run in several copies. Keep business logic out: it handles cross-cutting work only, like routing, auth, limits and logging."
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "một cửa vào: định tuyến · xác thực · rate limit · log · KHÔNG chứa nghiệp vụ",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "api-gateway-lam-gi"
+ ]
+}

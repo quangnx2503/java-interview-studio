@@ -1,0 +1,381 @@
+{
+ "id": "optimistic-vs-pessimistic",
+ "title": {
+  "vi": "Optimistic và pessimistic locking",
+  "en": "Optimistic vs pessimistic locking"
+ },
+ "level": "Database",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "t1",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "box",
+   "label": "Transaction 1",
+   "tone": "blue"
+  },
+  {
+   "id": "t2",
+   "at": [
+    30,
+    300
+   ],
+   "kind": "box",
+   "label": "Transaction 2",
+   "tone": "orange"
+  },
+  {
+   "id": "row",
+   "at": [
+    470,
+    160
+   ],
+   "kind": "db",
+   "label": "stock",
+   "sub": "qty=1 · version=7",
+   "w": 210,
+   "h": 120
+  },
+  {
+   "id": "lock",
+   "at": [
+    730,
+    60
+   ],
+   "kind": "pill",
+   "label": "🔒 row lock",
+   "w": 150,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    230,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 560,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "t1-r",
+   "from": "t1",
+   "to": "row"
+  },
+  {
+   "id": "t2-r",
+   "from": "t2",
+   "to": "row"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bối cảnh",
+    "en": "Setup"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hai người cùng mua món hàng cuối",
+    "en": "Two buyers, one last item"
+   },
+   "body": {
+    "vi": "Kho còn đúng 1 sản phẩm. Hai transaction cùng muốn trừ kho. Cần đảm bảo không bán vượt.",
+    "en": "Stock has exactly one item. Two transactions both want to decrement it. We must never oversell."
+   },
+   "short": {
+    "vi": "Optimistic",
+    "en": "Optimistic"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Optimistic",
+    "en": "Optimistic"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Optimistic: không khoá, dùng cột version",
+    "en": "Optimistic: no lock, use a version column"
+   },
+   "body": {
+    "vi": "Cả hai đọc dòng và thấy `version = 7`. Chưa ai bị chặn.",
+    "en": "Both read the row and see `version = 7`. Nobody is blocked."
+   },
+   "send": [
+    {
+     "link": "t1-r",
+     "label": "read v7",
+     "dur": 800,
+     "par": true
+    },
+    {
+     "link": "t2-r",
+     "label": "read v7",
+     "dur": 800
+    }
+   ],
+   "short": {
+    "vi": "Người thắng",
+    "en": "Winner"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Optimistic",
+    "en": "Optimistic"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Người đến trước thắng",
+    "en": "First one wins"
+   },
+   "body": {
+    "vi": "T1 chạy `UPDATE ... WHERE id=? AND version=7`. Một dòng được cập nhật, `version` thành 8.",
+    "en": "T1 runs `UPDATE ... WHERE id=? AND version=7`. One row is updated and `version` becomes 8."
+   },
+   "set": [
+    {
+     "id": "row",
+     "sub": "qty=0 · version=8",
+     "delay": 1000
+    },
+    {
+     "id": "t1",
+     "tone": "green",
+     "delay": 1000
+    }
+   ],
+   "send": [
+    {
+     "link": "t1-r",
+     "label": "UPDATE v=7",
+     "dur": 900,
+     "tone": "green"
+    }
+   ],
+   "short": {
+    "vi": "Người thua",
+    "en": "Loser"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Optimistic",
+    "en": "Optimistic"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "Người đến sau cập nhật 0 dòng",
+    "en": "The other updates 0 rows"
+   },
+   "body": {
+    "vi": "T2 chạy cùng câu lệnh với `version=7` nhưng dòng đã là 8. Không dòng nào khớp. T2 phải đọc lại và thử lại, hoặc báo hết hàng.",
+    "en": "T2 runs the same statement with `version=7`, but the row is now 8. Nothing matches. T2 must reload and retry, or report out of stock."
+   },
+   "key": {
+    "vi": "Hợp khi tranh chấp hiếm. Tranh chấp nhiều thì retry dồn lại.",
+    "en": "Good when conflicts are rare. Under heavy contention retries pile up."
+   },
+   "set": [
+    {
+     "id": "row",
+     "sub": "qty=0 · version=8"
+    },
+    {
+     "id": "t1",
+     "tone": "green"
+    },
+    {
+     "id": "t2",
+     "tone": "red",
+     "sub": "0 rows → retry",
+     "delay": 1100
+    }
+   ],
+   "send": [
+    {
+     "link": "t2-r",
+     "label": "UPDATE v=7",
+     "dur": 900,
+     "tone": "red"
+    },
+    {
+     "link": "t2-r",
+     "label": "0 rows",
+     "back": true,
+     "dur": 700,
+     "tone": "red"
+    }
+   ],
+   "short": {
+    "vi": "Pessimistic",
+    "en": "Pessimistic"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Pessimistic",
+    "en": "Pessimistic"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Pessimistic: khoá dòng trước khi sửa",
+    "en": "Pessimistic: lock the row first"
+   },
+   "body": {
+    "vi": "T1 chạy `SELECT ... FOR UPDATE` và giữ khoá. T2 gửi cùng câu lệnh nhưng phải **chờ** đến khi T1 commit.",
+    "en": "T1 runs `SELECT ... FOR UPDATE` and holds the lock. T2 sends the same statement but has to **wait** until T1 commits."
+   },
+   "key": {
+    "vi": "Hợp khi tranh chấp cao và kết quả phải chính xác. Đổi lại là chờ và có nguy cơ deadlock.",
+    "en": "Good under high contention when the result must be exact. The price is waiting and deadlock risk."
+   },
+   "set": [
+    {
+     "id": "row",
+     "sub": "qty=1 · version=7",
+     "tone": "neutral"
+    },
+    {
+     "id": "t1",
+     "tone": "blue",
+     "sub": ""
+    },
+    {
+     "id": "t2",
+     "tone": "yellow",
+     "sub": "đang chờ lock",
+     "delay": 1100
+    },
+    {
+     "id": "lock",
+     "show": true,
+     "delay": 700
+    }
+   ],
+   "send": [
+    {
+     "link": "t1-r",
+     "label": "FOR UPDATE",
+     "dur": 800,
+     "tone": "green"
+    },
+    {
+     "link": "t2-r",
+     "label": "FOR UPDATE",
+     "dur": 800,
+     "tone": "orange"
+    }
+   ],
+   "short": {
+    "vi": "Cách thứ ba",
+    "en": "A third way"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Hàng nóng: UPDATE có điều kiện",
+    "en": "Hot items: a conditional UPDATE"
+   },
+   "body": {
+    "vi": "Cho mặt hàng bị tranh chấp nhiều, bỏ read-modify-write. Một câu `UPDATE` duy nhất vừa kiểm tra vừa trừ, và database tự tuần tự hoá.",
+    "en": "For heavily contended items, drop read-modify-write. One `UPDATE` both checks and decrements, and the database serialises it for you."
+   },
+   "key": {
+    "vi": "`UPDATE stock SET qty = qty - :x WHERE sku_id = :id AND qty >= :x`",
+    "en": "`UPDATE stock SET qty = qty - :x WHERE sku_id = :id AND qty >= :x`"
+   },
+   "set": [
+    {
+     "id": "lock",
+     "show": false
+    },
+    {
+     "id": "t2",
+     "tone": "orange",
+     "sub": ""
+    },
+    {
+     "id": "row",
+     "sub": "qty=1 → 0",
+     "tone": "green",
+     "delay": 1000
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "1 dòng → thành công · 0 dòng → hết hàng",
+     "tone": "green",
+     "delay": 1100
+    }
+   ],
+   "send": [
+    {
+     "link": "t1-r",
+     "label": "qty-1 WHERE qty>=1",
+     "dur": 900,
+     "tone": "green",
+     "par": true
+    },
+    {
+     "link": "t2-r",
+     "label": "qty-1 WHERE qty>=1",
+     "dur": 900,
+     "tone": "orange",
+     "wait": 150
+    }
+   ],
+   "short": {
+    "vi": "Tóm tắt",
+    "en": "Recap"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ghi nhớ",
+    "en": "Recap"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Chọn cái nào",
+    "en": "Which to choose"
+   },
+   "body": {
+    "vi": "\"Optimistic uses a version column and retries on conflict. Pessimistic uses SELECT FOR UPDATE and makes others wait. I use optimistic when conflicts are rare, pessimistic when contention is high and the result must be exact.\"",
+    "en": "\"Optimistic uses a version column and retries on conflict. Pessimistic uses SELECT FOR UPDATE and makes others wait. I use optimistic when conflicts are rare, pessimistic when contention is high and the result must be exact.\""
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "hàng nóng → UPDATE có điều kiện",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ],
+ "cardIds": [
+  "optimistic-va-pessimistic-locking",
+  "cau-hoi-ky-thuat-da-luyen-optimistic-va-pessimistic-locking"
+ ]
+}
