@@ -1,5 +1,5 @@
 // Parse content/source/interview.md into content/*.json
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render, inline } from './lib/md.mjs';
@@ -19,16 +19,42 @@ const block = (name) => terms.split(/\r?\n/).filter((l) => l.startsWith(name + '
 const PERSONAL_CHAPTERS = new RegExp(block('chapters'), 'i');
 const PERSONAL_TEXT = new RegExp(block('text'), 'i');
 
-const lines = src.split('\n');
-const chapters = [];
-let ch = null, card = null, inFence = false;
-for (const line of lines) {
-  if (/^```/.test(line)) inFence = !inFence;
-  const h2 = !inFence && line.match(/^## (.+)/);
-  const h3 = !inFence && line.match(/^### (.+)/);
-  if (h2) { ch = { title: h2[1].trim(), intro: [], cards: [] }; chapters.push(ch); card = null; continue; }
-  if (h3 && ch) { card = { title: h3[1].trim(), lines: [] }; ch.cards.push(card); continue; }
-  if (card) card.lines.push(line); else if (ch) ch.intro.push(line);
+function parse(text) {
+  const out = []; let ch = null, card = null, inFence = false;
+  for (const line of text.split('\n')) {
+    if (/^```/.test(line)) inFence = !inFence;
+    const h2 = !inFence && line.match(/^## (.+)/);
+    const h3 = !inFence && line.match(/^### (.+)/);
+    if (h2) { ch = { title: h2[1].trim(), intro: [], cards: [] }; out.push(ch); card = null; continue; }
+    if (h3 && ch) { card = { title: h3[1].trim(), lines: [] }; ch.cards.push(card); continue; }
+    if (card) card.lines.push(line); else if (ch) ch.intro.push(line);
+  }
+  return out;
+}
+const chapters = parse(src);
+
+// Extra, public-safe content kept in the repo (content/extra/*.md):
+//  - deepen.md: "### <existing card title>" blocks holding only "- *Q* → A" lines, appended to that card.
+//  - any other file: whole chapters, inserted right after the "Java core" chapter.
+const extraDir = join(root, 'content/extra');
+const extraChapters = [];
+let deepenCount = 0;
+if (existsSync(extraDir)) {
+  for (const f of readdirSync(extraDir).filter((n) => n.endsWith('.md')).sort()) {
+    const text = readFileSync(join(extraDir, f), 'utf8').replace(/\r\n/g, '\n');
+    if (f === 'deepen.md') {
+      const blocks = parse('## x\n' + text)[0].cards;
+      for (const b of blocks) {
+        const hit = chapters.flatMap((c) => c.cards).find((k) => k.title === b.title);
+        if (!hit) { if (!isPublic) console.warn(`deepen: no card titled "${b.title}"`); continue; }
+        const add = b.lines.join('\n').trim();
+        if (!/Câu đào sâu/.test(hit.lines.join('\n'))) hit.lines.push('', '**Câu đào sâu:**', '');
+        hit.lines.push(add); deepenCount += (add.match(/^- \*/gm) || []).length;
+      }
+    } else extraChapters.push(...parse(text));
+  }
+  const at = chapters.findIndex((c) => /^Java core$/.test(c.title));
+  chapters.splice(at < 0 ? chapters.length : at + 1, 0, ...extraChapters);
 }
 
 const used = new Set();
@@ -94,4 +120,5 @@ const h3Count = chapters.reduce((n, c) => n + c.cards.length, 0);
 console.log(`mode=${isPublic ? 'public' : 'full'} chapters=${chapterMeta.length} cards=${cards.length} (source ### = ${h3Count}) keywords=${keywords.length} checklist=${checklist.length}`);
 if (dropped.length) console.log('dropped:\n  ' + dropped.join('\n  '));
 const noAnswer = cards.filter((c) => !c.answerEn).length;
+console.log(`deep follow-ups added from extra: ${deepenCount}; total follow-ups: ${cards.reduce((n, c) => n + c.followUps.length, 0)}`);
 console.log(`cards with English model answer: ${cards.length - noAnswer}`);

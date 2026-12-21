@@ -215,6 +215,19 @@
   ]
  },
  {
+  "id": "reflection",
+  "title": {
+   "vi": "Reflection hoạt động thế nào",
+   "en": "How reflection works"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 6,
+  "cardIds": [
+   "reflection-la-gi-va-dung-khi-nao"
+  ]
+ },
+ {
   "id": "saga-outbox",
   "title": {
    "vi": "Saga và outbox",

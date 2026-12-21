@@ -1,0 +1,409 @@
+{
+ "id": "reflection",
+ "title": {
+  "vi": "Reflection hoạt động thế nào",
+  "en": "How reflection works"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "code",
+   "at": [
+    40,
+    30
+   ],
+   "kind": "pill",
+   "label": "Class<?> c = Class.forName(\"OrderService\");",
+   "w": 520,
+   "h": 38,
+   "tone": "blue"
+  },
+  {
+   "id": "cls",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "box",
+   "label": "Class<OrderService>",
+   "sub": "metadata lúc chạy",
+   "w": 200,
+   "h": 110,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "m",
+   "at": [
+    390,
+    100
+   ],
+   "kind": "cell",
+   "label": "Method",
+   "sub": "place(Order)",
+   "w": 170,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "f",
+   "at": [
+    390,
+    185
+   ],
+   "kind": "cell",
+   "label": "Field",
+   "sub": "status",
+   "w": 170,
+   "h": 56,
+   "hidden": true,
+   "tone": "blue"
+  },
+  {
+   "id": "k",
+   "at": [
+    390,
+    270
+   ],
+   "kind": "cell",
+   "label": "Constructor",
+   "sub": "OrderService()",
+   "w": 170,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "obj",
+   "at": [
+    700,
+    160
+   ],
+   "kind": "box",
+   "label": "OrderService",
+   "sub": "object đang chạy",
+   "w": 190,
+   "h": 110,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "chk",
+   "at": [
+    640,
+    300
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 250,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 36,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "cls-m",
+   "from": "cls",
+   "to": "m",
+   "hidden": true,
+   "label": "getMethod"
+  },
+  {
+   "id": "cls-f",
+   "from": "cls",
+   "to": "f",
+   "hidden": true,
+   "label": "getField"
+  },
+  {
+   "id": "cls-k",
+   "from": "cls",
+   "to": "k",
+   "hidden": true,
+   "label": "getConstructor"
+  },
+  {
+   "id": "k-obj",
+   "from": "k",
+   "to": "obj",
+   "hidden": true,
+   "label": "newInstance"
+  },
+  {
+   "id": "m-obj",
+   "from": "m",
+   "to": "obj",
+   "hidden": true,
+   "label": "invoke"
+  },
+  {
+   "id": "f-obj",
+   "from": "f",
+   "to": "obj",
+   "hidden": true,
+   "label": "set"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Điểm vào",
+    "en": "Entry point"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mọi thứ bắt đầu từ đối tượng Class",
+    "en": "Everything starts from the Class object"
+   },
+   "body": {
+    "vi": "Mỗi lớp đã nạp có một đối tượng `Class` mô tả nó lúc chạy. Lấy bằng `Class.forName(\"…\")`, `obj.getClass()` hoặc `Order.class`. Tên lớp có thể là chuỗi đọc từ cấu hình, nên code không cần biết lớp lúc biên dịch.",
+    "en": "Every loaded class has a `Class` object that describes it at runtime. Get it with `Class.forName(\"…\")`, `obj.getClass()` or `Order.class`. The class name can be a string from configuration, so the code need not know the class at compile time."
+   },
+   "key": {
+    "vi": "Reflection = đọc và dùng thông tin lớp lúc chạy.",
+    "en": "Reflection = reading and using class information at runtime."
+   },
+   "set": [
+    {
+     "id": "cls",
+     "show": true,
+     "delay": 500
+    }
+   ],
+   "short": {
+    "vi": "Class",
+    "en": "Class"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Khám phá",
+    "en": "Discover"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Từ Class lấy Method, Field, Constructor",
+    "en": "From Class get Method, Field, Constructor"
+   },
+   "body": {
+    "vi": "`getDeclaredMethod`, `getDeclaredField`, `getDeclaredConstructor` trả về các đối tượng mô tả thành viên. `getDeclared…` lấy cả private của lớp đó; `getMethods` chỉ lấy public, kể cả kế thừa.",
+    "en": "`getDeclaredMethod`, `getDeclaredField` and `getDeclaredConstructor` return objects that describe members. `getDeclared…` includes private members of that class; `getMethods` returns only public ones, including inherited."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "c.getDeclaredMethod(\"place\", Order.class)"
+    },
+    {
+     "id": "m",
+     "show": true,
+     "delay": 400
+    },
+    {
+     "id": "cls-m",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "f",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "cls-f",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "k",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "cls-k",
+     "show": true,
+     "delay": 1500
+    }
+   ],
+   "short": {
+    "vi": "Thành viên",
+    "en": "Members"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Tạo object",
+    "en": "Create"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Constructor.newInstance tạo object",
+    "en": "Constructor.newInstance creates the object"
+   },
+   "body": {
+    "vi": "Spring, Hibernate, Jackson đều tạo object theo cách này: tên lớp từ cấu hình, `newInstance()` tạo ra, rồi gán field. Vì thế entity hay cần constructor không tham số.",
+    "en": "Spring, Hibernate and Jackson create objects this way: class name from configuration, `newInstance()` creates it, then fields are set. That is why entities often need a no-arg constructor."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "Object o = k.newInstance();"
+    },
+    {
+     "id": "obj",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "k-obj",
+     "show": true,
+     "delay": 600
+    }
+   ],
+   "short": {
+    "vi": "Tạo object",
+    "en": "Create"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Gọi",
+    "en": "Invoke"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Method.invoke và Field.set dùng object",
+    "en": "Method.invoke and Field.set act on the object"
+   },
+   "body": {
+    "vi": "`m.invoke(o, order)` gọi method trên object, `f.set(o, \"PAID\")` ghi field. Lỗi trong method không ném thẳng mà bị bọc trong `InvocationTargetException`; gọi `getCause()` để thấy lỗi thật.",
+    "en": "`m.invoke(o, order)` calls the method on the object, `f.set(o, \"PAID\")` writes the field. An error inside the method is wrapped in `InvocationTargetException`; call `getCause()` to see the real one."
+   },
+   "key": {
+    "vi": "Lỗi gốc nằm ở `getCause()`.",
+    "en": "The real error is in `getCause()`."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "m.invoke(o, order);  f.set(o, \"PAID\");"
+    },
+    {
+     "id": "m-obj",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "f-obj",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "obj",
+     "tone": "green",
+     "sub": "status = PAID",
+     "delay": 1400
+    }
+   ],
+   "short": {
+    "vi": "Gọi method",
+    "en": "Invoke"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Member private bị chặn, setAccessible mở ra",
+    "en": "Private members are blocked, setAccessible opens them"
+   },
+   "body": {
+    "vi": "Gọi method hoặc field `private` sẽ ném `IllegalAccessException`. `setAccessible(true)` tắt kiểm tra đó. Từ Java 9, module chặn việc này với lớp của JDK trừ khi gói được mở (`--add-opens`). Đây là cách framework đọc field private, nhưng cũng phá tính đóng gói.",
+    "en": "Calling a `private` method or field throws `IllegalAccessException`. `setAccessible(true)` turns the check off. Since Java 9, modules block this for JDK classes unless the package is opened (`--add-opens`). Frameworks use it to read private fields, but it also breaks encapsulation."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "f.set(o, ...)  // field private",
+     "tone": "red"
+    },
+    {
+     "id": "chk",
+     "show": true,
+     "label": "IllegalAccessException",
+     "delay": 500
+    },
+    {
+     "id": "code",
+     "label": "f.setAccessible(true);",
+     "tone": "green",
+     "delay": 1400
+    },
+    {
+     "id": "chk",
+     "label": "cho phép truy cập",
+     "tone": "green",
+     "delay": 1500
+    }
+   ],
+   "short": {
+    "vi": "Private",
+    "en": "Private"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Chi phí",
+    "en": "Cost"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Chậm hơn gọi trực tiếp, nên cache",
+    "en": "Slower than a direct call, so cache"
+   },
+   "body": {
+    "vi": "Mỗi lần `invoke` phải kiểm tra quyền và kiểu tham số, bọc primitive thành object, và JIT khó inline. Tra cứu `Method` cũng tốn. Cách làm: tra một lần, giữ lại `Method`/`Field`, hoặc dùng `MethodHandle`; còn nếu được thì tránh reflection trong code nghiệp vụ.",
+    "en": "Each `invoke` checks access and argument types, boxes primitives, and the JIT can hardly inline it. Looking up a `Method` is costly too. So look it up once and keep the `Method`/`Field`, or use `MethodHandle`; better, avoid reflection in business code."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "Method m = cache.get(key);  // tra một lần",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Framework cache Method/Field. Code nghiệp vụ: gọi trực tiếp",
+     "tone": "green",
+     "delay": 800
+    }
+   ],
+   "short": {
+    "vi": "Chi phí",
+    "en": "Cost"
+   }
+  }
+ ]
+}

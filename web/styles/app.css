@@ -106,3 +106,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}dialog input,dialog select{font:inher
 @media (prefers-reduced-motion:reduce){.scene-tile{transition:none}}
 .stem{font-size:18px;line-height:1.55;padding:14px 16px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 .opts a.btn{text-decoration:none;display:block}.opts .btn:disabled{cursor:default;opacity:1}
+.mode-tabs{display:flex;gap:8px;justify-content:center;margin:0 0 18px}
+.mode-tabs a{padding:6px 16px;border-radius:var(--r-chip);border:1px solid var(--line);color:var(--text-2);text-decoration:none;font-size:14px}
+.mode-tabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mode-tabs small{opacity:.8;margin-left:4px}

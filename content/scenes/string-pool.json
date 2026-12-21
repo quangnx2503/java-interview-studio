@@ -239,8 +239,8 @@
     }
    ],
    "short": {
-    "vi": "Dùng lại",
-    "en": "Reuse"
+    "vi": "Literal",
+    "en": "Literal"
    }
   },
   {
@@ -285,8 +285,8 @@
     }
    ],
    "short": {
-    "vi": "new String",
-    "en": "new String"
+    "vi": "Dùng lại",
+    "en": "Reuse"
    }
   },
   {
@@ -346,8 +346,8 @@
     }
    ],
    "short": {
-    "vi": "intern()",
-    "en": "intern()"
+    "vi": "new String",
+    "en": "new String"
    }
   },
   {
@@ -388,8 +388,8 @@
     }
    ],
    "short": {
-    "vi": "Vì sao bất biến",
-    "en": "Why immutable"
+    "vi": "intern()",
+    "en": "intern()"
    }
   },
   {
@@ -428,8 +428,8 @@
     }
    ],
    "short": {
-    "vi": "Xong",
-    "en": "Done"
+    "vi": "Vì sao bất biến",
+    "en": "Why immutable"
    }
   }
  ]
