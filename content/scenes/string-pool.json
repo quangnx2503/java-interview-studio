@@ -1,0 +1,436 @@
+{
+ "id": "string-pool",
+ "title": {
+  "vi": "String pool và intern()",
+  "en": "The String pool and intern()"
+ },
+ "level": "Java core",
+ "minutes": 3,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "code",
+   "at": [
+    40,
+    30
+   ],
+   "kind": "pill",
+   "label": "String a = \"hi\";",
+   "w": 330,
+   "h": 38,
+   "tone": "blue"
+  },
+  {
+   "id": "pool",
+   "at": [
+    430,
+    112
+   ],
+   "kind": "box",
+   "label": "",
+   "sub": "",
+   "w": 440,
+   "h": 112,
+   "tone": "purple"
+  },
+  {
+   "id": "pool-t",
+   "at": [
+    430,
+    72
+   ],
+   "kind": "pill",
+   "label": "String pool  ·  trong heap",
+   "w": 260,
+   "h": 30,
+   "tone": "purple"
+  },
+  {
+   "id": "o1",
+   "at": [
+    560,
+    140
+   ],
+   "kind": "cell",
+   "label": "\"hi\"",
+   "sub": "1 object duy nhất",
+   "w": 190,
+   "h": 56,
+   "hidden": true,
+   "tone": "green"
+  },
+  {
+   "id": "heap",
+   "at": [
+    430,
+    268
+   ],
+   "kind": "box",
+   "label": "",
+   "sub": "",
+   "w": 440,
+   "h": 104,
+   "hidden": true
+  },
+  {
+   "id": "o2",
+   "at": [
+    560,
+    296
+   ],
+   "kind": "cell",
+   "label": "\"hi\"",
+   "sub": "object riêng",
+   "w": 190,
+   "h": 56,
+   "hidden": true,
+   "tone": "orange"
+  },
+  {
+   "id": "a",
+   "at": [
+    60,
+    110
+   ],
+   "kind": "cell",
+   "label": "a",
+   "sub": "reference",
+   "w": 110,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "b",
+   "at": [
+    60,
+    185
+   ],
+   "kind": "cell",
+   "label": "b",
+   "sub": "reference",
+   "w": 110,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "c",
+   "at": [
+    60,
+    260
+   ],
+   "kind": "cell",
+   "label": "c",
+   "sub": "reference",
+   "w": 110,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "d",
+   "at": [
+    60,
+    335
+   ],
+   "kind": "cell",
+   "label": "d",
+   "sub": "reference",
+   "w": 110,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    395
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "heap-t",
+   "at": [
+    430,
+    232
+   ],
+   "kind": "pill",
+   "label": "Heap thường  ·  object tạo bằng new",
+   "w": 340,
+   "h": 30,
+   "tone": "orange",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-o1",
+   "from": "a",
+   "to": "o1",
+   "hidden": true
+  },
+  {
+   "id": "b-o1",
+   "from": "b",
+   "to": "o1",
+   "hidden": true
+  },
+  {
+   "id": "c-o2",
+   "from": "c",
+   "to": "o2",
+   "hidden": true
+  },
+  {
+   "id": "d-o1",
+   "from": "d",
+   "to": "o1",
+   "hidden": true,
+   "label": "intern()"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Tổng quan",
+    "en": "Overview"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Literal đi vào String pool",
+    "en": "A literal goes into the String pool"
+   },
+   "body": {
+    "vi": "Khi viết `\"hi\"` trong code, JVM tìm trong **String pool** (một vùng của heap). Chưa có thì tạo object `\"hi\"` và đặt vào pool; `a` trỏ tới nó.",
+    "en": "When you write `\"hi\"`, the JVM looks in the **String pool** (a region of the heap). If it is missing, it creates the object and stores it in the pool; `a` points to it."
+   },
+   "key": {
+    "vi": "Pool là bộ nhớ đệm các String để dùng lại.",
+    "en": "The pool is a cache of Strings for reuse."
+   },
+   "set": [
+    {
+     "id": "pool",
+     "show": true
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "o1",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "a-o1",
+     "show": true,
+     "delay": 1300
+    },
+    {
+     "id": "pool-t",
+     "show": true
+    }
+   ],
+   "short": {
+    "vi": "Dùng lại",
+    "en": "Reuse"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Dùng lại",
+    "en": "Reuse"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cùng literal thì cùng một object",
+    "en": "Same literal, same object"
+   },
+   "body": {
+    "vi": "`String b = \"hi\";` không tạo object mới. JVM thấy `\"hi\"` đã có trong pool nên `b` trỏ vào đúng object của `a`. Vì vậy `a == b` là `true`.",
+    "en": "`String b = \"hi\";` creates nothing new. The JVM finds `\"hi\"` in the pool, so `b` points to the same object as `a`. Hence `a == b` is `true`."
+   },
+   "key": {
+    "vi": "Tiết kiệm bộ nhớ: bao nhiêu chỗ viết `\"hi\"` cũng chỉ một object.",
+    "en": "Saves memory: any number of `\"hi\"` literals share one object."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "String b = \"hi\";"
+    },
+    {
+     "id": "b",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "b-o1",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "a == b  →  true  (cùng một object)",
+     "tone": "green",
+     "delay": 1500
+    }
+   ],
+   "short": {
+    "vi": "new String",
+    "en": "new String"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "`new String` luôn tạo object mới ngoài pool",
+    "en": "`new String` always makes a new object outside the pool"
+   },
+   "body": {
+    "vi": "`String c = new String(\"hi\");` bắt buộc tạo object mới trên heap thường, dù pool đã có `\"hi\"`. `c` trỏ object riêng nên `a == c` là `false`, còn `a.equals(c)` vẫn `true` vì so nội dung.",
+    "en": "`String c = new String(\"hi\");` always creates a new object on the regular heap, even though the pool has `\"hi\"`. `c` points to its own object, so `a == c` is `false`, while `a.equals(c)` is still `true` because it compares content."
+   },
+   "key": {
+    "vi": "So sánh String bằng `equals`, không dùng `==`.",
+    "en": "Compare Strings with `equals`, not `==`."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "String c = new String(\"hi\");",
+     "tone": "red"
+    },
+    {
+     "id": "heap",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "o2",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "c-o2",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "note",
+     "label": "a == c → false   ·   a.equals(c) → true",
+     "tone": "red",
+     "delay": 1800
+    },
+    {
+     "id": "heap-t",
+     "show": true,
+     "delay": 300
+    }
+   ],
+   "short": {
+    "vi": "intern()",
+    "en": "intern()"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "`intern()` trả về object trong pool",
+    "en": "`intern()` returns the pooled object"
+   },
+   "body": {
+    "vi": "`c.intern()` tìm `\"hi\"` trong pool và trả về object ở đó (nếu chưa có thì đưa vào). `d` trỏ về object chung với `a`, nên `a == d` là `true`. Chỉ dùng khi thật sự cần dedupe nhiều chuỗi lặp.",
+    "en": "`c.intern()` looks up `\"hi\"` in the pool and returns that object (adding it if absent). `d` points to the shared object, so `a == d` is `true`. Use it only when you really need to dedupe many repeated strings."
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "String d = c.intern();",
+     "tone": "blue"
+    },
+    {
+     "id": "d",
+     "show": true,
+     "delay": 400
+    },
+    {
+     "id": "d-o1",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "note",
+     "label": "a == d → true   ·   object trong heap thường của c vẫn bị GC khi hết tham chiếu",
+     "tone": "green",
+     "delay": 1500
+    }
+   ],
+   "short": {
+    "vi": "Vì sao bất biến",
+    "en": "Why immutable"
+   }
+  },
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Pool chỉ an toàn vì String bất biến",
+    "en": "The pool is only safe because String is immutable"
+   },
+   "body": {
+    "vi": "`a` và `b` cùng trỏ một object. Nếu String sửa được, đổi qua `a` sẽ làm `b` (và mọi nơi dùng `\"hi\"`) đổi theo, gây lỗi và lỗ hổng bảo mật. Bất biến cũng cho phép cache `hashCode`, nên String là key HashMap tốt.",
+    "en": "`a` and `b` share one object. If String were mutable, changing it through `a` would change `b` (and every use of `\"hi\"`), causing bugs and security holes. Immutability also lets `hashCode` be cached, which makes String a good HashMap key."
+   },
+   "key": {
+    "vi": "Chia sẻ object chỉ an toàn khi object không đổi được.",
+    "en": "Sharing an object is only safe when it cannot change."
+   },
+   "set": [
+    {
+     "id": "o1",
+     "tone": "orange"
+    },
+    {
+     "id": "code",
+     "label": "Bất biến → chia sẻ an toàn",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "label": "Nối chuỗi lúc chạy (a + x) tạo object mới; hằng \"h\" + \"i\" được compiler gộp sẵn vào pool",
+     "tone": "yellow",
+     "delay": 900
+    }
+   ],
+   "short": {
+    "vi": "Xong",
+    "en": "Done"
+   }
+  }
+ ]
+}

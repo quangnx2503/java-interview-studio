@@ -229,6 +229,20 @@
   ]
  },
  {
+  "id": "string-pool",
+  "title": {
+   "vi": "String pool và intern()",
+   "en": "The String pool and intern()"
+  },
+  "level": "Java core",
+  "minutes": 3,
+  "steps": 5,
+  "cardIds": [
+   "vi-sao-string-bat-bien-immutable",
+   "string-stringbuilder-va-stringbuffer"
+  ]
+ },
+ {
   "id": "thread-pool",
   "title": {
    "vi": "Thread pool: core, queue, max",
