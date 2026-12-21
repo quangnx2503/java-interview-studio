@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test web/data/
+      - run: node --test web/data/sm2.test.js
       # CI builds only from the committed, filtered content-public/ (no private source in the repo).
       - run: node scripts/build.mjs --public
       - uses: actions/configure-pages@v5
