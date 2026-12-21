@@ -1,0 +1,371 @@
+{
+ "id": "synchronized-cas",
+ "title": {
+  "vi": "synchronized, ReentrantLock và CAS",
+  "en": "synchronized, ReentrantLock and CAS"
+ },
+ "level": "Java core",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "t1",
+   "at": [
+    40,
+    90
+   ],
+   "kind": "cell",
+   "label": "Thread 1",
+   "w": 150,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "t2",
+   "at": [
+    40,
+    230
+   ],
+   "kind": "cell",
+   "label": "Thread 2",
+   "w": 150,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "lock",
+   "at": [
+    400,
+    100
+   ],
+   "kind": "box",
+   "label": "Monitor",
+   "sub": "synchronized",
+   "w": 200,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "val",
+   "at": [
+    400,
+    100
+   ],
+   "kind": "box",
+   "label": "value = 5",
+   "sub": "AtomicInteger",
+   "w": 200,
+   "h": 90,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "q",
+   "at": [
+    620,
+    250
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 260,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    40,
+    330
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a1",
+   "from": "t1",
+   "to": "lock",
+   "hidden": true,
+   "label": "vào"
+  },
+  {
+   "id": "a2",
+   "from": "t2",
+   "to": "lock",
+   "hidden": true,
+   "label": "chờ",
+   "tone": "red"
+  },
+  {
+   "id": "c1",
+   "from": "t1",
+   "to": "val",
+   "hidden": true,
+   "label": "CAS"
+  },
+  {
+   "id": "c2",
+   "from": "t2",
+   "to": "val",
+   "hidden": true,
+   "label": "CAS"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Khoá",
+    "en": "Lock"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "synchronized: một thread vào, thread khác chờ",
+    "en": "synchronized: one thread enters, others wait"
+   },
+   "body": {
+    "vi": "Khoá monitor chỉ cho một thread vào đoạn code. Thread còn lại bị chặn (blocked) cho tới khi khoá được nhả. An toàn, nhưng chặn thread và chuyển ngữ cảnh tốn kém khi tranh chấp nhiều.",
+    "en": "The monitor lets only one thread into the block. The other is blocked until the lock is released. Safe, but blocking and context switches are costly under contention."
+   },
+   "short": {
+    "vi": "synchronized",
+    "en": "synchronized"
+   },
+   "set": [
+    {
+     "id": "lock",
+     "show": true
+    },
+    {
+     "id": "a1",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "t1",
+     "tone": "green",
+     "delay": 500
+    },
+    {
+     "id": "a2",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "t2",
+     "tone": "red",
+     "sub": "BLOCKED",
+     "delay": 1000
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "synchronized (this) { count++; }",
+     "delay": 300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Khoá tường minh",
+    "en": "Explicit lock"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "ReentrantLock: tryLock, timeout, nhiều điều kiện",
+    "en": "ReentrantLock: tryLock, timeout, conditions"
+   },
+   "body": {
+    "vi": "`ReentrantLock` cho `tryLock(timeout)` để bỏ cuộc thay vì chờ mãi, chờ có thể bị ngắt, có fairness và nhiều `Condition`. Reentrant: thread đang giữ khoá có thể vào lại, hold count tăng. Phải `unlock()` trong `finally`.",
+    "en": "`ReentrantLock` offers `tryLock(timeout)` to give up instead of waiting forever, interruptible waits, fairness and several `Condition`s. Reentrant: the holder can enter again and the hold count rises. Always `unlock()` in `finally`."
+   },
+   "short": {
+    "vi": "ReentrantLock",
+    "en": "ReentrantLock"
+   },
+   "set": [
+    {
+     "id": "lock",
+     "label": "ReentrantLock",
+     "sub": "hold count = 1"
+    },
+    {
+     "id": "t2",
+     "sub": "tryLock → false",
+     "tone": "yellow"
+    },
+    {
+     "id": "code",
+     "label": "if (lock.tryLock(100, MILLISECONDS)) { try { ... } finally { lock.unlock(); } }",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Không khoá",
+    "en": "Lock-free"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "CAS: thử đổi, sai thì thử lại",
+    "en": "CAS: try to swap, retry on failure"
+   },
+   "body": {
+    "vi": "`AtomicInteger` dùng compare-and-swap của CPU: chỉ ghi giá trị mới nếu giá trị hiện tại vẫn là giá trị đã đọc. T1 đọc 5, CAS(5→6) thành công. T2 cũng đã đọc 5, CAS(5→6) thất bại vì giá trị đã là 6, nên đọc lại và thử lại.",
+    "en": "`AtomicInteger` uses the CPU compare-and-swap: it writes the new value only if the current value is still the one read. T1 reads 5 and CAS(5→6) succeeds. T2 also read 5, so CAS(5→6) fails because the value is now 6; it re-reads and retries."
+   },
+   "short": {
+    "vi": "CAS",
+    "en": "CAS"
+   },
+   "set": [
+    {
+     "id": "lock",
+     "show": false
+    },
+    {
+     "id": "a1",
+     "show": false
+    },
+    {
+     "id": "a2",
+     "show": false
+    },
+    {
+     "id": "t1",
+     "sub": "",
+     "tone": "blue"
+    },
+    {
+     "id": "t2",
+     "sub": "",
+     "tone": "orange"
+    },
+    {
+     "id": "val",
+     "show": true
+    },
+    {
+     "id": "c1",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "val",
+     "label": "value = 6",
+     "tone": "green",
+     "delay": 1200
+    },
+    {
+     "id": "c2",
+     "show": true,
+     "delay": 1700
+    },
+    {
+     "id": "t2",
+     "sub": "thử lại",
+     "tone": "red",
+     "delay": 1800
+    },
+    {
+     "id": "code",
+     "label": "count.incrementAndGet()   // vòng lặp CAS bên trong, không chặn thread",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "ABA",
+    "en": "ABA"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Vấn đề ABA",
+    "en": "The ABA problem"
+   },
+   "body": {
+    "vi": "Giá trị đổi A → B → A: CAS thấy vẫn là A nên tưởng không có gì xảy ra. Với số đếm thì vô hại, với cấu trúc dữ liệu (con trỏ) có thể sai. `AtomicStampedReference` thêm số phiên bản để phát hiện.",
+    "en": "A value goes A → B → A: CAS sees A again and assumes nothing happened. For counters this is harmless, for data structures (pointers) it can be wrong. `AtomicStampedReference` adds a version stamp to detect it."
+   },
+   "short": {
+    "vi": "ABA",
+    "en": "ABA"
+   },
+   "set": [
+    {
+     "id": "q",
+     "show": true,
+     "label": "A → B → A  (CAS không nhận ra)",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Giải pháp: AtomicStampedReference (giá trị + phiên bản)",
+     "tone": "yellow",
+     "delay": 500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chọn",
+    "en": "Choose"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Khi nào dùng cái nào",
+    "en": "Which one to use"
+   },
+   "body": {
+    "vi": "Ít tranh chấp, thao tác đơn giản: `Atomic*`. Cần bảo vệ nhiều biến hoặc đoạn code dài: `synchronized`. Cần timeout, ngắt, fairness: `ReentrantLock`. Cập nhật đếm rất nhiều từ nhiều thread: `LongAdder`, chia ô cập nhật rồi cộng lại khi đọc.",
+    "en": "Low contention, a simple operation: `Atomic*`. Protecting several variables or a long block: `synchronized`. Need timeout, interruption or fairness: `ReentrantLock`. A counter hit by many threads: `LongAdder`, which spreads updates over cells and sums on read."
+   },
+   "short": {
+    "vi": "Chọn",
+    "en": "Choose"
+   },
+   "set": [
+    {
+     "id": "q",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Atomic = đơn giản · synchronized = mặc định · ReentrantLock = tryLock · LongAdder = đếm nhiều",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "label": "Đo trước khi tối ưu",
+     "tone": "yellow"
+    }
+   ]
+  }
+ ]
+}

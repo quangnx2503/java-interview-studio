@@ -1,0 +1,298 @@
+{
+ "id": "threadlocal",
+ "title": {
+  "vi": "ThreadLocal và rò rỉ dữ liệu",
+  "en": "ThreadLocal and data leaks"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "tl",
+   "at": [
+    40,
+    20
+   ],
+   "kind": "pill",
+   "label": "ThreadLocal<User> CURRENT",
+   "w": 320,
+   "h": 34,
+   "tone": "blue"
+  },
+  {
+   "id": "t1",
+   "at": [
+    40,
+    80
+   ],
+   "kind": "box",
+   "label": "Thread-1 (trong pool)",
+   "sub": "ThreadLocalMap: { }",
+   "w": 330,
+   "h": 90,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "t2",
+   "at": [
+    40,
+    210
+   ],
+   "kind": "box",
+   "label": "Thread-2 (trong pool)",
+   "sub": "ThreadLocalMap: { }",
+   "w": 330,
+   "h": 90,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "ra",
+   "at": [
+    600,
+    90
+   ],
+   "kind": "cell",
+   "label": "Request A",
+   "sub": "user = Alice",
+   "w": 170,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "rb",
+   "at": [
+    600,
+    215
+   ],
+   "kind": "cell",
+   "label": "Request B",
+   "sub": "user = Bob",
+   "w": 170,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    350
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-t",
+   "from": "ra",
+   "to": "t1",
+   "hidden": true,
+   "label": "chạy trên"
+  },
+  {
+   "id": "b-t",
+   "from": "rb",
+   "to": "t1",
+   "hidden": true,
+   "label": "chạy trên",
+   "tone": "orange"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi thread một ngăn riêng",
+    "en": "One private slot per thread"
+   },
+   "body": {
+    "vi": "`ThreadLocal` lưu giá trị trong một map nằm ngay trong đối tượng `Thread`. Mỗi thread thấy bản của mình nên không cần khoá. Hay dùng cho ngữ cảnh theo request như người dùng hiện tại.",
+    "en": "`ThreadLocal` stores the value in a map inside the `Thread` object. Each thread sees its own copy, so no locking is needed. It is often used for per-request context such as the current user."
+   },
+   "short": {
+    "vi": "Ý tưởng",
+    "en": "Idea"
+   },
+   "set": [
+    {
+     "id": "t1",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "t2",
+     "show": true,
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Ghi",
+    "en": "Set"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Request A đặt giá trị trên Thread-1",
+    "en": "Request A sets a value on Thread-1"
+   },
+   "body": {
+    "vi": "Request A chạy trên Thread-1 và gọi `CURRENT.set(Alice)`. Chỉ map của Thread-1 có `Alice`, Thread-2 không bị ảnh hưởng.",
+    "en": "Request A runs on Thread-1 and calls `CURRENT.set(Alice)`. Only Thread-1's map holds `Alice`; Thread-2 is unaffected."
+   },
+   "short": {
+    "vi": "Ghi",
+    "en": "Set"
+   },
+   "set": [
+    {
+     "id": "ra",
+     "show": true
+    },
+    {
+     "id": "a-t",
+     "show": true,
+     "delay": 400
+    },
+    {
+     "id": "t1",
+     "sub": "ThreadLocalMap: { CURRENT = Alice }",
+     "tone": "green",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Request xong nhưng thread vẫn sống trong pool",
+    "en": "The request ends but the pooled thread lives on"
+   },
+   "body": {
+    "vi": "Request A kết thúc mà không gọi `remove()`. Thread-1 quay lại pool và giữ nguyên map, nên `Alice` vẫn nằm đó (và không được GC).",
+    "en": "Request A ends without calling `remove()`. Thread-1 goes back to the pool with its map intact, so `Alice` stays (and cannot be garbage collected)."
+   },
+   "short": {
+    "vi": "Không dọn",
+    "en": "Not cleaned"
+   },
+   "set": [
+    {
+     "id": "ra",
+     "show": false
+    },
+    {
+     "id": "a-t",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Thread được tái sử dụng: map vẫn còn { CURRENT = Alice }",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Rò rỉ",
+    "en": "Leak"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Request B thấy dữ liệu của request A",
+    "en": "Request B sees request A's data"
+   },
+   "body": {
+    "vi": "Request B được giao cho Thread-1 và đọc `CURRENT.get()` trước khi set: nhận `Alice`. Người dùng B có thể thấy hoặc làm thay dữ liệu của A, đây là lỗi bảo mật nghiêm trọng.",
+    "en": "Request B is given Thread-1 and reads `CURRENT.get()` before setting: it gets `Alice`. User B may see or act on A's data, a serious security bug."
+   },
+   "short": {
+    "vi": "Rò rỉ",
+    "en": "Leak"
+   },
+   "set": [
+    {
+     "id": "rb",
+     "show": true
+    },
+    {
+     "id": "b-t",
+     "show": true,
+     "delay": 400
+    },
+    {
+     "id": "rb",
+     "sub": "CURRENT.get() = Alice  ✗",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "t1",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "label": "Lộ dữ liệu giữa các request",
+     "tone": "red",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Luôn remove() trong finally",
+    "en": "Always remove() in finally"
+   },
+   "body": {
+    "vi": "Đặt giá trị trong `try`, gọi `CURRENT.remove()` trong `finally` (hoặc dùng filter/interceptor làm việc này). Với `@Async` hay executor khác, giá trị không tự đi theo sang thread mới nên phải truyền tay hoặc dùng task decorator.",
+    "en": "Set the value in `try` and call `CURRENT.remove()` in `finally` (or do it in a filter/interceptor). With `@Async` or another executor the value does not follow to the new thread, so pass it explicitly or use a task decorator."
+   },
+   "short": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "rb",
+     "sub": "CURRENT.get() = null",
+     "tone": "green"
+    },
+    {
+     "id": "t1",
+     "sub": "ThreadLocalMap: { }  ← remove()",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "label": "try { CURRENT.set(u); ... } finally { CURRENT.remove(); }",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

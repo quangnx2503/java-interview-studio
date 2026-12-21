@@ -1,0 +1,287 @@
+{
+ "id": "spring-boot-startup",
+ "title": {
+  "vi": "Spring Boot khởi động thế nào",
+  "en": "How Spring Boot starts"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "s0",
+   "at": [
+    20,
+    120
+   ],
+   "kind": "cell",
+   "label": "1. Khởi tạo",
+   "sub": "SpringApplication",
+   "w": 135,
+   "h": 70,
+   "hidden": true
+  },
+  {
+   "id": "s1",
+   "at": [
+    167,
+    120
+   ],
+   "kind": "cell",
+   "label": "2. Cấu hình",
+   "sub": "yml · env · args",
+   "w": 135,
+   "h": 70,
+   "hidden": true
+  },
+  {
+   "id": "s2",
+   "at": [
+    314,
+    120
+   ],
+   "kind": "cell",
+   "label": "3. Context",
+   "sub": "scan · auto-config",
+   "w": 135,
+   "h": 70,
+   "hidden": true
+  },
+  {
+   "id": "s3",
+   "at": [
+    461,
+    120
+   ],
+   "kind": "cell",
+   "label": "4. Bean",
+   "sub": "tạo singleton",
+   "w": 135,
+   "h": 70,
+   "hidden": true
+  },
+  {
+   "id": "s4",
+   "at": [
+    608,
+    120
+   ],
+   "kind": "cell",
+   "label": "5. Web server",
+   "sub": "mở cổng 8080",
+   "w": 135,
+   "h": 70,
+   "hidden": true
+  },
+  {
+   "id": "s5",
+   "at": [
+    755,
+    120
+   ],
+   "kind": "cell",
+   "label": "6. Sẵn sàng",
+   "sub": "Runner · Ready",
+   "w": 135,
+   "h": 70,
+   "hidden": true
+  },
+  {
+   "id": "err",
+   "at": [
+    40,
+    250
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    330
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bắt đầu",
+    "en": "Start"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "main() gọi SpringApplication.run",
+    "en": "main() calls SpringApplication.run"
+   },
+   "body": {
+    "vi": "`SpringApplication.run` đoán loại ứng dụng (servlet, reactive hay không web), rồi đọc cấu hình: `application.yml`, biến môi trường, tham số dòng lệnh (sau đè trước).",
+    "en": "`SpringApplication.run` infers the application type (servlet, reactive or non-web), then reads configuration: `application.yml`, environment variables, command-line arguments (later overrides earlier)."
+   },
+   "short": {
+    "vi": "Bắt đầu",
+    "en": "Start"
+   },
+   "set": [
+    {
+     "id": "s0",
+     "show": true,
+     "delay": 300,
+     "tone": "green"
+    },
+    {
+     "id": "s1",
+     "show": true,
+     "delay": 800,
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Context",
+    "en": "Context"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tạo ApplicationContext, quét và nạp auto-config",
+    "en": "Create the ApplicationContext, scan and load auto-config"
+   },
+   "body": {
+    "vi": "Boot tạo context, quét `@Component` trong package của `@SpringBootApplication`, nạp các auto-configuration thoả điều kiện và đăng ký tất cả bean definition. Quét rộng hoặc nhiều starter sẽ làm khởi động chậm.",
+    "en": "Boot creates the context, scans `@Component`s under the `@SpringBootApplication` package, loads auto-configurations whose conditions hold and registers all bean definitions. A wide scan or many starters slow startup."
+   },
+   "short": {
+    "vi": "Context",
+    "en": "Context"
+   },
+   "set": [
+    {
+     "id": "s2",
+     "show": true,
+     "delay": 300,
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bean",
+    "en": "Beans"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Tạo hết singleton ngay lúc khởi động",
+    "en": "All singletons are created at startup"
+   },
+   "body": {
+    "vi": "Mọi singleton được tạo ngay: dependency thiếu, giá trị cấu hình sai hay circular dependency đều làm app **không lên được**. Điều này tốt: lỗi lộ ra lúc deploy thay vì lúc có traffic. `@PostConstruct` chạy ở bước này, đừng làm việc nặng ở đó.",
+    "en": "Every singleton is created at once: a missing dependency, a bad config value or a circular dependency stops the app from **starting**. That is good: failures show at deploy time, not under traffic. `@PostConstruct` runs in this step, so avoid heavy work there."
+   },
+   "short": {
+    "vi": "Bean",
+    "en": "Beans"
+   },
+   "set": [
+    {
+     "id": "s3",
+     "show": true,
+     "delay": 300,
+     "tone": "green"
+    },
+    {
+     "id": "err",
+     "show": true,
+     "label": "Nếu một bean lỗi: UnsatisfiedDependencyException → ứng dụng dừng, không mở cổng",
+     "tone": "red",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Web server",
+    "en": "Web server"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Web server nhúng mở cổng gần cuối",
+    "en": "The embedded web server opens the port near the end"
+   },
+   "body": {
+    "vi": "Sau khi context xong, Tomcat/Jetty nhúng khởi động và mở cổng. Vì thế health check chỉ thành công khi mọi bean đã sẵn sàng. Dùng readiness probe để chưa nhận traffic khi đang khởi động.",
+    "en": "Once the context is done, the embedded Tomcat/Jetty starts and opens the port. So the health check succeeds only when all beans are ready. Use a readiness probe so no traffic arrives while starting."
+   },
+   "short": {
+    "vi": "Web server",
+    "en": "Web server"
+   },
+   "set": [
+    {
+     "id": "err",
+     "show": false
+    },
+    {
+     "id": "s4",
+     "show": true,
+     "delay": 300,
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Cổng mở = các bean đã tạo xong",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Sẵn sàng",
+    "en": "Ready"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Runner, ApplicationReadyEvent và cách khởi động nhanh hơn",
+    "en": "Runners, ApplicationReadyEvent and faster startup"
+   },
+   "body": {
+    "vi": "`CommandLineRunner` chạy khi đang khởi động, `ApplicationReadyEvent` sau khi mọi thứ xong (chỗ hợp để warm-up). Muốn nhanh hơn: thu hẹp `@ComponentScan`, bỏ starter thừa, bật `lazy-initialization`, tránh việc nặng ở `@PostConstruct`, cân nhắc AOT/native image.",
+    "en": "`CommandLineRunner` runs during startup, `ApplicationReadyEvent` after everything is done (a good place to warm up). To speed up: narrow `@ComponentScan`, drop unused starters, enable lazy initialization, avoid heavy `@PostConstruct` work, consider AOT/native images."
+   },
+   "short": {
+    "vi": "Sẵn sàng",
+    "en": "Ready"
+   },
+   "set": [
+    {
+     "id": "s5",
+     "show": true,
+     "delay": 300,
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "label": "Nhanh hơn: scan hẹp · bỏ starter thừa · lazy-init · AOT",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  }
+ ]
+}

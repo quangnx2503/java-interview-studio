@@ -1,0 +1,296 @@
+{
+ "id": "rate-limiting",
+ "title": {
+  "vi": "Rate limiting: token bucket",
+  "en": "Rate limiting: token bucket"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "rq",
+   "at": [
+    30,
+    140
+   ],
+   "kind": "cell",
+   "label": "Request",
+   "sub": "từ một client",
+   "w": 150,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "bk",
+   "at": [
+    320,
+    110
+   ],
+   "kind": "box",
+   "label": "Token bucket",
+   "sub": "●●●●●  5 / 5",
+   "w": 260,
+   "h": 100,
+   "tone": "purple"
+  },
+  {
+   "id": "ok",
+   "at": [
+    700,
+    60
+   ],
+   "kind": "cell",
+   "label": "200 OK",
+   "sub": "được xử lý",
+   "w": 170,
+   "h": 56,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "no",
+   "at": [
+    700,
+    230
+   ],
+   "kind": "cell",
+   "label": "429",
+   "sub": "Too Many Requests",
+   "w": 190,
+   "h": 56,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "rf",
+   "at": [
+    320,
+    250
+   ],
+   "kind": "pill",
+   "label": "+1 token mỗi giây (tối đa 5)",
+   "w": 300,
+   "h": 34,
+   "tone": "yellow"
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "r-b",
+   "from": "rq",
+   "to": "bk",
+   "hidden": true,
+   "label": "xin token"
+  },
+  {
+   "id": "b-ok",
+   "from": "bk",
+   "to": "ok",
+   "hidden": true,
+   "label": "có token",
+   "tone": "green"
+  },
+  {
+   "id": "b-no",
+   "from": "bk",
+   "to": "no",
+   "hidden": true,
+   "label": "hết token",
+   "tone": "red"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cái xô",
+    "en": "Bucket"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Token bucket: xô chứa token, nạp đều",
+    "en": "Token bucket: a bucket of tokens, refilled steadily"
+   },
+   "body": {
+    "vi": "Mỗi client có một xô chứa tối đa 5 token. Mỗi giây xô được nạp thêm 1 token (đến mức tối đa). Mỗi request phải lấy 1 token mới được xử lý.",
+    "en": "Each client has a bucket holding at most 5 tokens. Every second one token is added (up to the maximum). A request must take one token to be processed."
+   },
+   "short": {
+    "vi": "Cái xô",
+    "en": "Bucket"
+   },
+   "set": [
+    {
+     "id": "r-b",
+     "show": true,
+     "delay": 500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bùng nổ",
+    "en": "Burst"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cho phép bùng nổ ngắn",
+    "en": "Short bursts are allowed"
+   },
+   "body": {
+    "vi": "Xô đầy nên 5 request đến cùng lúc đều lấy được token và được xử lý (200). Token bucket khác fixed window ở chỗ cho phép bùng nổ ngắn nhưng giữ tốc độ trung bình.",
+    "en": "The bucket is full, so 5 requests arriving at once all get a token and are processed (200). Unlike a fixed window, a token bucket allows short bursts while keeping the average rate."
+   },
+   "short": {
+    "vi": "Bùng nổ",
+    "en": "Burst"
+   },
+   "set": [
+    {
+     "id": "ok",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "b-ok",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "bk",
+     "sub": "○○○○○  0 / 5",
+     "tone": "orange",
+     "delay": 1200
+    },
+    {
+     "id": "rq",
+     "sub": "5 request cùng lúc",
+     "delay": 300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hết",
+    "en": "Empty"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Hết token thì trả 429",
+    "en": "No tokens means 429"
+   },
+   "body": {
+    "vi": "Request thứ 6 đến khi xô rỗng: bị từ chối với HTTP 429 và header `Retry-After` cho biết bao lâu nữa thử lại. Client tử tế sẽ chờ rồi thử lại với backoff.",
+    "en": "The 6th request arrives with an empty bucket: it is rejected with HTTP 429 and a `Retry-After` header saying when to retry. A well-behaved client waits and retries with backoff."
+   },
+   "short": {
+    "vi": "Hết",
+    "en": "Empty"
+   },
+   "set": [
+    {
+     "id": "rq",
+     "sub": "request thứ 6"
+    },
+    {
+     "id": "no",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "b-no",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "429 Too Many Requests · Retry-After: 1",
+     "tone": "red",
+     "delay": 800
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Nạp lại",
+    "en": "Refill"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Sau một lúc xô được nạp lại",
+    "en": "After a while the bucket refills"
+   },
+   "body": {
+    "vi": "Mỗi giây thêm 1 token nên sau vài giây request mới lại được chấp nhận. Tốc độ nạp quyết định tốc độ trung bình cho phép, dung lượng xô quyết định mức bùng nổ.",
+    "en": "One token is added each second, so after a few seconds new requests pass again. The refill rate sets the allowed average rate, the bucket size sets the burst."
+   },
+   "short": {
+    "vi": "Nạp lại",
+    "en": "Refill"
+   },
+   "set": [
+    {
+     "id": "b-no",
+     "show": false
+    },
+    {
+     "id": "no",
+     "show": false
+    },
+    {
+     "id": "bk",
+     "sub": "●●○○○  2 / 5",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "label": "Tốc độ nạp = tốc độ trung bình · dung lượng xô = mức bùng nổ",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Nhiều instance",
+    "en": "Cluster"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Nhiều instance: đếm chung trong Redis",
+    "en": "Many instances: count in shared Redis"
+   },
+   "body": {
+    "vi": "Đếm cục bộ trên mỗi instance sẽ nhân giới hạn lên theo số instance. Lưu bộ đếm trong Redis và cập nhật nguyên tử (script Lua hoặc `INCR` kèm hết hạn), hoặc đặt rate limiting ở API gateway. Nếu Redis sập phải quyết định rõ: fail open (cho qua) hay fail closed (chặn).",
+    "en": "Counting locally per instance multiplies the limit by the number of instances. Keep the counter in Redis and update it atomically (a Lua script or `INCR` with expiry), or limit at the API gateway. If Redis is down decide explicitly: fail open (allow) or fail closed (block)."
+   },
+   "short": {
+    "vi": "Nhiều instance",
+    "en": "Cluster"
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "Đếm chung trong Redis (atomic) hoặc đặt ở gateway · quyết định fail open / fail closed",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

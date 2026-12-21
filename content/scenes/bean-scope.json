@@ -1,0 +1,350 @@
+{
+ "id": "bean-scope",
+ "title": {
+  "vi": "Singleton và prototype bean",
+  "en": "Singleton and prototype beans"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "r1",
+   "at": [
+    40,
+    80
+   ],
+   "kind": "cell",
+   "label": "Request 1",
+   "sub": "user = Alice",
+   "w": 170,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "r2",
+   "at": [
+    40,
+    230
+   ],
+   "kind": "cell",
+   "label": "Request 2",
+   "sub": "user = Bob",
+   "w": 170,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "sg",
+   "at": [
+    420,
+    150
+   ],
+   "kind": "box",
+   "label": "Bean #1",
+   "sub": "singleton",
+   "w": 210,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "p1",
+   "at": [
+    420,
+    60
+   ],
+   "kind": "box",
+   "label": "Bean #2",
+   "sub": "prototype",
+   "w": 210,
+   "h": 80,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "p2",
+   "at": [
+    420,
+    230
+   ],
+   "kind": "box",
+   "label": "Bean #3",
+   "sub": "prototype",
+   "w": 210,
+   "h": 80,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "sv",
+   "at": [
+    700,
+    150
+   ],
+   "kind": "box",
+   "label": "Singleton B",
+   "sub": "giữ prototype cũ",
+   "w": 180,
+   "h": 90,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    350
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a1",
+   "from": "r1",
+   "to": "sg",
+   "hidden": true,
+   "label": "dùng chung"
+  },
+  {
+   "id": "a2",
+   "from": "r2",
+   "to": "sg",
+   "hidden": true,
+   "label": "dùng chung"
+  },
+  {
+   "id": "b1",
+   "from": "r1",
+   "to": "p1",
+   "hidden": true,
+   "label": "tạo mới"
+  },
+  {
+   "id": "b2",
+   "from": "r2",
+   "to": "p2",
+   "hidden": true,
+   "label": "tạo mới"
+  },
+  {
+   "id": "s-p",
+   "from": "sv",
+   "to": "p1",
+   "hidden": true,
+   "label": "1 lần",
+   "tone": "orange"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Singleton",
+    "en": "Singleton"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Singleton: một instance cho cả container",
+    "en": "Singleton: one instance per container"
+   },
+   "body": {
+    "vi": "Mặc định mỗi bean chỉ có một instance trong `ApplicationContext`, mọi request dùng chung. Tiết kiệm và nhanh, nhưng đa luồng cùng chạm vào một object.",
+    "en": "By default a bean has one instance in the `ApplicationContext`, shared by all requests. Cheap and fast, but many threads touch the same object."
+   },
+   "short": {
+    "vi": "Singleton",
+    "en": "Singleton"
+   },
+   "set": [
+    {
+     "id": "sg",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "a1",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "a2",
+     "show": true,
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Singleton có state thì không thread-safe",
+    "en": "A singleton with state is not thread-safe"
+   },
+   "body": {
+    "vi": "Nếu singleton lưu `currentUser` ở field, Request 2 ghi đè giá trị của Request 1: lẫn dữ liệu giữa người dùng. Cách đúng: singleton **không giữ state**, chỉ nhận dữ liệu qua tham số, hoặc dùng bean `request` scope.",
+    "en": "If a singleton keeps `currentUser` in a field, Request 2 overwrites Request 1's value: data mixes between users. The fix: keep singletons **stateless**, pass data via parameters, or use a `request`-scoped bean."
+   },
+   "short": {
+    "vi": "State",
+    "en": "State"
+   },
+   "set": [
+    {
+     "id": "sg",
+     "sub": "field currentUser = Bob  (đè Alice)",
+     "tone": "red"
+    },
+    {
+     "id": "r1",
+     "sub": "đọc nhầm Bob",
+     "tone": "red",
+     "delay": 600
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Lỗi lẫn dữ liệu giữa các request khi singleton có field thay đổi được",
+     "tone": "red",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Prototype",
+    "en": "Prototype"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Prototype: mỗi lần xin là một instance mới",
+    "en": "Prototype: a new instance each time"
+   },
+   "body": {
+    "vi": "Bean `prototype` được tạo mới mỗi lần lấy từ container. Mỗi request có object riêng, an toàn state. Spring chỉ tạo và nối, không gọi callback huỷ, nên bạn tự dọn tài nguyên.",
+    "en": "A `prototype` bean is created anew each time it is requested. Each request gets its own object, so state is safe. Spring only creates and wires it and does not call destroy callbacks, so you release resources yourself."
+   },
+   "short": {
+    "vi": "Prototype",
+    "en": "Prototype"
+   },
+   "set": [
+    {
+     "id": "sg",
+     "show": false
+    },
+    {
+     "id": "a1",
+     "show": false
+    },
+    {
+     "id": "a2",
+     "show": false
+    },
+    {
+     "id": "r1",
+     "sub": "user = Alice",
+     "tone": "blue"
+    },
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "p1",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "b1",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "b2",
+     "show": true,
+     "delay": 1100
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Tiêm prototype vào singleton chỉ được một lần",
+    "en": "Injecting a prototype into a singleton happens once"
+   },
+   "body": {
+    "vi": "Singleton được tạo một lần, nên prototype nó nhận lúc tạo cũng chỉ là một instance duy nhất, không còn là \"mới mỗi lần\". Muốn instance mới mỗi lần dùng: inject `ObjectProvider<T>`, dùng lookup method hoặc scoped proxy.",
+    "en": "The singleton is created once, so the prototype it receives at that moment is a single instance, no longer \"new each time\". To get a fresh instance on each use, inject `ObjectProvider<T>`, use a lookup method or a scoped proxy."
+   },
+   "short": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "set": [
+    {
+     "id": "sv",
+     "show": true
+    },
+    {
+     "id": "s-p",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Singleton chỉ nhận prototype 1 lần lúc khởi tạo → dùng ObjectProvider<T>",
+     "tone": "orange",
+     "delay": 800
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Scope web",
+    "en": "Web scopes"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Scope khác: request, session và proxy",
+    "en": "Other scopes: request, session and proxies"
+   },
+   "body": {
+    "vi": "`request` và `session` là scope web: bean sống theo một request hoặc một phiên. Để tiêm bean request vào singleton, Spring tiêm một **scoped proxy**, mỗi lần gọi proxy tìm bean của request hiện tại.",
+    "en": "`request` and `session` are web scopes: the bean lives for one request or one session. To inject a request bean into a singleton, Spring injects a **scoped proxy** that looks up the current request's bean on each call."
+   },
+   "short": {
+    "vi": "Scope web",
+    "en": "Web scopes"
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "Cần state theo request → bean @RequestScope (qua proxy), không đặt state trong singleton",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

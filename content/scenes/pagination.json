@@ -1,0 +1,301 @@
+{
+ "id": "pagination",
+ "title": {
+  "vi": "Phân trang: OFFSET và keyset",
+  "en": "Pagination: OFFSET vs keyset"
+ },
+ "level": "Database",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "db",
+   "at": [
+    30,
+    100
+   ],
+   "kind": "db",
+   "label": "orders",
+   "sub": "1.000.000 dòng",
+   "w": 180,
+   "h": 110,
+   "tone": "blue"
+  },
+  {
+   "id": "q",
+   "at": [
+    260,
+    40
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 620,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "p1",
+   "at": [
+    260,
+    130
+   ],
+   "kind": "cell",
+   "label": "Trang 1",
+   "w": 190,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "p2",
+   "at": [
+    470,
+    130
+   ],
+   "kind": "cell",
+   "label": "Trang 1.000",
+   "w": 190,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "p3",
+   "at": [
+    680,
+    130
+   ],
+   "kind": "cell",
+   "label": "Trang 50.000",
+   "w": 200,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "scan",
+   "at": [
+    260,
+    230
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 620,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "q-d",
+   "from": "q",
+   "to": "db",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "OFFSET",
+    "en": "OFFSET"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "OFFSET: đọc rồi bỏ đi",
+    "en": "OFFSET: read and discard"
+   },
+   "body": {
+    "vi": "`LIMIT 20 OFFSET 1000000` buộc database đọc 1.000.020 dòng rồi vứt 1.000.000 dòng đầu, chỉ trả 20 dòng. Việc đọc phải đi từ đầu mỗi lần.",
+    "en": "`LIMIT 20 OFFSET 1000000` forces the database to read 1,000,020 rows and throw away the first 1,000,000, returning only 20. It always starts reading from the top."
+   },
+   "short": {
+    "vi": "OFFSET",
+    "en": "OFFSET"
+   },
+   "set": [
+    {
+     "id": "q",
+     "show": true,
+     "label": "SELECT … ORDER BY id LIMIT 20 OFFSET 1000000",
+     "tone": "orange",
+     "delay": 300
+    },
+    {
+     "id": "q-d",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "scan",
+     "show": true,
+     "label": "đọc & bỏ 1.000.000 dòng → lấy 20 dòng",
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chi phí",
+    "en": "Cost"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Trang càng sâu càng chậm",
+    "en": "The deeper the page the slower"
+   },
+   "body": {
+    "vi": "Chi phí tăng tuyến tính theo số trang: trang 1 đọc 20 dòng, trang 1.000 đọc 20.000 dòng, trang 50.000 đọc 1.000.000 dòng. Người dùng kéo xuống cuối hoặc bot cào dữ liệu có thể làm nghẽn database.",
+    "en": "The cost grows linearly with the page number: page 1 reads 20 rows, page 1,000 reads 20,000, page 50,000 reads 1,000,000. A user jumping to the end or a scraping bot can choke the database."
+   },
+   "short": {
+    "vi": "Chi phí",
+    "en": "Cost"
+   },
+   "set": [
+    {
+     "id": "p1",
+     "show": true,
+     "sub": "đọc 20 dòng",
+     "tone": "green",
+     "delay": 300
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "sub": "đọc 20.000 dòng",
+     "tone": "yellow",
+     "delay": 600
+    },
+    {
+     "id": "p3",
+     "show": true,
+     "sub": "đọc 1.000.000 dòng",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Dữ liệu lớn hoặc đang thay đổi: OFFSET vừa chậm vừa có thể lặp/sót dòng",
+     "tone": "red",
+     "delay": 1200
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Keyset",
+    "en": "Keyset"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Keyset: nhảy thẳng bằng index",
+    "en": "Keyset: seek straight through the index"
+   },
+   "body": {
+    "vi": "Nhớ khoá của dòng cuối trang trước: `WHERE id > :last ORDER BY id LIMIT 20`. Database dùng index nhảy tới đúng vị trí và đọc đúng 20 dòng, chi phí như nhau ở mọi trang.",
+    "en": "Remember the key of the last row of the previous page: `WHERE id > :last ORDER BY id LIMIT 20`. The database seeks to that position in the index and reads exactly 20 rows, the same cost on every page."
+   },
+   "short": {
+    "vi": "Keyset",
+    "en": "Keyset"
+   },
+   "set": [
+    {
+     "id": "q",
+     "label": "SELECT … WHERE id > :last ORDER BY id LIMIT 20",
+     "tone": "green"
+    },
+    {
+     "id": "scan",
+     "label": "index seek → đọc đúng 20 dòng",
+     "tone": "green"
+    },
+    {
+     "id": "p2",
+     "sub": "đọc 20 dòng",
+     "tone": "green"
+    },
+    {
+     "id": "p3",
+     "sub": "đọc 20 dòng",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Con trỏ",
+    "en": "Cursor"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "API trả về con trỏ thay vì số trang",
+    "en": "The API returns a cursor instead of a page number"
+   },
+   "body": {
+    "vi": "Response kèm `next_cursor` (giá trị khoá cuối, thường mã hoá). Client gửi lại cursor để lấy trang tiếp. Nhược điểm: không nhảy tới trang N tuỳ ý, hợp với cuộn vô hạn và export hơn là bảng phân trang cổ điển.",
+    "en": "The response carries a `next_cursor` (the last key, usually encoded). The client sends it back for the next page. Downside: no jump to an arbitrary page N, so it suits infinite scroll and exports better than classic numbered pages."
+   },
+   "short": {
+    "vi": "Con trỏ",
+    "en": "Cursor"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "{ \"items\": [...], \"next_cursor\": \"eyJpZCI6MTAwMjB9\" }",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Sắp xếp",
+    "en": "Sorting"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Sắp xếp theo cột không duy nhất cần tie-breaker",
+    "en": "Sorting by a non-unique column needs a tie-breaker"
+   },
+   "body": {
+    "vi": "Sắp xếp theo `created_at` mà nhiều dòng trùng giá trị thì dòng có thể lặp hoặc sót giữa các trang. Thêm cột duy nhất: `ORDER BY created_at, id` và lọc `(created_at, id) > (?, ?)`. Đặt index `(created_at, id)`.",
+    "en": "Sorting by `created_at` when many rows share a value can repeat or skip rows between pages. Add a unique column: `ORDER BY created_at, id` and filter `(created_at, id) > (?, ?)`. Index `(created_at, id)`."
+   },
+   "short": {
+    "vi": "Sắp xếp",
+    "en": "Sorting"
+   },
+   "set": [
+    {
+     "id": "q",
+     "label": "WHERE (created_at, id) > (:t, :id) ORDER BY created_at, id LIMIT 20",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Index (created_at, id) + cột duy nhất làm tie-breaker",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

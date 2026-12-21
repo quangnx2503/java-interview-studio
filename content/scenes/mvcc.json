@@ -1,0 +1,296 @@
+{
+ "id": "mvcc",
+ "title": {
+  "vi": "ACID và MVCC",
+  "en": "ACID and MVCC"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "ta",
+   "at": [
+    40,
+    50
+   ],
+   "kind": "cell",
+   "label": "Tx A",
+   "sub": "REPEATABLE READ",
+   "w": 190,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "tb",
+   "at": [
+    40,
+    200
+   ],
+   "kind": "cell",
+   "label": "Tx B",
+   "w": 190,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "v1",
+   "at": [
+    420,
+    40
+   ],
+   "kind": "box",
+   "label": "balance = 100",
+   "sub": "version 1 · đã commit",
+   "w": 240,
+   "h": 80,
+   "tone": "green"
+  },
+  {
+   "id": "v2",
+   "at": [
+    420,
+    190
+   ],
+   "kind": "box",
+   "label": "balance = 50",
+   "sub": "version 2 · Tx B",
+   "w": 240,
+   "h": 80,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "res",
+   "at": [
+    420,
+    300
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 460,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-1",
+   "from": "ta",
+   "to": "v1",
+   "hidden": true,
+   "label": "đọc"
+  },
+  {
+   "id": "b-2",
+   "from": "tb",
+   "to": "v2",
+   "hidden": true,
+   "label": "ghi",
+   "tone": "orange"
+  },
+  {
+   "id": "a-2",
+   "from": "ta",
+   "to": "v2",
+   "hidden": true,
+   "label": "đọc",
+   "tone": "yellow"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Phiên bản",
+    "en": "Versions"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi dòng giữ nhiều phiên bản",
+    "en": "Each row keeps several versions"
+   },
+   "body": {
+    "vi": "Với MVCC, khi sửa một dòng, InnoDB không ghi đè mà giữ phiên bản cũ trong undo log. Người đọc chọn phiên bản đã commit tại thời điểm snapshot của họ, nên người đọc không chặn người ghi.",
+    "en": "With MVCC, updating a row does not overwrite it: InnoDB keeps the old version in the undo log. A reader picks the version committed as of its snapshot, so readers do not block writers."
+   },
+   "short": {
+    "vi": "Phiên bản",
+    "en": "Versions"
+   },
+   "set": [
+    {
+     "id": "a-1",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "res",
+     "show": true,
+     "label": "Tx A bắt đầu: snapshot thấy balance = 100",
+     "tone": "blue",
+     "delay": 700
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Ghi",
+    "en": "Write"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tx B ghi phiên bản mới",
+    "en": "Tx B writes a new version"
+   },
+   "body": {
+    "vi": "Tx B chạy `UPDATE` và tạo version 2 (chưa commit). Tx A vẫn đọc version 1. Hai bên không chờ nhau.",
+    "en": "Tx B runs an `UPDATE` and creates version 2 (not committed yet). Tx A still reads version 1. Neither waits for the other."
+   },
+   "short": {
+    "vi": "Ghi",
+    "en": "Write"
+   },
+   "set": [
+    {
+     "id": "v2",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "b-2",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "res",
+     "label": "Tx B: UPDATE balance = 50 (chưa commit) — Tx A vẫn thấy 100",
+     "tone": "orange",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Repeatable read",
+    "en": "Repeatable read"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "REPEATABLE READ: cả giao dịch dùng một snapshot",
+    "en": "REPEATABLE READ: one snapshot for the whole transaction"
+   },
+   "body": {
+    "vi": "Tx B commit. Tx A đọc lại vẫn thấy 100 vì dùng snapshot cũ: đọc lặp lại cho cùng kết quả. Đây là mặc định của InnoDB.",
+    "en": "Tx B commits. Tx A reads again and still sees 100 because it keeps its old snapshot: repeated reads give the same result. This is the InnoDB default."
+   },
+   "short": {
+    "vi": "Repeatable read",
+    "en": "Repeatable read"
+   },
+   "set": [
+    {
+     "id": "v2",
+     "label": "balance = 50",
+     "sub": "version 2 · đã commit",
+     "tone": "green"
+    },
+    {
+     "id": "res",
+     "label": "Tx A đọc lại → vẫn 100 (cùng snapshot)",
+     "tone": "green",
+     "delay": 400
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Read committed",
+    "en": "Read committed"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "READ COMMITTED: mỗi câu lệnh một snapshot",
+    "en": "READ COMMITTED: a new snapshot per statement"
+   },
+   "body": {
+    "vi": "Ở READ COMMITTED, mỗi câu lệnh lấy snapshot mới, nên Tx A đọc lần hai sẽ thấy 50 (non-repeatable read). Mức này ít khoá hơn nhưng cho phép đọc không lặp lại.",
+    "en": "At READ COMMITTED every statement takes a new snapshot, so Tx A's second read sees 50 (a non-repeatable read). It locks less but allows non-repeatable reads."
+   },
+   "short": {
+    "vi": "Read committed",
+    "en": "Read committed"
+   },
+   "set": [
+    {
+     "id": "ta",
+     "sub": "READ COMMITTED"
+    },
+    {
+     "id": "a-1",
+     "show": false
+    },
+    {
+     "id": "a-2",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "res",
+     "label": "Tx A đọc lần hai → 50 (non-repeatable read)",
+     "tone": "yellow",
+     "delay": 500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Mất cập nhật",
+    "en": "Lost update"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Snapshot không chặn lost update",
+    "en": "Snapshots do not stop lost updates"
+   },
+   "body": {
+    "vi": "Hai giao dịch cùng đọc 100 rồi cùng ghi dựa trên giá trị cũ thì một thay đổi bị mất. Dùng `UPDATE … SET balance = balance - 50` (atomic), `SELECT … FOR UPDATE` hoặc cột `version` (optimistic locking). Giữ giao dịch ngắn vì phiên bản cũ phải được giữ lại.",
+    "en": "If two transactions both read 100 and write based on that old value, one change is lost. Use `UPDATE … SET balance = balance - 50` (atomic), `SELECT … FOR UPDATE` or a `version` column (optimistic locking). Keep transactions short because old versions must be retained."
+   },
+   "short": {
+    "vi": "Mất cập nhật",
+    "en": "Lost update"
+   },
+   "set": [
+    {
+     "id": "res",
+     "label": "Đọc 100 → ghi 50 | đọc 100 → ghi 70: mất một thay đổi",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Dùng UPDATE atomic, FOR UPDATE hoặc version column",
+     "tone": "green",
+     "delay": 400
+    }
+   ]
+  }
+ ]
+}

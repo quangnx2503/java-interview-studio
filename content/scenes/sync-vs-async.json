@@ -1,0 +1,345 @@
+{
+ "id": "sync-vs-async",
+ "title": {
+  "vi": "Đồng bộ và bất đồng bộ giữa service",
+  "en": "Synchronous vs asynchronous services"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "a",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "cell",
+   "label": "Service A",
+   "w": 170,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "b",
+   "at": [
+    330,
+    60
+   ],
+   "kind": "cell",
+   "label": "Service B",
+   "w": 170,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "c",
+   "at": [
+    630,
+    60
+   ],
+   "kind": "cell",
+   "label": "Service C",
+   "w": 170,
+   "h": 56,
+   "tone": "purple"
+  },
+  {
+   "id": "q",
+   "at": [
+    330,
+    230
+   ],
+   "kind": "queue",
+   "label": "Queue",
+   "sub": "message",
+   "w": 170,
+   "h": 80,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "lat",
+   "at": [
+    30,
+    335
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 770,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-b",
+   "from": "a",
+   "to": "b",
+   "hidden": true,
+   "label": "gọi"
+  },
+  {
+   "id": "b-c",
+   "from": "b",
+   "to": "c",
+   "hidden": true,
+   "label": "gọi"
+  },
+  {
+   "id": "a-q",
+   "from": "a",
+   "to": "q",
+   "hidden": true,
+   "label": "publish"
+  },
+  {
+   "id": "q-b",
+   "from": "q",
+   "to": "b",
+   "hidden": true,
+   "label": "consume"
+  },
+  {
+   "id": "q-c",
+   "from": "q",
+   "to": "c",
+   "hidden": true,
+   "label": "consume"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Đồng bộ",
+    "en": "Sync"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đồng bộ: A gọi B, B gọi C, cả chuỗi phải chờ",
+    "en": "Sync: A calls B, B calls C, everyone waits"
+   },
+   "body": {
+    "vi": "Trong gọi đồng bộ, người gọi chờ kết quả. Độ trễ cộng dồn: 100ms + 200ms + 300ms = 600ms. Đơn giản, có kết quả ngay, dễ suy luận.",
+    "en": "In a synchronous call the caller waits for the result. Latency adds up: 100ms + 200ms + 300ms = 600ms. It is simple, gives an immediate result and is easy to reason about."
+   },
+   "short": {
+    "vi": "Đồng bộ",
+    "en": "Sync"
+   },
+   "set": [
+    {
+     "id": "a-b",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "b-c",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "lat",
+     "show": true,
+     "label": "A chờ B (100ms) → B chờ C (300ms) → tổng ≈ 600ms",
+     "tone": "blue",
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Rủi ro",
+    "en": "Risk"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một mắt xích chậm hoặc chết kéo cả chuỗi",
+    "en": "One slow or dead link drags down the chain"
+   },
+   "body": {
+    "vi": "Nếu C chậm hoặc chết, B và A giữ thread chờ cho đến hết timeout, rồi lỗi lan ngược. Độ khả dụng nhân lên: ba service 99,9% cho chuỗi chỉ ≈ 99,7%. Cần timeout, retry có kiểm soát, circuit breaker.",
+    "en": "If C is slow or down, B and A hold threads waiting until the timeout, and the failure spreads back. Availability multiplies: three 99.9% services give about 99.7% for the chain. You need timeouts, bounded retries and circuit breakers."
+   },
+   "short": {
+    "vi": "Rủi ro",
+    "en": "Risk"
+   },
+   "set": [
+    {
+     "id": "c",
+     "tone": "red",
+     "sub": "chậm / chết"
+    },
+    {
+     "id": "b",
+     "tone": "red",
+     "sub": "chờ timeout",
+     "delay": 500
+    },
+    {
+     "id": "a",
+     "tone": "red",
+     "sub": "chờ timeout",
+     "delay": 1000
+    },
+    {
+     "id": "lat",
+     "label": "C chết → B, A giữ thread → lỗi lan ngược (cascading failure)",
+     "tone": "red",
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bất đồng bộ",
+    "en": "Async"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Bất đồng bộ: A đẩy message rồi đi tiếp",
+    "en": "Async: A publishes a message and moves on"
+   },
+   "body": {
+    "vi": "A gửi message vào queue và trả lời ngay cho người dùng. B và C lấy message ra xử lý theo tốc độ của chúng. A không phụ thuộc B, C đang sống hay chậm. Queue hấp thụ đợt tải đột biến.",
+    "en": "A puts a message on the queue and replies to the user at once. B and C pull messages and process them at their own pace. A does not depend on whether B or C is alive or slow. The queue absorbs traffic spikes."
+   },
+   "short": {
+    "vi": "Bất đồng bộ",
+    "en": "Async"
+   },
+   "set": [
+    {
+     "id": "a-b",
+     "show": false
+    },
+    {
+     "id": "b-c",
+     "show": false
+    },
+    {
+     "id": "a",
+     "tone": "blue",
+     "sub": ""
+    },
+    {
+     "id": "b",
+     "tone": "orange",
+     "sub": ""
+    },
+    {
+     "id": "c",
+     "tone": "purple",
+     "sub": ""
+    },
+    {
+     "id": "q",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "a-q",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "q-b",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "q-c",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "lat",
+     "label": "A trả lời ngay (≈ 20ms) · B, C xử lý sau",
+     "tone": "green",
+     "delay": 1200
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giá phải trả",
+    "en": "Cost"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Bất đồng bộ không miễn phí",
+    "en": "Async is not free"
+   },
+   "body": {
+    "vi": "Message có thể đến trùng hoặc sai thứ tự, kết quả đến muộn (eventual consistency), khó debug hơn. Cần consumer idempotent, correlation id, dead-letter queue cho message lỗi, outbox để không mất event giữa DB và broker.",
+    "en": "Messages may arrive twice or out of order, results come later (eventual consistency) and debugging is harder. You need idempotent consumers, correlation ids, a dead-letter queue for failing messages, and an outbox so events are not lost between the DB and the broker."
+   },
+   "short": {
+    "vi": "Giá phải trả",
+    "en": "Cost"
+   },
+   "set": [
+    {
+     "id": "lat",
+     "label": "At-least-once → trùng message → consumer phải idempotent",
+     "tone": "yellow"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Thêm: DLQ cho message lỗi · outbox · correlation id · theo dõi độ dài queue",
+     "tone": "yellow",
+     "delay": 300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chọn",
+    "en": "Choose"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Khi nào dùng cái nào",
+    "en": "Which to use when"
+   },
+   "body": {
+    "vi": "Cần kết quả ngay để trả lời người dùng (kiểm tra tồn kho trước khi đặt): đồng bộ. Việc chậm, có thể làm sau, nhiều đợt tải đột biến, hoặc muốn các service độc lập (gửi email, cập nhật báo cáo, đồng bộ dữ liệu): bất đồng bộ. Thực tế thường kết hợp cả hai.",
+    "en": "Need the result now to answer the user (check stock before ordering): sync. Slow work that can happen later, spiky load, or services that should stay independent (sending email, updating reports, syncing data): async. In practice you combine both."
+   },
+   "short": {
+    "vi": "Chọn",
+    "en": "Choose"
+   },
+   "set": [
+    {
+     "id": "lat",
+     "label": "Cần kết quả ngay → đồng bộ · Làm sau / tách rời / đột biến tải → bất đồng bộ",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": false
+    }
+   ]
+  }
+ ]
+}

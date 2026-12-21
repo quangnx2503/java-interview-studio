@@ -1,0 +1,305 @@
+{
+ "id": "oauth2-flow",
+ "title": {
+  "vi": "OAuth2 authorization code + PKCE",
+  "en": "OAuth2 authorization code + PKCE"
+ },
+ "level": "Bảo mật",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "app",
+   "at": [
+    30,
+    50
+   ],
+   "kind": "box",
+   "label": "Client app",
+   "sub": "web backend",
+   "w": 200,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "as",
+   "at": [
+    360,
+    50
+   ],
+   "kind": "box",
+   "label": "Authorization Server",
+   "sub": "đăng nhập, cấp token",
+   "w": 230,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "us",
+   "at": [
+    700,
+    60
+   ],
+   "kind": "cell",
+   "label": "Người dùng",
+   "sub": "trình duyệt",
+   "w": 180,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "api",
+   "at": [
+    360,
+    250
+   ],
+   "kind": "box",
+   "label": "Resource API",
+   "sub": "kiểm tra token",
+   "w": 230,
+   "h": 90,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "tk",
+   "at": [
+    30,
+    250
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 300,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-s",
+   "from": "app",
+   "to": "as",
+   "hidden": true,
+   "label": "redirect"
+  },
+  {
+   "id": "u-s",
+   "from": "us",
+   "to": "as",
+   "hidden": true,
+   "label": "đăng nhập"
+  },
+  {
+   "id": "a-p",
+   "from": "app",
+   "to": "api",
+   "hidden": true,
+   "label": "Bearer token"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Chuyển hướng",
+    "en": "Redirect"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "App chuyển người dùng sang Authorization Server",
+    "en": "The app redirects the user to the Authorization Server"
+   },
+   "body": {
+    "vi": "App không bao giờ thấy mật khẩu. Nó chuyển trình duyệt tới Authorization Server kèm `client_id`, `scope`, `redirect_uri`, `state` (chống CSRF) và `code_challenge` (PKCE).",
+    "en": "The app never sees the password. It redirects the browser to the Authorization Server with `client_id`, `scope`, `redirect_uri`, `state` (anti-CSRF) and `code_challenge` (PKCE)."
+   },
+   "short": {
+    "vi": "Chuyển hướng",
+    "en": "Redirect"
+   },
+   "set": [
+    {
+     "id": "as",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "a-s",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "GET /authorize?client_id=…&scope=…&state=…&code_challenge=…",
+     "tone": "yellow",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đăng nhập",
+    "en": "Login"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Người dùng đăng nhập và đồng ý ở Authorization Server",
+    "en": "The user logs in and consents at the Authorization Server"
+   },
+   "body": {
+    "vi": "Người dùng đăng nhập (mật khẩu, MFA) trên trang của Authorization Server và đồng ý cấp quyền cho app. Mật khẩu chỉ đi tới server này.",
+    "en": "The user logs in (password, MFA) on the Authorization Server's page and consents to the permissions. The password goes only to this server."
+   },
+   "short": {
+    "vi": "Đăng nhập",
+    "en": "Login"
+   },
+   "set": [
+    {
+     "id": "us",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "u-s",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "note",
+     "label": "Màn hình đăng nhập + 'Cho phép app đọc hồ sơ của bạn?'",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Mã",
+    "en": "Code"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Authorization Server trả về một mã ngắn hạn",
+    "en": "The Authorization Server returns a short-lived code"
+   },
+   "body": {
+    "vi": "Authorization Server chuyển trình duyệt về `redirect_uri` kèm `?code=…&state=…`. App kiểm tra `state` khớp. Code chỉ dùng một lần và hết hạn nhanh; nó đi qua trình duyệt nên không đủ để truy cập API.",
+    "en": "The Authorization Server redirects the browser to `redirect_uri` with `?code=…&state=…`. The app checks that `state` matches. The code is single-use and expires quickly; it passes through the browser, so it alone cannot access the API."
+   },
+   "short": {
+    "vi": "Mã",
+    "en": "Code"
+   },
+   "set": [
+    {
+     "id": "a-s",
+     "label": "?code=…&state=…"
+    },
+    {
+     "id": "note",
+     "label": "Kiểm tra state khớp với giá trị đã gửi",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đổi token",
+    "en": "Token"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "App đổi code lấy access token từ backend",
+    "en": "The app exchanges the code for tokens from its backend"
+   },
+   "body": {
+    "vi": "App gọi trực tiếp tới token endpoint (không qua trình duyệt) với `code`, `client_secret` hoặc `code_verifier` (PKCE). Nhận về access token (ngắn hạn), refresh token (giữ kín) và với OpenID Connect còn có ID token cho biết người dùng là ai.",
+    "en": "The app calls the token endpoint directly (not through the browser) with the `code`, a `client_secret` or `code_verifier` (PKCE). It receives an access token (short-lived), a refresh token (kept secret) and, with OpenID Connect, an ID token saying who the user is."
+   },
+   "short": {
+    "vi": "Đổi token",
+    "en": "Token"
+   },
+   "set": [
+    {
+     "id": "a-s",
+     "label": "code + verifier → token"
+    },
+    {
+     "id": "tk",
+     "show": true,
+     "label": "access_token · refresh_token · id_token (OIDC)",
+     "tone": "green",
+     "delay": 600
+    },
+    {
+     "id": "note",
+     "label": "Kênh sau (back-channel): token không đi qua URL trình duyệt",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Gọi API",
+    "en": "Call API"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Gọi API bằng Bearer token, API tự kiểm tra",
+    "en": "Call the API with a Bearer token, the API validates it"
+   },
+   "body": {
+    "vi": "App gửi `Authorization: Bearer <access token>`. Resource API kiểm tra chữ ký (khoá công khai của server), `iss`, `aud`, `exp` và `scope`. Không dùng implicit flow; SPA nên có backend-for-frontend giữ token, không để trong local storage.",
+    "en": "The app sends `Authorization: Bearer <access token>`. The Resource API checks the signature (the server's public key), `iss`, `aud`, `exp` and `scope`. Avoid the implicit flow; a SPA should use a backend-for-frontend that holds the tokens, not local storage."
+   },
+   "short": {
+    "vi": "Gọi API",
+    "en": "Call API"
+   },
+   "set": [
+    {
+     "id": "api",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "a-p",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "api",
+     "tone": "green",
+     "delay": 1100
+    },
+    {
+     "id": "note",
+     "label": "Kiểm tra: chữ ký · iss · aud · exp · scope  →  200 OK",
+     "tone": "green",
+     "delay": 1200
+    }
+   ]
+  }
+ ]
+}

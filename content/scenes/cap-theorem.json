@@ -1,0 +1,299 @@
+{
+ "id": "cap-theorem",
+ "title": {
+  "vi": "CAP và PACELC",
+  "en": "CAP and PACELC"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cw",
+   "at": [
+    120,
+    30
+   ],
+   "kind": "cell",
+   "label": "Client A",
+   "sub": "ghi x = 2",
+   "w": 190,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "cr",
+   "at": [
+    620,
+    30
+   ],
+   "kind": "cell",
+   "label": "Client B",
+   "sub": "đọc x",
+   "w": 190,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "n1",
+   "at": [
+    130,
+    170
+   ],
+   "kind": "db",
+   "label": "Node 1",
+   "sub": "x = 1",
+   "w": 170,
+   "h": 100,
+   "tone": "green"
+  },
+  {
+   "id": "n2",
+   "at": [
+    630,
+    170
+   ],
+   "kind": "db",
+   "label": "Node 2",
+   "sub": "x = 1",
+   "w": 170,
+   "h": 100,
+   "tone": "green"
+  },
+  {
+   "id": "res",
+   "at": [
+    250,
+    310
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 420,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "w-1",
+   "from": "cw",
+   "to": "n1",
+   "hidden": true,
+   "label": "ghi"
+  },
+  {
+   "id": "r-2",
+   "from": "cr",
+   "to": "n2",
+   "hidden": true,
+   "label": "đọc"
+  },
+  {
+   "id": "n-n",
+   "from": "n1",
+   "to": "n2",
+   "hidden": true,
+   "label": "sao chép",
+   "tone": "green"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bình thường",
+    "en": "Normal"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hai node giữ cùng dữ liệu",
+    "en": "Two nodes hold the same data"
+   },
+   "body": {
+    "vi": "Hệ phân tán nhân bản dữ liệu qua nhiều node để chịu lỗi. Khi mạng ổn, ghi vào Node 1 được sao chép sang Node 2 và hai node thống nhất.",
+    "en": "A distributed system replicates data across nodes to tolerate failure. While the network is healthy, a write to Node 1 is copied to Node 2 and the two agree."
+   },
+   "short": {
+    "vi": "Bình thường",
+    "en": "Normal"
+   },
+   "set": [
+    {
+     "id": "w-1",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "r-2",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "n-n",
+     "show": true,
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Partition",
+    "en": "Partition"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mạng đứt giữa hai node",
+    "en": "The network breaks between the nodes"
+   },
+   "body": {
+    "vi": "Partition: hai node không liên lạc được với nhau. Client A ghi `x = 2` vào Node 1, nhưng bản sao không sang được Node 2, nên Node 2 vẫn giữ `x = 1`. Partition là chuyện sẽ xảy ra, không chọn tránh được.",
+    "en": "A partition: the two nodes cannot talk. Client A writes `x = 2` to Node 1 but the copy cannot reach Node 2, so Node 2 still holds `x = 1`. Partitions will happen; you cannot choose to avoid them."
+   },
+   "short": {
+    "vi": "Partition",
+    "en": "Partition"
+   },
+   "set": [
+    {
+     "id": "n-n",
+     "label": "ĐỨT",
+     "tone": "red"
+    },
+    {
+     "id": "n1",
+     "sub": "x = 2",
+     "tone": "green",
+     "delay": 500
+    },
+    {
+     "id": "n2",
+     "sub": "x = 1 (cũ)",
+     "tone": "yellow",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Client B đọc từ Node 2: trả lời thế nào?",
+     "tone": "yellow",
+     "delay": 1100
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "CP",
+    "en": "CP"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Chọn Consistency: từ chối thay vì trả dữ liệu cũ",
+    "en": "Choose Consistency: refuse rather than return stale data"
+   },
+   "body": {
+    "vi": "Hệ CP không trả lời khi chưa chắc có dữ liệu mới nhất: Node 2 trả lỗi 503. Dữ liệu luôn đúng nhưng một phần người dùng bị lỗi. Hợp với số dư, tồn kho, khoá phân tán.",
+    "en": "A CP system does not answer when it cannot be sure it has the latest data: Node 2 returns an error (503). Data is always correct but part of the users get errors. It fits balances, stock and distributed locks."
+   },
+   "short": {
+    "vi": "CP",
+    "en": "CP"
+   },
+   "set": [
+    {
+     "id": "res",
+     "show": true,
+     "label": "Node 2: 503 Service Unavailable (CP: nhất quán, mất khả dụng)",
+     "tone": "red"
+    },
+    {
+     "id": "n2",
+     "sub": "từ chối đọc",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "AP",
+    "en": "AP"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Chọn Availability: trả lời, có thể cũ",
+    "en": "Choose Availability: answer, possibly stale"
+   },
+   "body": {
+    "vi": "Hệ AP luôn trả lời: Node 2 trả `x = 1` (cũ). Người dùng không bị lỗi, nhưng dữ liệu tạm thời lệch. Khi mạng nối lại, hai node hợp nhất (eventual consistency). Hợp với feed, catalog, giỏ hàng.",
+    "en": "An AP system always answers: Node 2 returns `x = 1` (stale). Users see no error, but data is temporarily inconsistent. When the network heals, the nodes reconcile (eventual consistency). It fits feeds, catalogs and carts."
+   },
+   "short": {
+    "vi": "AP",
+    "en": "AP"
+   },
+   "set": [
+    {
+     "id": "res",
+     "label": "Node 2: x = 1 (cũ)  (AP: sẵn sàng, tạm lệch)",
+     "tone": "yellow"
+    },
+    {
+     "id": "n2",
+     "sub": "x = 1 (trả lời)",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "PACELC",
+    "en": "PACELC"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Không có partition vẫn phải đánh đổi",
+    "en": "Even without a partition there is a trade-off"
+   },
+   "body": {
+    "vi": "PACELC: khi không có partition, vẫn phải chọn giữa **độ trễ** và **nhất quán** (chờ nhiều replica xác nhận thì chậm hơn). Quorum: ghi vào W, đọc từ R trong N replica với R + W > N thì đọc luôn chạm bản mới nhất. Chọn theo từng loại dữ liệu, không chọn một lần cho cả hệ.",
+    "en": "PACELC: even without a partition you choose between **latency** and **consistency** (waiting for more replicas to confirm is slower). Quorum: write to W and read from R of N replicas with R + W > N so a read always touches the latest write. Choose per kind of data, not once for the whole system."
+   },
+   "short": {
+    "vi": "PACELC",
+    "en": "PACELC"
+   },
+   "set": [
+    {
+     "id": "n-n",
+     "label": "sao chép",
+     "tone": "green"
+    },
+    {
+     "id": "res",
+     "label": "Quorum: R + W > N  (ví dụ N=3, W=2, R=2)",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "label": "Số dư: CP · Feed: AP · Catalog: đọc nhiều, chấp nhận lệch ngắn",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

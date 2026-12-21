@@ -1,0 +1,345 @@
+{
+ "id": "aop-proxy",
+ "title": {
+  "vi": "AOP và proxy",
+  "en": "AOP and proxies"
+ },
+ "level": "Spring",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cl",
+   "at": [
+    30,
+    150
+   ],
+   "kind": "cell",
+   "label": "Caller",
+   "sub": "controller",
+   "w": 130,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "px",
+   "at": [
+    300,
+    120
+   ],
+   "kind": "box",
+   "label": "Proxy",
+   "sub": "bọc quanh bean",
+   "w": 200,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "tg",
+   "at": [
+    650,
+    120
+   ],
+   "kind": "box",
+   "label": "OrderService",
+   "sub": "target thật",
+   "w": 220,
+   "h": 90,
+   "tone": "green"
+  },
+  {
+   "id": "a1",
+   "at": [
+    300,
+    40
+   ],
+   "kind": "pill",
+   "label": "@Before: mở transaction",
+   "w": 250,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "a2",
+   "at": [
+    300,
+    240
+   ],
+   "kind": "pill",
+   "label": "@After: commit / rollback",
+   "w": 250,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "j",
+   "at": [
+    60,
+    300
+   ],
+   "kind": "cell",
+   "label": "JDK proxy",
+   "sub": "cần interface",
+   "w": 190,
+   "h": 56,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "c",
+   "at": [
+    290,
+    300
+   ],
+   "kind": "cell",
+   "label": "CGLIB",
+   "sub": "sinh lớp con",
+   "w": 190,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-p",
+   "from": "cl",
+   "to": "px",
+   "hidden": true,
+   "label": "gọi"
+  },
+  {
+   "id": "p-t",
+   "from": "px",
+   "to": "tg",
+   "hidden": true,
+   "label": "uỷ quyền"
+  },
+  {
+   "id": "c-t",
+   "from": "cl",
+   "to": "tg",
+   "hidden": true,
+   "label": "gọi thẳng",
+   "tone": "red"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Proxy",
+    "en": "Proxy"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Spring đặt một proxy trước bean thật",
+    "en": "Spring puts a proxy in front of the real bean"
+   },
+   "body": {
+    "vi": "Với bean có `@Transactional`, `@Cacheable`… Spring không đưa bean thật cho người gọi mà đưa một proxy. Người gọi tưởng đang gọi `OrderService`, thật ra gọi proxy.",
+    "en": "For a bean with `@Transactional`, `@Cacheable`… Spring does not hand out the real bean but a proxy. The caller thinks it calls `OrderService` but actually calls the proxy."
+   },
+   "short": {
+    "vi": "Proxy",
+    "en": "Proxy"
+   },
+   "set": [
+    {
+     "id": "px",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c-p",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "p-t",
+     "show": true,
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hành vi thêm",
+    "en": "Advice"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Proxy chạy hành vi trước và sau method",
+    "en": "The proxy runs behaviour before and after the method"
+   },
+   "body": {
+    "vi": "Proxy mở transaction (before), gọi method thật, rồi commit hoặc rollback (after). Logic nghiệp vụ trong `OrderService` không phải biết gì về transaction, log hay cache.",
+    "en": "The proxy opens a transaction (before), calls the real method, then commits or rolls back (after). The business code in `OrderService` knows nothing about transactions, logging or caching."
+   },
+   "short": {
+    "vi": "Hành vi thêm",
+    "en": "Advice"
+   },
+   "set": [
+    {
+     "id": "a1",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "tg",
+     "tone": "green",
+     "delay": 900
+    },
+    {
+     "id": "a2",
+     "show": true,
+     "delay": 1400
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hai loại",
+    "en": "Two kinds"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "JDK dynamic proxy và CGLIB",
+    "en": "JDK dynamic proxy vs CGLIB"
+   },
+   "body": {
+    "vi": "JDK proxy cài lại các interface của bean, nên bean phải có interface. CGLIB sinh một lớp con của bean, không cần interface nhưng bean và method không được `final`. Spring Boot mặc định dùng CGLIB.",
+    "en": "A JDK proxy implements the bean's interfaces, so the bean needs an interface. CGLIB generates a subclass of the bean, needing no interface but the class and methods cannot be `final`. Spring Boot uses CGLIB by default."
+   },
+   "short": {
+    "vi": "Hai loại",
+    "en": "Two kinds"
+   },
+   "set": [
+    {
+     "id": "a1",
+     "show": false
+    },
+    {
+     "id": "a2",
+     "show": false
+    },
+    {
+     "id": "j",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "c",
+     "tone": "green",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Pitfall"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Gọi nội bộ trong cùng class bỏ qua proxy",
+    "en": "A self-call inside the class bypasses the proxy"
+   },
+   "body": {
+    "vi": "`methodA()` gọi `this.methodB()` đi thẳng vào object thật, không qua proxy, nên `@Transactional` hay `@Cacheable` của `methodB` không chạy. Method `private`/`final` hoặc lớp `final` cũng không được bọc.",
+    "en": "`methodA()` calling `this.methodB()` goes straight to the real object, not through the proxy, so `methodB`'s `@Transactional` or `@Cacheable` does not run. `private`/`final` methods and `final` classes cannot be wrapped either."
+   },
+   "short": {
+    "vi": "Bẫy",
+    "en": "Pitfall"
+   },
+   "set": [
+    {
+     "id": "j",
+     "show": false
+    },
+    {
+     "id": "c",
+     "show": false
+    },
+    {
+     "id": "c-t",
+     "show": true
+    },
+    {
+     "id": "tg",
+     "tone": "red",
+     "sub": "this.methodB()",
+     "delay": 400
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Gọi cùng class = không có transaction/cache/log",
+     "tone": "red",
+     "delay": 700
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Tách method sang bean khác",
+    "en": "Move the method to another bean"
+   },
+   "body": {
+    "vi": "Cách sạch nhất là đưa `methodB` sang bean khác và inject vào, để lời gọi đi qua proxy. Cách khác: inject chính bean (lazy) hoặc `AopContext.currentProxy()`. Thứ tự nhiều aspect do `@Order`.",
+    "en": "The cleanest fix is to move `methodB` to another bean and inject it so the call passes through the proxy. Alternatives: inject the bean itself (lazily) or `AopContext.currentProxy()`. Several aspects are ordered with `@Order`."
+   },
+   "short": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "c-t",
+     "show": false
+    },
+    {
+     "id": "tg",
+     "tone": "green",
+     "sub": "target thật"
+    },
+    {
+     "id": "note",
+     "label": "Tách sang bean khác → lời gọi đi qua proxy → @Transactional hoạt động",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

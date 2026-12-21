@@ -1,0 +1,456 @@
+{
+ "id": "classloader",
+ "title": {
+  "vi": "ClassLoader và parent delegation",
+  "en": "ClassLoader and parent delegation"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "boot",
+   "at": [
+    40,
+    25
+   ],
+   "kind": "box",
+   "label": "Bootstrap",
+   "sub": "java.lang.String…",
+   "w": 230,
+   "h": 70,
+   "tone": "purple"
+  },
+  {
+   "id": "plat",
+   "at": [
+    40,
+    115
+   ],
+   "kind": "box",
+   "label": "Platform",
+   "sub": "module JDK khác",
+   "w": 230,
+   "h": 70,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "app",
+   "at": [
+    40,
+    205
+   ],
+   "kind": "box",
+   "label": "Application",
+   "sub": "classpath của app",
+   "w": 230,
+   "h": 70,
+   "tone": "green"
+  },
+  {
+   "id": "cust",
+   "at": [
+    40,
+    295
+   ],
+   "kind": "box",
+   "label": "Custom",
+   "sub": "plugin, web container",
+   "w": 230,
+   "h": 70,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "req",
+   "at": [
+    330,
+    30
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 550,
+   "h": 34,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "r1",
+   "at": [
+    330,
+    110
+   ],
+   "kind": "cell",
+   "label": "Loading",
+   "sub": "đọc .class",
+   "w": 160,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "r2",
+   "at": [
+    520,
+    110
+   ],
+   "kind": "cell",
+   "label": "Linking",
+   "sub": "verify · prepare",
+   "w": 160,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "r3",
+   "at": [
+    710,
+    110
+   ],
+   "kind": "cell",
+   "label": "Init",
+   "sub": "chạy static {}",
+   "w": 160,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "x1",
+   "at": [
+    360,
+    200
+   ],
+   "kind": "cell",
+   "label": "Loader 1",
+   "sub": "Order.class",
+   "w": 190,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "x2",
+   "at": [
+    620,
+    200
+   ],
+   "kind": "cell",
+   "label": "Loader 2",
+   "sub": "Order.class",
+   "w": 190,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "err",
+   "at": [
+    330,
+    290
+   ],
+   "kind": "pill",
+   "label": "ClassCastException: Order → Order",
+   "w": 550,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    330,
+    380
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 550,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "p1",
+   "from": "plat",
+   "to": "boot",
+   "hidden": true,
+   "label": "parent"
+  },
+  {
+   "id": "p2",
+   "from": "app",
+   "to": "plat",
+   "hidden": true,
+   "label": "parent"
+  },
+  {
+   "id": "p3",
+   "from": "cust",
+   "to": "app",
+   "hidden": true,
+   "label": "parent"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Các tầng",
+    "en": "Layers"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Bốn tầng ClassLoader xếp theo cha–con",
+    "en": "Four class loaders in a parent chain"
+   },
+   "body": {
+    "vi": "Bootstrap nạp lớp lõi (`java.lang.*`). Platform nạp các module JDK còn lại. Application nạp classpath của bạn. Custom (web container, plugin) tự thêm khi cần. Mỗi tầng có một loader cha.",
+    "en": "Bootstrap loads core classes (`java.lang.*`). Platform loads other JDK modules. Application loads your classpath. Custom loaders (web containers, plugins) are added when needed. Each has a parent."
+   },
+   "short": {
+    "vi": "Các tầng",
+    "en": "Layers"
+   },
+   "set": [
+    {
+     "id": "plat",
+     "show": true,
+     "delay": 0
+    },
+    {
+     "id": "p1",
+     "show": true,
+     "delay": 400
+    },
+    {
+     "id": "p2",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "cust",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "p3",
+     "show": true,
+     "delay": 1100
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Uỷ quyền",
+    "en": "Delegation"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Parent delegation: hỏi cha trước",
+    "en": "Parent delegation: ask the parent first"
+   },
+   "body": {
+    "vi": "Khi cần `java.lang.String`, loader Custom hỏi Application, rồi Platform, rồi Bootstrap. Bootstrap có sẵn nên dùng luôn. Nhờ vậy code của bạn không thể thay thế lớp lõi.",
+    "en": "To load `java.lang.String`, the Custom loader asks Application, then Platform, then Bootstrap. Bootstrap has it, so it is used. Your code cannot replace core classes."
+   },
+   "short": {
+    "vi": "Uỷ quyền",
+    "en": "Delegation"
+   },
+   "set": [
+    {
+     "id": "req",
+     "show": true,
+     "label": "loadClass(\"java.lang.String\")",
+     "tone": "blue"
+    },
+    {
+     "id": "cust",
+     "tone": "yellow",
+     "delay": 400
+    },
+    {
+     "id": "app",
+     "tone": "yellow",
+     "delay": 1000
+    },
+    {
+     "id": "plat",
+     "tone": "yellow",
+     "delay": 1600
+    },
+    {
+     "id": "boot",
+     "tone": "green",
+     "delay": 2200
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Cha có thì dùng của cha: không ai thay được java.lang.String",
+     "tone": "green",
+     "delay": 2300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lớp của app",
+    "en": "App class"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cha không có thì con tự nạp",
+    "en": "If the parent lacks it, the child loads it"
+   },
+   "body": {
+    "vi": "Với `com.example.Order`, Bootstrap và Platform không có. Application tìm trong classpath và nạp. Lớp được nạp lười, lần đầu cần tới.",
+    "en": "For `com.example.Order`, Bootstrap and Platform do not have it. Application finds it on the classpath and loads it. Classes are loaded lazily, on first use."
+   },
+   "short": {
+    "vi": "Lớp của app",
+    "en": "App class"
+   },
+   "set": [
+    {
+     "id": "cust",
+     "tone": "orange"
+    },
+    {
+     "id": "plat",
+     "tone": "blue"
+    },
+    {
+     "id": "boot",
+     "tone": "purple"
+    },
+    {
+     "id": "app",
+     "tone": "neutral"
+    },
+    {
+     "id": "req",
+     "label": "loadClass(\"com.example.Order\")"
+    },
+    {
+     "id": "app",
+     "tone": "green",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Bootstrap/Platform không có → Application nạp từ classpath",
+     "tone": "green",
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Các giai đoạn",
+    "en": "Stages"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Nạp, liên kết, khởi tạo",
+    "en": "Load, link, initialize"
+   },
+   "body": {
+    "vi": "Ba giai đoạn: nạp (đọc `.class`), liên kết (kiểm tra bytecode, cấp bộ nhớ static, giải tham chiếu), khởi tạo (chạy khối `static`). Khởi tạo xảy ra lần đầu `new` hoặc gọi static.",
+    "en": "Three stages: loading (read the `.class`), linking (verify bytecode, allocate statics, resolve references), initialization (run `static` blocks). Initialization happens on the first `new` or static call."
+   },
+   "short": {
+    "vi": "Các giai đoạn",
+    "en": "Stages"
+   },
+   "set": [
+    {
+     "id": "r1",
+     "show": true
+    },
+    {
+     "id": "r2",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "r3",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "r1",
+     "tone": "green",
+     "delay": 600
+    },
+    {
+     "id": "r2",
+     "tone": "green",
+     "delay": 1100
+    },
+    {
+     "id": "r3",
+     "tone": "green",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách ly",
+    "en": "Isolation"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một lớp, hai loader = hai kiểu khác nhau",
+    "en": "One class, two loaders = two different types"
+   },
+   "body": {
+    "vi": "Lớp được định danh bằng (tên, loader). `Order` nạp bởi hai loader là hai kiểu riêng, gán cho nhau sẽ ném `ClassCastException`. Web container dùng điều này để mỗi ứng dụng có thư viện riêng, nhưng loader cũ còn bị giữ (static, ThreadLocal) sẽ rò rỉ Metaspace.",
+    "en": "A class is identified by (name, loader). `Order` loaded by two loaders gives two distinct types, and assigning one to the other throws `ClassCastException`. Web containers use this to give each app its own libraries, but an old loader still referenced (statics, ThreadLocals) leaks Metaspace."
+   },
+   "short": {
+    "vi": "Cách ly",
+    "en": "Isolation"
+   },
+   "set": [
+    {
+     "id": "r1",
+     "show": false
+    },
+    {
+     "id": "r2",
+     "show": false
+    },
+    {
+     "id": "r3",
+     "show": false
+    },
+    {
+     "id": "x1",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "x2",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "err",
+     "show": true,
+     "delay": 1200
+    },
+    {
+     "id": "note",
+     "label": "Tên giống nhau nhưng loader khác nhau → kiểu khác nhau",
+     "tone": "red"
+    }
+   ]
+  }
+ ]
+}

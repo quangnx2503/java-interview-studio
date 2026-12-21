@@ -1,0 +1,357 @@
+{
+ "id": "spring-mvc-flow",
+ "title": {
+  "vi": "Luồng request trong Spring MVC",
+  "en": "The Spring MVC request flow"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cl",
+   "at": [
+    20,
+    150
+   ],
+   "kind": "cell",
+   "label": "Client",
+   "sub": "HTTP request",
+   "w": 140,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "fi",
+   "at": [
+    210,
+    130
+   ],
+   "kind": "box",
+   "label": "Filter",
+   "sub": "security, logging",
+   "w": 170,
+   "h": 90,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "ds",
+   "at": [
+    430,
+    130
+   ],
+   "kind": "box",
+   "label": "DispatcherServlet",
+   "sub": "front controller",
+   "w": 200,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "ct",
+   "at": [
+    690,
+    130
+   ],
+   "kind": "box",
+   "label": "Controller",
+   "sub": "@RestController",
+   "w": 190,
+   "h": 90,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "hm",
+   "at": [
+    430,
+    260
+   ],
+   "kind": "cell",
+   "label": "HandlerMapping",
+   "sub": "URL → method",
+   "w": 200,
+   "h": 56,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "cv",
+   "at": [
+    690,
+    260
+   ],
+   "kind": "cell",
+   "label": "Converter",
+   "sub": "JSON ↔ object",
+   "w": 190,
+   "h": 56,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "ex",
+   "at": [
+    40,
+    270
+   ],
+   "kind": "pill",
+   "label": "@ControllerAdvice → 400 / 404 / 500",
+   "w": 340,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-f",
+   "from": "cl",
+   "to": "fi",
+   "hidden": true
+  },
+  {
+   "id": "f-d",
+   "from": "fi",
+   "to": "ds",
+   "hidden": true
+  },
+  {
+   "id": "d-h",
+   "from": "ds",
+   "to": "hm",
+   "hidden": true,
+   "label": "tìm"
+  },
+  {
+   "id": "d-c",
+   "from": "ds",
+   "to": "ct",
+   "hidden": true,
+   "label": "gọi"
+  },
+  {
+   "id": "c-v",
+   "from": "ct",
+   "to": "cv",
+   "hidden": true,
+   "label": "kết quả"
+  },
+  {
+   "id": "d-x",
+   "from": "ds",
+   "to": "ex",
+   "hidden": true,
+   "label": "lỗi",
+   "tone": "red"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Filter",
+    "en": "Filter"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Request đi qua Filter trước",
+    "en": "The request passes the Filters first"
+   },
+   "body": {
+    "vi": "Request vào servlet container (Tomcat) và qua chuỗi Filter: Spring Security kiểm tra đăng nhập (401/403), log, CORS. Filter thuộc servlet, đứng ngoài Spring MVC.",
+    "en": "The request enters the servlet container (Tomcat) and passes the Filter chain: Spring Security checks authentication (401/403), logging, CORS. Filters belong to the servlet layer, outside Spring MVC."
+   },
+   "short": {
+    "vi": "Filter",
+    "en": "Filter"
+   },
+   "set": [
+    {
+     "id": "fi",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c-f",
+     "show": true,
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Điều phối",
+    "en": "Dispatch"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "DispatcherServlet tìm controller phù hợp",
+    "en": "DispatcherServlet finds the matching controller"
+   },
+   "body": {
+    "vi": "`DispatcherServlet` là front controller duy nhất. Nó hỏi `HandlerMapping` xem URL và method HTTP khớp với `@GetMapping`/`@PostMapping` nào, rồi chạy các interceptor.",
+    "en": "`DispatcherServlet` is the single front controller. It asks `HandlerMapping` which `@GetMapping`/`@PostMapping` matches the URL and HTTP method, then runs the interceptors."
+   },
+   "short": {
+    "vi": "Điều phối",
+    "en": "Dispatch"
+   },
+   "set": [
+    {
+     "id": "ds",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "f-d",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "hm",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "d-h",
+     "show": true,
+     "delay": 1200
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Ràng buộc",
+    "en": "Binding"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Chuyển JSON thành object và validate",
+    "en": "Convert JSON to an object and validate"
+   },
+   "body": {
+    "vi": "Trước khi gọi controller, argument resolver dùng `HttpMessageConverter` (Jackson) biến body JSON thành object. Có `@Valid` thì kiểm tra Bean Validation, sai thì ném `MethodArgumentNotValidException`.",
+    "en": "Before calling the controller, argument resolvers use an `HttpMessageConverter` (Jackson) to turn the JSON body into an object. With `@Valid`, Bean Validation runs and a failure throws `MethodArgumentNotValidException`."
+   },
+   "short": {
+    "vi": "Ràng buộc",
+    "en": "Binding"
+   },
+   "set": [
+    {
+     "id": "ct",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "cv",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "d-c",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "JSON → CreateOrder (+ @Valid) → tham số của controller method",
+     "tone": "yellow",
+     "delay": 1100
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Phản hồi",
+    "en": "Response"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Controller trả object, converter đổi lại thành JSON",
+    "en": "The controller returns an object, the converter writes JSON"
+   },
+   "body": {
+    "vi": "Controller gọi service và trả object. `@RestController` ghi kết quả làm body: converter chọn theo header `Accept` và kiểu trả về (thường JSON). Không khớp thì 406 hoặc 415.",
+    "en": "The controller calls a service and returns an object. `@RestController` writes it as the body: a converter is chosen from the `Accept` header and the return type (usually JSON). No match gives 406 or 415."
+   },
+   "short": {
+    "vi": "Phản hồi",
+    "en": "Response"
+   },
+   "set": [
+    {
+     "id": "c-v",
+     "show": true
+    },
+    {
+     "id": "cv",
+     "tone": "green",
+     "delay": 400
+    },
+    {
+     "id": "note",
+     "label": "object → JSON → Filter (chiều về) → client 200 OK",
+     "tone": "green",
+     "delay": 500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lỗi",
+    "en": "Errors"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Lỗi đi về @ControllerAdvice",
+    "en": "Errors flow to @ControllerAdvice"
+   },
+   "body": {
+    "vi": "Exception ném ra ở bất kỳ đâu trong controller được `HandlerExceptionResolver` bắt, thường là `@ControllerAdvice` của bạn, đổi thành response đồng nhất (400, 404, 409, 500). Lỗi từ Filter (như 401) không đi qua đây.",
+    "en": "An exception thrown in the controller is caught by a `HandlerExceptionResolver`, usually your `@ControllerAdvice`, which turns it into a consistent response (400, 404, 409, 500). Errors from Filters (such as 401) do not pass through it."
+   },
+   "short": {
+    "vi": "Lỗi",
+    "en": "Errors"
+   },
+   "set": [
+    {
+     "id": "ex",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "d-x",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "note",
+     "label": "Một thread của Tomcat xử lý cả luồng này; gọi chậm sẽ giữ thread",
+     "tone": "yellow",
+     "delay": 900
+    }
+   ]
+  }
+ ]
+}

@@ -51,10 +51,19 @@ if (existsSync(extraDir)) {
         if (!/Câu đào sâu/.test(hit.lines.join('\n'))) hit.lines.push('', '**Câu đào sâu:**', '');
         hit.lines.push(add); deepenCount += (add.match(/^- \*/gm) || []).length;
       }
-    } else extraChapters.push(...parse(text));
+    } else {
+      const after = (text.match(/^<!--\s*after:\s*(.+?)\s*-->/) || [])[1] ?? 'Java core';
+      extraChapters.push(...parse(text).map((c) => ({ ...c, after })));
+    }
   }
-  const at = chapters.findIndex((c) => /^Java core$/.test(c.title));
-  chapters.splice(at < 0 ? chapters.length : at + 1, 0, ...extraChapters);
+  // Insert in file order; each chapter goes right after its anchor (and after earlier extras with the same anchor).
+  for (const ec of extraChapters) {
+    const { after, ...chap } = ec;
+    let at = chapters.findIndex((c) => c.title === after);
+    if (at < 0) { console.warn(`extra: anchor chapter "${after}" not found, appended`); at = chapters.length - 1; }
+    while (chapters[at + 1] && chapters[at + 1].extra) at++;
+    chapters.splice(at + 1, 0, { ...chap, extra: true });
+  }
 }
 
 const used = new Set();

@@ -162,3 +162,113 @@
 - *What is a consumer group?* → Consumers in a group share the partitions of a topic, each partition read by one member, so I scale by adding consumers up to the number of partitions. A different group reads the same data independently.
 - *What happens when a message keeps failing?* → Retry a limited number of times, then move it to a dead-letter queue for inspection, so one bad message does not block the rest.
 - *How do I avoid losing a message between my database and the broker?* → Use the outbox pattern: write the event in the same transaction as the data, and a separate relay publishes it. This gives at-least-once delivery.
+
+### Comparable và Comparator
+
+- *When do I choose `Comparable` and when `Comparator`?* → `Comparable` defines one natural order inside the class (for example by id). A `Comparator` is an external order I can pass in, so I can have many (by name, by date) without changing the class.
+- *What is the contract of `compareTo` that is easy to break?* → It must be consistent with `equals` when used in `TreeSet` or `TreeMap`: if `compareTo` returns 0 for two different objects, the tree treats them as duplicates and drops one.
+- *How do I sort by several fields?* → Chain comparators: `Comparator.comparing(Order::getStatus).thenComparing(Order::getCreatedAt, Comparator.reverseOrder())`. Handle nulls with `nullsLast`.
+- *Why not return `a - b` in a comparator for ints?* → The subtraction can overflow and give the wrong sign. Use `Integer.compare(a, b)`.
+
+### Collection bất biến: List.of, Arrays.asList, unmodifiableList
+
+- *Is `Collections.unmodifiableList(list)` really immutable?* → No, it is only a read-only view. If someone changes the original list, the view changes too. `List.copyOf` makes an independent immutable copy.
+- *What does `Arrays.asList` allow?* → It is a fixed-size list backed by the array: `set` works and writes through to the array, but `add` and `remove` throw `UnsupportedOperationException`.
+- *Can `List.of` hold null?* → No, it throws `NullPointerException` on null elements, and `contains(null)` also throws. It is also immutable.
+- *Why prefer immutable collections for return values?* → The caller cannot change my internal state, and the object is safe to share between threads without copying.
+
+### Tổng quan Collections: List, Set, Map, Queue
+
+- *How do I choose between `ArrayDeque`, `LinkedList` and `PriorityQueue` for a queue?* → `ArrayDeque` for a plain FIFO queue or stack (fast, no null). `LinkedList` rarely. `PriorityQueue` when I always need the smallest or largest element next.
+- *What is the difference between `fail-fast` and `weakly consistent` iterators?* → Fail-fast iterators (`ArrayList`) throw `ConcurrentModificationException` when the collection changes. Concurrent collections iterate over a snapshot or tolerate changes without throwing.
+- *Which collection keeps insertion order and which keeps sorted order?* → `LinkedHashMap` and `LinkedHashSet` keep insertion order. `TreeMap` and `TreeSet` keep sorted order. `HashMap` and `HashSet` guarantee no order.
+- *Which Map would I use for an LRU cache?* → `LinkedHashMap` with access order and an overridden `removeEldestEntry`.
+
+### HashMap, Hashtable và ConcurrentHashMap khác gì nhau?
+
+- *Why is `Hashtable` considered legacy?* → It locks the whole table on every method, which scales badly, and it forbids null keys and values. `ConcurrentHashMap` is the modern choice.
+- *How does `ConcurrentHashMap` stay thread-safe without one big lock?* → Reads are mostly lock-free, and writes use CAS on empty buckets and lock only the first node of a bucket, so different buckets update in parallel.
+- *Is `map.get` then `map.put` safe in `ConcurrentHashMap`?* → No, the pair is not atomic. Use atomic methods such as `putIfAbsent`, `computeIfAbsent` or `merge`.
+
+### Xử lý lỗi tập trung
+
+- *How does `@ControllerAdvice` pick which handler runs?* → The most specific exception type wins. I add a handler for my domain exceptions and a general fallback for `Exception` that returns 500 without leaking internals.
+- *What should an error response contain?* → A stable machine-readable code, a short message, the HTTP status, and a correlation id to find the logs. Never include stack traces or SQL.
+- *Which status codes do I map to business errors?* → 400 for invalid input, 404 when not found, 409 for a conflict such as a duplicate or version mismatch, 422 for a rule violation, and 5xx only for real server faults.
+- *Where do I log the error?* → Once, in the central handler, with the correlation id. Logging and rethrowing at every layer produces duplicates.
+
+### Cấu hình theo môi trường
+
+- *What is the order of precedence for Spring Boot properties?* → Command-line arguments override environment variables, which override `application-<profile>.yml`, which override the default `application.yml`. So a deployment can override settings without rebuilding.
+- *How do I keep secrets out of the repository?* → Inject them through environment variables or a secret manager at deploy time. Never commit passwords, and keep placeholders in the config file.
+- *Why use `@ConfigurationProperties` over many `@Value`?* → It binds a group of properties to a typed class, supports validation and defaults, and is easier to test.
+- *Why must the same build run in every environment?* → Building once and changing only configuration guarantees that what I tested is what I deploy.
+
+### Spring Security với JWT
+
+- *Why is a JWT stateless and what is the price?* → The server verifies the signature and reads claims without a session store, which scales easily. The price: a token cannot be revoked before expiry unless I keep a deny list or use short lifetimes with refresh tokens.
+- *Where is the token checked in the Spring Security flow?* → In a custom filter placed before `UsernamePasswordAuthenticationFilter`. It validates the token and puts an `Authentication` into the `SecurityContext`.
+- *What claims must I validate?* → Signature, expiry (`exp`), issuer (`iss`) and audience (`aud`). Reject the `none` algorithm and fix the allowed algorithm instead of trusting the header.
+- *Authentication vs authorization?* → Authentication proves who the caller is. Authorization decides what they may do, with roles or scopes, for example `@PreAuthorize("hasRole('ADMIN')")`.
+- *Where should the front end store the token?* → An HTTP-only secure cookie is safer against script theft than local storage, but then I must protect against cross-site request forgery.
+
+### Thiết kế REST API tốt
+
+- *PUT vs PATCH vs POST?* → `PUT` replaces a resource and is idempotent. `PATCH` changes part of it. `POST` creates or runs an action and is not idempotent by default.
+- *How do I make a POST safe to retry?* → Accept an idempotency key header and store the result of the first request under that key, so a repeat returns the same response.
+- *How do I version an API?* → Put the version in the path (`/v1/orders`) or a header, and keep changes backward compatible (add fields, never repurpose them) so most clients do not need a new version.
+- *Offset or cursor pagination in an API?* → Cursor (keyset) for large or changing data because it is stable and fast. Offset is simpler for small, static lists.
+- *What does a good error contract look like?* → Consistent JSON with a code, message and details, proper HTTP status, and no internal details.
+
+### Bảo mật luồng dữ liệu (secure data flow)
+
+- *What do I protect at each layer?* → In transit with TLS, at rest with disk or column encryption, in logs by masking, and in access by least privilege and short-lived credentials.
+- *Why hash passwords with bcrypt or argon2 rather than SHA-256?* → They are deliberately slow and use a salt, so brute force and rainbow tables are expensive. A fast hash lets attackers test billions of guesses.
+- *How do I prevent SQL injection?* → Use parameterized queries or an ORM with bound parameters, never string concatenation. Validate input as defense in depth.
+- *What personal data should never appear in logs?* → Passwords, tokens, full card numbers and personal identifiers. Mask or hash them before logging.
+
+### Theo dõi hệ thống và xử lý sự cố production
+
+- *What are the three pillars of observability?* → Metrics (numbers over time), logs (events), and traces (one request across services). Metrics tell me something is wrong, traces show where, logs show why.
+- *Which metrics do I watch for a service?* → Rate, errors and duration (RED) for requests, plus saturation such as CPU, memory, thread pool and connection pool usage.
+- *How do I find the cause when latency rises suddenly?* → Check recent deployments and traffic, then the dependency latency in traces, then the database (slow queries, locks) and resource saturation. Roll back first if a deploy matches.
+- *What is a correlation id?* → An id created at the edge and passed through every service and log line, so I can follow one request across systems.
+- *What makes a good alert?* → It signals user impact (error rate, latency), is actionable, and has a runbook. Alerts on every small cause cause fatigue.
+
+### Scale một service thế nào?
+
+- *Vertical vs horizontal scaling?* → Vertical adds resources to one machine and is simple but has a limit and a single point of failure. Horizontal adds instances behind a load balancer and needs stateless services.
+- *What stops a service from scaling horizontally?* → State kept in memory (sessions, local caches, local files), sticky assumptions, and a shared bottleneck such as a single database.
+- *Where is the bottleneck usually?* → The database. I add caching, read replicas, indexes and queues before sharding, and I measure first.
+- *How do queues help scaling?* → They absorb bursts and let workers process at their own pace (load leveling), and I scale consumers by queue depth.
+
+### Synchronous hay asynchronous giữa các service?
+
+- *When do I choose asynchronous messaging over a direct call?* → When the caller does not need the result immediately, when the work is slow or spiky, or when I want services to keep working while another is down.
+- *What new problems does async bring?* → Duplicate messages, ordering, harder debugging and eventual consistency. I need idempotent consumers, correlation ids and dead-letter queues.
+- *Why can chained synchronous calls reduce availability?* → The availability multiplies: if each of five services is 99.9%, the chain is about 99.5%, and latency adds up.
+
+### Khi nào dùng MongoDB thay MySQL?
+
+- *What does a document store do better?* → It stores nested data that changes shape without migrations and reads a whole aggregate in one lookup. It fits catalogs, content and event data.
+- *What do I give up?* → Joins and multi-document transactions are weaker or costlier, and the schema is enforced only by my code, so data quality needs discipline.
+- *How do I decide?* → Follow the access pattern: strongly relational data with transactions and reporting goes to MySQL. Flexible, aggregate-shaped, read-heavy data may fit MongoDB.
+
+### Composite index và quy tắc leftmost prefix
+
+- *Why does column order in a composite index matter?* → The index is sorted by the first column, then the second within it. A query can use it only from the left: `(a, b, c)` helps `a`, `a, b` and `a, b, c`, but not `b` alone.
+- *How do I order columns?* → Equality columns first, then the range column, and put the more selective column earlier when equal. A range condition stops the use of columns after it.
+- *Can one composite index replace several single indexes?* → Often yes for queries that share the leftmost columns, and it costs fewer writes than many separate indexes.
+
+### Unit test và integration test
+
+- *What belongs in a unit test and what in an integration test?* → A unit test checks one class with dependencies mocked and runs in milliseconds. An integration test checks real wiring such as the repository with a database, or the HTTP layer.
+- *How do I test a repository without sharing state between tests?* → Use Testcontainers with a real database, wrap each test in a transaction that rolls back or reset data in setup, and never rely on test order.
+- *What do I mock and what not?* → Mock slow or external boundaries (HTTP clients, message brokers). Do not mock the class under test or simple value objects.
+- *`@SpringBootTest` vs a slice test?* → `@SpringBootTest` loads the whole context and is slow. Slices such as `@WebMvcTest` or `@DataJpaTest` load only the layer I test.
+
+### API gateway làm gì?
+
+- *What should stay out of the gateway?* → Business logic. It handles cross-cutting concerns such as routing, authentication, rate limiting and TLS, otherwise it becomes a bottleneck and a monolith.
+- *What is the risk of a gateway?* → It is a single entry point: it must be highly available, scaled horizontally, and kept fast.
+- *Gateway vs BFF?* → A gateway is generic for all clients. A backend-for-frontend is tailored to one client type (web, mobile) and shapes responses for it.

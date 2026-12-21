@@ -1,0 +1,431 @@
+{
+ "id": "scale-service",
+ "title": {
+  "vi": "Scale một service",
+  "en": "Scaling a service"
+ },
+ "level": "Hệ thống",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "lb",
+   "at": [
+    30,
+    150
+   ],
+   "kind": "box",
+   "label": "Load balancer",
+   "sub": "phân phối request",
+   "w": 190,
+   "h": 80,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "i1",
+   "at": [
+    300,
+    40
+   ],
+   "kind": "box",
+   "label": "Instance 1",
+   "w": 170,
+   "h": 70,
+   "tone": "blue"
+  },
+  {
+   "id": "i2",
+   "at": [
+    300,
+    150
+   ],
+   "kind": "box",
+   "label": "Instance 2",
+   "w": 170,
+   "h": 70,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "i3",
+   "at": [
+    300,
+    260
+   ],
+   "kind": "box",
+   "label": "Instance 3",
+   "w": 170,
+   "h": 70,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "db",
+   "at": [
+    700,
+    140
+   ],
+   "kind": "db",
+   "label": "Database",
+   "w": 170,
+   "h": 100,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "rc",
+   "at": [
+    520,
+    20
+   ],
+   "kind": "cell",
+   "label": "Redis",
+   "sub": "cache · session",
+   "w": 160,
+   "h": 56,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "rp",
+   "at": [
+    700,
+    290
+   ],
+   "kind": "db",
+   "label": "Read replica",
+   "w": 170,
+   "h": 80,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "q",
+   "at": [
+    520,
+    300
+   ],
+   "kind": "queue",
+   "label": "Queue",
+   "sub": "việc nền",
+   "w": 150,
+   "h": 70,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "l1",
+   "from": "lb",
+   "to": "i1",
+   "hidden": true
+  },
+  {
+   "id": "l2",
+   "from": "lb",
+   "to": "i2",
+   "hidden": true
+  },
+  {
+   "id": "l3",
+   "from": "lb",
+   "to": "i3",
+   "hidden": true
+  },
+  {
+   "id": "d1",
+   "from": "i1",
+   "to": "db",
+   "hidden": true
+  },
+  {
+   "id": "d2",
+   "from": "i2",
+   "to": "db",
+   "hidden": true
+  },
+  {
+   "id": "d3",
+   "from": "i3",
+   "to": "db",
+   "hidden": true
+  },
+  {
+   "id": "c1",
+   "from": "i1",
+   "to": "rc",
+   "hidden": true
+  },
+  {
+   "id": "c2",
+   "from": "i2",
+   "to": "rc",
+   "hidden": true
+  },
+  {
+   "id": "rr",
+   "from": "db",
+   "to": "rp",
+   "hidden": true,
+   "label": "sao chép"
+  },
+  {
+   "id": "q1",
+   "from": "i3",
+   "to": "q",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Một instance",
+    "en": "One instance"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Một instance sẽ hết CPU hoặc RAM",
+    "en": "One instance eventually runs out of CPU or RAM"
+   },
+   "body": {
+    "vi": "Scale dọc (máy mạnh hơn) đơn giản nhưng có trần và là điểm lỗi duy nhất. Scale ngang (nhiều instance) mới có khả năng mở rộng và chịu lỗi, nhưng đòi hỏi service stateless.",
+    "en": "Scaling up (a bigger machine) is simple but has a ceiling and a single point of failure. Scaling out (more instances) gives real growth and fault tolerance, but requires stateless services."
+   },
+   "short": {
+    "vi": "Một instance",
+    "en": "One instance"
+   },
+   "set": [
+    {
+     "id": "db",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "d1",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "i1",
+     "tone": "red",
+     "sub": "CPU 95%",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Scale ngang",
+    "en": "Scale out"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Thêm instance sau một load balancer",
+    "en": "Add instances behind a load balancer"
+   },
+   "body": {
+    "vi": "Load balancer chia request cho nhiều instance (round robin, least connections). Một instance chết thì loại khỏi nhóm nhờ health check. Cần graceful shutdown để không mất request đang xử lý.",
+    "en": "The load balancer spreads requests across instances (round robin, least connections). A dead instance is removed thanks to health checks. Use graceful shutdown so in-flight requests are not lost."
+   },
+   "short": {
+    "vi": "Scale ngang",
+    "en": "Scale out"
+   },
+   "set": [
+    {
+     "id": "lb",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "i2",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "i3",
+     "show": true,
+     "delay": 800
+    },
+    {
+     "id": "l1",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "l2",
+     "show": true,
+     "delay": 1100
+    },
+    {
+     "id": "l3",
+     "show": true,
+     "delay": 1200
+    },
+    {
+     "id": "d2",
+     "show": true,
+     "delay": 1300
+    },
+    {
+     "id": "d3",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "i1",
+     "tone": "green",
+     "sub": "",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Stateless",
+    "en": "Stateless"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "State trong bộ nhớ ngăn việc scale",
+    "en": "In-memory state blocks scaling"
+   },
+   "body": {
+    "vi": "Session hoặc cache lưu trong RAM của một instance thì request sau rơi vào instance khác sẽ mất. Đừng dùng sticky session. Đưa state ra ngoài: token (JWT), Redis cho session và cache dùng chung, file lên object storage.",
+    "en": "A session or cache kept in one instance's RAM is lost when the next request lands on another instance. Avoid sticky sessions. Move state out: tokens (JWT), Redis for sessions and a shared cache, files to object storage."
+   },
+   "short": {
+    "vi": "Stateless",
+    "en": "Stateless"
+   },
+   "set": [
+    {
+     "id": "rc",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c1",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "c2",
+     "show": true,
+     "delay": 800
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "State ra ngoài (Redis/token) → instance nào cũng xử lý được request",
+     "tone": "green",
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Nút cổ chai",
+    "en": "Bottleneck"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Database thường là nút cổ chai",
+    "en": "The database is usually the bottleneck"
+   },
+   "body": {
+    "vi": "Nhiều instance cùng đổ vào một database: DB quá tải trước. Thứ tự xử lý: tối ưu truy vấn và index, cache (Redis) cho dữ liệu đọc nhiều, read replica để chia tải đọc, rồi mới nghĩ tới sharding. Đo trước khi làm.",
+    "en": "Many instances pour into one database, which saturates first. Work in this order: tune queries and indexes, cache (Redis) read-heavy data, add read replicas to spread reads, and only then consider sharding. Measure first."
+   },
+   "short": {
+    "vi": "Nút cổ chai",
+    "en": "Bottleneck"
+   },
+   "set": [
+    {
+     "id": "db",
+     "sub": "quá tải",
+     "tone": "red"
+    },
+    {
+     "id": "rp",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "rr",
+     "show": true,
+     "delay": 800
+    },
+    {
+     "id": "db",
+     "tone": "orange",
+     "sub": "nhẹ hơn",
+     "delay": 1400
+    },
+    {
+     "id": "note",
+     "label": "Index/truy vấn → cache → read replica → sharding (cuối cùng)",
+     "tone": "yellow",
+     "delay": 1400
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hàng đợi",
+    "en": "Queue"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Queue làm mượt đợt tải và scale theo độ dài hàng đợi",
+    "en": "A queue smooths spikes and scales on queue depth"
+   },
+   "body": {
+    "vi": "Việc chậm hoặc không cần kết quả ngay (gửi email, xuất báo cáo) đưa vào queue, worker xử lý theo tốc độ riêng, tránh quá tải khi có đợt tải đột biến. Autoscaling theo độ dài queue hoặc CPU. Giới hạn kết nối DB cho mỗi instance để tổng không vượt sức DB.",
+    "en": "Slow work or work that needs no immediate result (sending email, exporting reports) goes into a queue and workers process it at their own pace, avoiding overload during spikes. Autoscale on queue length or CPU. Limit DB connections per instance so the total stays within what the DB can take."
+   },
+   "short": {
+    "vi": "Hàng đợi",
+    "en": "Queue"
+   },
+   "set": [
+    {
+     "id": "q",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "q1",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "note",
+     "label": "Autoscaling: theo CPU hoặc độ dài queue · giới hạn connection pool mỗi instance",
+     "tone": "green",
+     "delay": 800
+    }
+   ]
+  }
+ ]
+}

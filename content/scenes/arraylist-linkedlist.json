@@ -1,0 +1,602 @@
+{
+ "id": "arraylist-linkedlist",
+ "title": {
+  "vi": "ArrayList và LinkedList",
+  "en": "ArrayList vs LinkedList"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "tA",
+   "at": [
+    40,
+    18
+   ],
+   "kind": "pill",
+   "label": "ArrayList · mảng liền nhau",
+   "w": 300,
+   "h": 34,
+   "tone": "blue"
+  },
+  {
+   "id": "a0",
+   "at": [
+    40,
+    66
+   ],
+   "kind": "cell",
+   "label": "A",
+   "sub": "index 0",
+   "w": 100,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "a1",
+   "at": [
+    160,
+    66
+   ],
+   "kind": "cell",
+   "label": "B",
+   "sub": "index 1",
+   "w": 100,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "a2",
+   "at": [
+    280,
+    66
+   ],
+   "kind": "cell",
+   "label": "C",
+   "sub": "index 2",
+   "w": 100,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "a3",
+   "at": [
+    400,
+    66
+   ],
+   "kind": "cell",
+   "label": "D",
+   "sub": "index 3",
+   "w": 100,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "a4",
+   "at": [
+    520,
+    66
+   ],
+   "kind": "cell",
+   "label": "E",
+   "sub": "index 4",
+   "w": 100,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "a5",
+   "at": [
+    640,
+    66
+   ],
+   "kind": "cell",
+   "label": "",
+   "sub": "trống",
+   "w": 100,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "tL",
+   "at": [
+    40,
+    200
+   ],
+   "kind": "pill",
+   "label": "LinkedList · các node nối nhau",
+   "w": 330,
+   "h": 34,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "n0",
+   "at": [
+    40,
+    248
+   ],
+   "kind": "cell",
+   "label": "A",
+   "sub": "node",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "n1",
+   "at": [
+    260,
+    248
+   ],
+   "kind": "cell",
+   "label": "B",
+   "sub": "node",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "n2",
+   "at": [
+    480,
+    248
+   ],
+   "kind": "cell",
+   "label": "C",
+   "sub": "node",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "n3",
+   "at": [
+    700,
+    248
+   ],
+   "kind": "cell",
+   "label": "D",
+   "sub": "node",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "nx",
+   "at": [
+    260,
+    330
+   ],
+   "kind": "cell",
+   "label": "X",
+   "sub": "node mới",
+   "w": 110,
+   "h": 56,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "n0-n1",
+   "from": "n0",
+   "to": "n1",
+   "hidden": true,
+   "label": "next"
+  },
+  {
+   "id": "n1-n2",
+   "from": "n1",
+   "to": "n2",
+   "hidden": true,
+   "label": "next"
+  },
+  {
+   "id": "n2-n3",
+   "from": "n2",
+   "to": "n3",
+   "hidden": true,
+   "label": "next"
+  },
+  {
+   "id": "n0-nx",
+   "from": "n0",
+   "to": "nx",
+   "hidden": true
+  },
+  {
+   "id": "nx-n1",
+   "from": "nx",
+   "to": "n1",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Mảng",
+    "en": "Array"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "ArrayList: mảng liền nhau, truy cập O(1)",
+    "en": "ArrayList: a contiguous array, O(1) access"
+   },
+   "body": {
+    "vi": "`ArrayList` giữ phần tử trong một mảng liền nhau. `get(3)` nhảy thẳng tới ô số 3 bằng phép tính địa chỉ nên O(1).",
+    "en": "`ArrayList` keeps elements in one contiguous array. `get(3)` jumps straight to slot 3 by address arithmetic, so it is O(1)."
+   },
+   "short": {
+    "vi": "ArrayList",
+    "en": "ArrayList"
+   },
+   "set": [
+    {
+     "id": "tA",
+     "show": true
+    },
+    {
+     "id": "a0",
+     "show": true,
+     "delay": 350
+    },
+    {
+     "id": "a1",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "a2",
+     "show": true,
+     "delay": 1050
+    },
+    {
+     "id": "a3",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "a4",
+     "show": true,
+     "delay": 1750
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "get(3) → nhảy thẳng tới ô 3 : O(1)",
+     "tone": "green",
+     "delay": 900
+    },
+    {
+     "id": "a3",
+     "tone": "green",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chi phí",
+    "en": "Cost"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Chèn ở giữa phải dịch các phần tử",
+    "en": "Inserting in the middle shifts elements"
+   },
+   "body": {
+    "vi": "`add(1, X)` phải dịch B, C, D, E sang phải một ô để lấy chỗ trống, nên O(n). Chèn ở cuối thì O(1) trung bình.",
+    "en": "`add(1, X)` shifts B, C, D, E right by one slot to make room, so it is O(n). Adding at the end is O(1) amortized."
+   },
+   "short": {
+    "vi": "Chèn giữa",
+    "en": "Insert"
+   },
+   "set": [
+    {
+     "id": "a3",
+     "tone": "neutral"
+    },
+    {
+     "id": "a5",
+     "show": true
+    },
+    {
+     "id": "a5",
+     "label": "E",
+     "sub": "index 5",
+     "delay": 500
+    },
+    {
+     "id": "a4",
+     "label": "D",
+     "tone": "orange",
+     "delay": 900
+    },
+    {
+     "id": "a3",
+     "label": "C",
+     "tone": "orange",
+     "delay": 1300
+    },
+    {
+     "id": "a2",
+     "label": "B",
+     "tone": "orange",
+     "delay": 1700
+    },
+    {
+     "id": "a1",
+     "label": "X",
+     "tone": "green",
+     "delay": 2100
+    },
+    {
+     "id": "note",
+     "label": "add(1, X) → dịch 4 phần tử : O(n)",
+     "tone": "orange"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Mở rộng",
+    "en": "Grow"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mảng đầy thì tạo mảng lớn hơn và copy",
+    "en": "A full array is replaced by a bigger one"
+   },
+   "body": {
+    "vi": "Khi hết chỗ, `ArrayList` tạo mảng mới khoảng 1,5 lần và copy toàn bộ. Nếu biết trước số phần tử, truyền `initialCapacity` để tránh copy lặp lại.",
+    "en": "When full, `ArrayList` allocates an array about 1.5x larger and copies everything. If you know the size, pass `initialCapacity` to avoid repeated copying."
+   },
+   "short": {
+    "vi": "Mở rộng",
+    "en": "Grow"
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "đầy → mảng mới ~1,5× + copy tất cả. new ArrayList<>(n) nếu biết trước",
+     "tone": "yellow"
+    },
+    {
+     "id": "a1",
+     "tone": "neutral"
+    },
+    {
+     "id": "a2",
+     "tone": "neutral"
+    },
+    {
+     "id": "a3",
+     "tone": "neutral"
+    },
+    {
+     "id": "a4",
+     "tone": "neutral"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Danh sách liên kết",
+    "en": "Linked list"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "LinkedList: đi từng node để tới vị trí cần",
+    "en": "LinkedList: walk node by node"
+   },
+   "body": {
+    "vi": "Mỗi node trỏ tới node kế tiếp (và node trước). `get(3)` phải đi 0 → 1 → 2 → 3 nên O(n), không có truy cập ngẫu nhiên.",
+    "en": "Each node points to the next (and previous). `get(3)` must walk 0 → 1 → 2 → 3, so it is O(n); there is no random access."
+   },
+   "short": {
+    "vi": "LinkedList",
+    "en": "LinkedList"
+   },
+   "set": [
+    {
+     "id": "tA",
+     "show": false
+    },
+    {
+     "id": "a0",
+     "show": false
+    },
+    {
+     "id": "a1",
+     "show": false
+    },
+    {
+     "id": "a2",
+     "show": false
+    },
+    {
+     "id": "a3",
+     "show": false
+    },
+    {
+     "id": "a4",
+     "show": false
+    },
+    {
+     "id": "a5",
+     "show": false
+    },
+    {
+     "id": "tL",
+     "show": true,
+     "at": [
+      40,
+      30
+     ]
+    },
+    {
+     "id": "n0",
+     "show": true,
+     "at": [
+      40,
+      90
+     ],
+     "delay": 300
+    },
+    {
+     "id": "n1",
+     "show": true,
+     "at": [
+      260,
+      90
+     ],
+     "delay": 450
+    },
+    {
+     "id": "n2",
+     "show": true,
+     "at": [
+      480,
+      90
+     ],
+     "delay": 600
+    },
+    {
+     "id": "n3",
+     "show": true,
+     "at": [
+      700,
+      90
+     ],
+     "delay": 750
+    },
+    {
+     "id": "n0-n1",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "n1-n2",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "n2-n3",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "n0",
+     "tone": "yellow",
+     "delay": 1400
+    },
+    {
+     "id": "n1",
+     "tone": "yellow",
+     "delay": 1900
+    },
+    {
+     "id": "n2",
+     "tone": "yellow",
+     "delay": 2400
+    },
+    {
+     "id": "n3",
+     "tone": "yellow",
+     "delay": 2900
+    },
+    {
+     "id": "note",
+     "label": "get(3) → đi qua 4 node : O(n)",
+     "tone": "orange",
+     "delay": 1400
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chèn",
+    "en": "Insert"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Chèn nhanh nhưng tìm vị trí vẫn tốn",
+    "en": "Insertion is cheap but finding the spot is not"
+   },
+   "body": {
+    "vi": "Đã đứng ở node thì chèn chỉ đổi hai con trỏ nên O(1). Nhưng tìm được node đó mất O(n), mỗi node tốn thêm bộ nhớ cho con trỏ và nằm rải rác nên cache CPU kém. Trên thực tế `ArrayList` thường nhanh hơn.",
+    "en": "Once at the node, inserting only rewires two pointers, so O(1). But reaching that node costs O(n), each node carries extra pointers and lives scattered in memory, so CPU caches work poorly. In practice `ArrayList` is usually faster."
+   },
+   "short": {
+    "vi": "Chèn giữa",
+    "en": "Insert"
+   },
+   "set": [
+    {
+     "id": "nx",
+     "show": true,
+     "at": [
+      260,
+      230
+     ]
+    },
+    {
+     "id": "n0-nx",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "nx-n1",
+     "show": true,
+     "delay": 800
+    },
+    {
+     "id": "n0-n1",
+     "show": false,
+     "delay": 800
+    },
+    {
+     "id": "n1",
+     "tone": "neutral"
+    },
+    {
+     "id": "n2",
+     "tone": "neutral"
+    },
+    {
+     "id": "n3",
+     "tone": "neutral"
+    },
+    {
+     "id": "n0",
+     "tone": "neutral"
+    },
+    {
+     "id": "note",
+     "label": "Thực tế: dùng ArrayList; LinkedList hiếm khi đáng dùng",
+     "tone": "green",
+     "delay": 1200
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,410 @@
+{
+ "id": "stream-lazy",
+ "title": {
+  "vi": "Stream: pipeline lazy",
+  "en": "Streams are lazy pipelines"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "src",
+   "at": [
+    40,
+    110
+   ],
+   "kind": "box",
+   "label": "Nguồn",
+   "sub": "[1, 2, 3, 4]",
+   "w": 140,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "f",
+   "at": [
+    270,
+    110
+   ],
+   "kind": "box",
+   "label": "filter",
+   "sub": "x > 1",
+   "w": 140,
+   "h": 80,
+   "hidden": true
+  },
+  {
+   "id": "m",
+   "at": [
+    500,
+    110
+   ],
+   "kind": "box",
+   "label": "map",
+   "sub": "x × 10",
+   "w": 140,
+   "h": 80,
+   "hidden": true
+  },
+  {
+   "id": "c",
+   "at": [
+    730,
+    110
+   ],
+   "kind": "box",
+   "label": "collect",
+   "sub": "terminal",
+   "w": 140,
+   "h": 80,
+   "hidden": true
+  },
+  {
+   "id": "e1",
+   "at": [
+    50,
+    250
+   ],
+   "kind": "cell",
+   "label": "1",
+   "w": 70,
+   "h": 48,
+   "hidden": true
+  },
+  {
+   "id": "e2",
+   "at": [
+    50,
+    250
+   ],
+   "kind": "cell",
+   "label": "2",
+   "w": 70,
+   "h": 48,
+   "hidden": true
+  },
+  {
+   "id": "e3",
+   "at": [
+    50,
+    250
+   ],
+   "kind": "cell",
+   "label": "3",
+   "w": 70,
+   "h": 48,
+   "hidden": true
+  },
+  {
+   "id": "out",
+   "at": [
+    600,
+    330
+   ],
+   "kind": "pill",
+   "label": "kết quả: [ ]",
+   "w": 270,
+   "h": 34,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "s-f",
+   "from": "src",
+   "to": "f",
+   "hidden": true
+  },
+  {
+   "id": "f-m",
+   "from": "f",
+   "to": "m",
+   "hidden": true
+  },
+  {
+   "id": "m-c",
+   "from": "m",
+   "to": "c",
+   "hidden": true
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Khai báo",
+    "en": "Declare"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Các bước trung gian chỉ mô tả, chưa chạy",
+    "en": "Intermediate operations only describe"
+   },
+   "body": {
+    "vi": "`filter` và `map` là thao tác trung gian: chúng ghi lại việc cần làm và trả về stream mới. Chưa có thao tác kết thúc thì không có gì chạy.",
+    "en": "`filter` and `map` are intermediate operations: they record the work and return a new stream. Without a terminal operation nothing runs."
+   },
+   "short": {
+    "vi": "Khai báo",
+    "en": "Declare"
+   },
+   "set": [
+    {
+     "id": "f",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "m",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "s-f",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "f-m",
+     "show": true,
+     "delay": 1100
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "stream.filter(...).map(...)  → chưa chạy gì (lazy)",
+     "tone": "yellow",
+     "delay": 1300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Kích hoạt",
+    "en": "Trigger"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Thao tác kết thúc bắt đầu kéo dữ liệu",
+    "en": "The terminal operation starts pulling data"
+   },
+   "body": {
+    "vi": "`collect`, `forEach`, `count`… là thao tác kết thúc. Khi gọi, pipeline bắt đầu chạy và kéo từng phần tử từ nguồn.",
+    "en": "`collect`, `forEach`, `count`… are terminal operations. When called, the pipeline runs and pulls elements from the source."
+   },
+   "short": {
+    "vi": "Kích hoạt",
+    "en": "Trigger"
+   },
+   "set": [
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "m-c",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c",
+     "tone": "green",
+     "delay": 600
+    },
+    {
+     "id": "out",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "note",
+     "label": ".collect(toList())  → bây giờ mới chạy",
+     "tone": "green",
+     "delay": 800
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chạy",
+    "en": "Run"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Từng phần tử đi hết pipeline rồi mới tới phần tử sau",
+    "en": "Each element goes through the whole pipeline first"
+   },
+   "body": {
+    "vi": "Phần tử 2 đi qua `filter`, rồi `map` thành 20, rồi vào kết quả. Sau đó mới tới phần tử 3. Không chạy hết `filter` cho mọi phần tử rồi mới `map`.",
+    "en": "Element 2 passes `filter`, is mapped to 20, and lands in the result. Only then comes element 3. It does not run `filter` for all elements and then `map`."
+   },
+   "short": {
+    "vi": "Từng phần tử",
+    "en": "One by one"
+   },
+   "set": [
+    {
+     "id": "e1",
+     "show": true,
+     "at": [
+      50,
+      250
+     ]
+    },
+    {
+     "id": "e1",
+     "at": [
+      280,
+      250
+     ],
+     "delay": 500
+    },
+    {
+     "id": "e1",
+     "tone": "red",
+     "delay": 1000
+    },
+    {
+     "id": "e1",
+     "show": false,
+     "delay": 1500
+    },
+    {
+     "id": "e2",
+     "show": true,
+     "at": [
+      50,
+      250
+     ],
+     "delay": 1700
+    },
+    {
+     "id": "e2",
+     "at": [
+      280,
+      250
+     ],
+     "delay": 2200
+    },
+    {
+     "id": "e2",
+     "at": [
+      510,
+      250
+     ],
+     "label": "20",
+     "tone": "green",
+     "delay": 2800
+    },
+    {
+     "id": "e2",
+     "at": [
+      740,
+      250
+     ],
+     "delay": 3400
+    },
+    {
+     "id": "out",
+     "label": "kết quả: [20]",
+     "delay": 3800
+    },
+    {
+     "id": "note",
+     "label": "1 bị filter loại → bỏ ngay. 2 đi tới cuối rồi mới tới 3",
+     "tone": "yellow",
+     "delay": 1100
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Dừng sớm",
+    "en": "Short-circuit"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Thao tác ngắt sớm và thao tác phải đọc hết",
+    "en": "Short-circuit vs operations that need everything"
+   },
+   "body": {
+    "vi": "`findFirst`, `anyMatch`, `limit` dừng ngay khi đủ. `sorted` và `distinct` phải đọc hết dữ liệu mới truyền tiếp được, nên làm vỡ luồng từng phần tử và tốn bộ nhớ.",
+    "en": "`findFirst`, `anyMatch` and `limit` stop as soon as they have enough. `sorted` and `distinct` must read all data before passing it on, which breaks the one-by-one flow and costs memory."
+   },
+   "short": {
+    "vi": "Dừng sớm",
+    "en": "Short-circuit"
+   },
+   "set": [
+    {
+     "id": "c",
+     "label": "findFirst",
+     "tone": "green"
+    },
+    {
+     "id": "e3",
+     "show": true,
+     "at": [
+      50,
+      250
+     ],
+     "delay": 300
+    },
+    {
+     "id": "note",
+     "label": "findFirst/limit dừng sớm.  sorted/distinct phải đọc hết (stateful)",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Song song",
+    "en": "Parallel"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "parallelStream không phải lúc nào cũng nhanh hơn",
+    "en": "parallelStream is not always faster"
+   },
+   "body": {
+    "vi": "`parallelStream()` chia dữ liệu cho `ForkJoinPool` chung. Chỉ có lợi với dữ liệu lớn, tính toán CPU, không chia sẻ trạng thái. Với I/O hoặc dữ liệu nhỏ thì chậm hơn và có thể làm nghẽn các việc song song khác trong ứng dụng.",
+    "en": "`parallelStream()` splits data across the common `ForkJoinPool`. It pays off only for large CPU-bound data with no shared state. For I/O or small data it is slower and can starve other parallel work in the application."
+   },
+   "short": {
+    "vi": "Song song",
+    "en": "Parallel"
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "Dùng parallel: dữ liệu lớn, CPU, không đổi biến ngoài. Tránh khi gọi I/O",
+     "tone": "red"
+    },
+    {
+     "id": "c",
+     "label": "collect",
+     "tone": "neutral"
+    }
+   ]
+  }
+ ]
+}

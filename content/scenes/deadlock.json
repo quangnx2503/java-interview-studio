@@ -1,0 +1,345 @@
+{
+ "id": "deadlock",
+ "title": {
+  "vi": "Deadlock trong Java và database",
+  "en": "Deadlock in Java and databases"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "t1",
+   "at": [
+    60,
+    70
+   ],
+   "kind": "cell",
+   "label": "Thread 1",
+   "w": 150,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "t2",
+   "at": [
+    60,
+    260
+   ],
+   "kind": "cell",
+   "label": "Thread 2",
+   "w": 150,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "l1",
+   "at": [
+    560,
+    60
+   ],
+   "kind": "box",
+   "label": "Khoá A",
+   "w": 200,
+   "h": 80,
+   "tone": "purple"
+  },
+  {
+   "id": "l2",
+   "at": [
+    560,
+    250
+   ],
+   "kind": "box",
+   "label": "Khoá B",
+   "w": 200,
+   "h": 80,
+   "tone": "purple"
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "h1",
+   "from": "t1",
+   "to": "l1",
+   "hidden": true,
+   "label": "giữ",
+   "tone": "green"
+  },
+  {
+   "id": "h2",
+   "from": "t2",
+   "to": "l2",
+   "hidden": true,
+   "label": "giữ",
+   "tone": "green"
+  },
+  {
+   "id": "w1",
+   "from": "t1",
+   "to": "l2",
+   "hidden": true,
+   "label": "chờ",
+   "tone": "red"
+  },
+  {
+   "id": "w2",
+   "from": "t2",
+   "to": "l1",
+   "hidden": true,
+   "label": "chờ",
+   "tone": "red"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Tình huống",
+    "en": "Setup"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hai thread, hai khoá",
+    "en": "Two threads, two locks"
+   },
+   "body": {
+    "vi": "Thread 1 cần cả khoá A và khoá B, Thread 2 cũng cần cả hai nhưng lấy theo thứ tự ngược lại.",
+    "en": "Thread 1 needs both lock A and lock B; Thread 2 needs both too, but takes them in the opposite order."
+   },
+   "short": {
+    "vi": "Tình huống",
+    "en": "Setup"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "T1: lock(A) → lock(B)        T2: lock(B) → lock(A)",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giữ khoá",
+    "en": "Hold"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi thread giữ một khoá",
+    "en": "Each thread holds one lock"
+   },
+   "body": {
+    "vi": "T1 lấy được khoá A, T2 lấy được khoá B. Đến đây mọi thứ vẫn bình thường.",
+    "en": "T1 gets lock A and T2 gets lock B. So far everything is normal."
+   },
+   "short": {
+    "vi": "Giữ khoá",
+    "en": "Hold"
+   },
+   "set": [
+    {
+     "id": "h1",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "h2",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "l1",
+     "tone": "green",
+     "delay": 300
+    },
+    {
+     "id": "l2",
+     "tone": "green",
+     "delay": 700
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Deadlock",
+    "en": "Deadlock"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Chờ nhau mãi mãi",
+    "en": "Waiting for each other forever"
+   },
+   "body": {
+    "vi": "T1 xin khoá B (đang do T2 giữ), T2 xin khoá A (đang do T1 giữ). Không ai nhả, không ai tiến lên được: deadlock. Cần đủ bốn điều kiện: loại trừ lẫn nhau, giữ và chờ, không bị cướp khoá, chờ vòng tròn.",
+    "en": "T1 asks for lock B (held by T2) and T2 asks for lock A (held by T1). Nobody releases, nobody progresses: a deadlock. It needs four conditions: mutual exclusion, hold and wait, no preemption, circular wait."
+   },
+   "short": {
+    "vi": "Deadlock",
+    "en": "Deadlock"
+   },
+   "set": [
+    {
+     "id": "w1",
+     "show": true
+    },
+    {
+     "id": "w2",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "t1",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "t2",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "label": "Vòng chờ: T1 → B → T2 → A → T1. Chẩn đoán: jstack / Thread.print",
+     "tone": "red",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách tránh",
+    "en": "Avoid"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Khoá theo thứ tự cố định, hoặc tryLock",
+    "en": "Fixed lock order, or tryLock"
+   },
+   "body": {
+    "vi": "Phá vòng chờ: mọi thread luôn lấy A rồi mới B. Hoặc dùng `tryLock(timeout)`: không lấy được thì nhả hết và thử lại. Giữ khoá ngắn, không gọi I/O khi đang giữ khoá. Thread pool cũng có thể tự deadlock nếu task chờ task khác trong cùng pool đã đầy.",
+    "en": "Break the cycle: every thread always takes A then B. Or use `tryLock(timeout)`: if it fails, release everything and retry. Keep locks short and avoid I/O while holding one. A thread pool can also deadlock if a task waits for another task in the same full pool."
+   },
+   "short": {
+    "vi": "Cách tránh",
+    "en": "Avoid"
+   },
+   "set": [
+    {
+     "id": "w2",
+     "show": false
+    },
+    {
+     "id": "w1",
+     "show": false
+    },
+    {
+     "id": "t2",
+     "tone": "green"
+    },
+    {
+     "id": "t1",
+     "tone": "green"
+    },
+    {
+     "id": "h2",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Thứ tự cố định A → B cho mọi thread · tryLock(timeout) · giữ khoá ngắn",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Database",
+    "en": "Database"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Trong DB: engine phát hiện và huỷ một giao dịch",
+    "en": "In a DB: the engine detects and kills one transaction"
+   },
+   "body": {
+    "vi": "Cùng cơ chế với khoá dòng: Tx A khoá dòng 1 muốn dòng 2, Tx B khoá dòng 2 muốn dòng 1. InnoDB phát hiện vòng và rollback một giao dịch (lỗi 1213), ứng dụng nên retry. Giảm bằng cách luôn cập nhật theo cùng thứ tự id và giữ giao dịch ngắn.",
+    "en": "Same mechanism with row locks: Tx A locks row 1 and wants row 2, Tx B locks row 2 and wants row 1. InnoDB detects the cycle and rolls one transaction back (error 1213); the application should retry. Reduce it by always updating in the same id order and keeping transactions short."
+   },
+   "short": {
+    "vi": "Database",
+    "en": "Database"
+   },
+   "set": [
+    {
+     "id": "t1",
+     "label": "Tx A",
+     "tone": "blue"
+    },
+    {
+     "id": "t2",
+     "label": "Tx B",
+     "tone": "orange"
+    },
+    {
+     "id": "l1",
+     "label": "Dòng 1",
+     "tone": "purple"
+    },
+    {
+     "id": "l2",
+     "label": "Dòng 2",
+     "tone": "purple"
+    },
+    {
+     "id": "h1",
+     "show": true
+    },
+    {
+     "id": "h2",
+     "show": true
+    },
+    {
+     "id": "w1",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "w2",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "t2",
+     "tone": "red",
+     "sub": "rollback (nạn nhân)",
+     "delay": 1500
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Deadlock detector chọn một nạn nhân → app retry. SHOW ENGINE INNODB STATUS",
+     "tone": "yellow",
+     "delay": 1500
+    }
+   ]
+  }
+ ]
+}

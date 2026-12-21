@@ -1,0 +1,353 @@
+{
+ "id": "replication-sharding",
+ "title": {
+  "vi": "Replication và sharding",
+  "en": "Replication and sharding"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "app",
+   "at": [
+    30,
+    160
+   ],
+   "kind": "cell",
+   "label": "Ứng dụng",
+   "w": 140,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "pr",
+   "at": [
+    400,
+    20
+   ],
+   "kind": "db",
+   "label": "Primary",
+   "sub": "nhận ghi",
+   "w": 170,
+   "h": 100,
+   "tone": "green"
+  },
+  {
+   "id": "r1",
+   "at": [
+    240,
+    240
+   ],
+   "kind": "db",
+   "label": "Replica 1",
+   "sub": "đọc",
+   "w": 170,
+   "h": 100,
+   "hidden": true
+  },
+  {
+   "id": "r2",
+   "at": [
+    600,
+    240
+   ],
+   "kind": "db",
+   "label": "Replica 2",
+   "sub": "đọc",
+   "w": 170,
+   "h": 100,
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a-p",
+   "from": "app",
+   "to": "pr",
+   "hidden": true,
+   "label": "ghi"
+  },
+  {
+   "id": "p-1",
+   "from": "pr",
+   "to": "r1",
+   "hidden": true,
+   "label": "sao chép"
+  },
+  {
+   "id": "p-2",
+   "from": "pr",
+   "to": "r2",
+   "hidden": true,
+   "label": "sao chép"
+  },
+  {
+   "id": "a-1",
+   "from": "app",
+   "to": "r1",
+   "hidden": true,
+   "label": "đọc",
+   "tone": "blue"
+  },
+  {
+   "id": "a-2",
+   "from": "app",
+   "to": "r2",
+   "hidden": true,
+   "label": "đọc",
+   "tone": "blue"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Replication",
+    "en": "Replication"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Primary nhận ghi, replica nhận bản sao",
+    "en": "The primary takes writes, replicas get copies"
+   },
+   "body": {
+    "vi": "Ghi đi vào primary. Primary gửi thay đổi (binlog) sang các replica. Replica phục vụ truy vấn đọc, giúp scale đọc và có bản dự phòng khi primary hỏng.",
+    "en": "Writes go to the primary. The primary ships changes (the binlog) to replicas. Replicas serve reads, which scales reads and gives a standby if the primary fails."
+   },
+   "short": {
+    "vi": "Replication",
+    "en": "Replication"
+   },
+   "set": [
+    {
+     "id": "a-p",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "r1",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "r2",
+     "show": true,
+     "delay": 800
+    },
+    {
+     "id": "p-1",
+     "show": true,
+     "delay": 1100
+    },
+    {
+     "id": "p-2",
+     "show": true,
+     "delay": 1200
+    },
+    {
+     "id": "a-1",
+     "show": true,
+     "delay": 1500
+    },
+    {
+     "id": "a-2",
+     "show": true,
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Độ trễ",
+    "en": "Lag"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Replication lag: replica có thể đọc dữ liệu cũ",
+    "en": "Replication lag: a replica may return stale data"
+   },
+   "body": {
+    "vi": "Sao chép bất đồng bộ nên replica luôn trễ một chút. Người dùng vừa ghi rồi đọc ngay từ replica có thể không thấy dữ liệu mình vừa lưu. Cách xử lý: đọc từ primary ngay sau khi ghi, hoặc so phiên bản/thời gian trước khi đọc replica.",
+    "en": "Replication is asynchronous so replicas lag a little. A user who just wrote and reads at once from a replica may not see their own data. Handle it by reading from the primary right after a write, or comparing a version or timestamp before using a replica."
+   },
+   "short": {
+    "vi": "Độ trễ",
+    "en": "Lag"
+   },
+   "set": [
+    {
+     "id": "r1",
+     "sub": "chậm 2 giây",
+     "tone": "red"
+    },
+    {
+     "id": "p-1",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Ghi xong đọc ngay từ replica → chưa thấy (read-your-writes)",
+     "tone": "red",
+     "delay": 400
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Failover",
+    "en": "Failover"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Primary hỏng thì nâng replica lên",
+    "en": "If the primary fails, promote a replica"
+   },
+   "body": {
+    "vi": "Khi primary chết, hệ thống chọn một replica cập nhật nhất làm primary mới. Với sao chép bất đồng bộ có thể mất những ghi cuối chưa kịp sang. Sao chép đồng bộ an toàn hơn nhưng chậm hơn và chặn khi replica sập.",
+    "en": "When the primary dies, a replica that is most up to date is promoted. With asynchronous replication the latest writes not yet copied can be lost. Synchronous replication is safer but slower and blocks if a replica is down."
+   },
+   "short": {
+    "vi": "Failover",
+    "en": "Failover"
+   },
+   "set": [
+    {
+     "id": "pr",
+     "sub": "đã sập",
+     "tone": "red"
+    },
+    {
+     "id": "r1",
+     "sub": "được nâng lên Primary",
+     "tone": "green",
+     "delay": 800
+    },
+    {
+     "id": "p-1",
+     "tone": "neutral"
+    },
+    {
+     "id": "note",
+     "label": "Async: có thể mất vài ghi cuối · Sync: an toàn hơn nhưng chậm hơn",
+     "tone": "yellow",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Sharding",
+    "en": "Sharding"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Sharding: chia dữ liệu theo khoá",
+    "en": "Sharding: split the data by a key"
+   },
+   "body": {
+    "vi": "Khi một máy không chứa/ghi nổi, chia dữ liệu thành các shard theo khoá (ví dụ `hash(user_id) % 3`). Mỗi shard chứa một phần, ghi và dung lượng được scale ngang. Cần router biết user nào ở shard nào.",
+    "en": "When one machine cannot store or write it all, split the data into shards by a key (for example `hash(user_id) % 3`). Each shard holds a part, so writes and capacity scale out. A router must know which user lives on which shard."
+   },
+   "short": {
+    "vi": "Sharding",
+    "en": "Sharding"
+   },
+   "set": [
+    {
+     "id": "pr",
+     "label": "Shard 0",
+     "sub": "user_id % 3 = 0",
+     "tone": "purple"
+    },
+    {
+     "id": "r1",
+     "label": "Shard 1",
+     "sub": "user_id % 3 = 1",
+     "tone": "purple"
+    },
+    {
+     "id": "r2",
+     "label": "Shard 2",
+     "sub": "user_id % 3 = 2",
+     "tone": "purple"
+    },
+    {
+     "id": "p-1",
+     "show": false
+    },
+    {
+     "id": "p-2",
+     "show": false
+    },
+    {
+     "id": "a-p",
+     "label": "user 3, 6"
+    },
+    {
+     "id": "a-1",
+     "label": "user 1, 4"
+    },
+    {
+     "id": "a-2",
+     "label": "user 2, 5"
+    },
+    {
+     "id": "a-1",
+     "tone": "neutral"
+    },
+    {
+     "id": "a-2",
+     "tone": "neutral"
+    },
+    {
+     "id": "note",
+     "label": "Chọn shard key phân bố đều, và là thứ truy vấn hay dùng",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đánh đổi",
+    "en": "Trade-offs"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Truy vấn và giao dịch qua nhiều shard rất đắt",
+    "en": "Cross-shard queries and transactions are expensive"
+   },
+   "body": {
+    "vi": "JOIN hoặc giao dịch trải nhiều shard phải gom ở tầng ứng dụng hoặc dùng saga. Thêm shard làm đổi `% n` nên phải chuyển nhiều dữ liệu: consistent hashing chỉ di chuyển một phần nhỏ. Sharding là lựa chọn sau cùng, sau index, cache và replica.",
+    "en": "A JOIN or transaction spanning shards must be combined in the application or use a saga. Adding a shard changes `% n` and moves lots of data: consistent hashing moves only a small part. Sharding is a last resort, after indexes, caching and replicas."
+   },
+   "short": {
+    "vi": "Đánh đổi",
+    "en": "Trade-offs"
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "Cross-shard JOIN/transaction → khó. Thêm shard → consistent hashing. Sharding là phương án cuối",
+     "tone": "red"
+    }
+   ]
+  }
+ ]
+}

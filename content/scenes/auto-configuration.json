@@ -1,0 +1,307 @@
+{
+ "id": "auto-configuration",
+ "title": {
+  "vi": "Auto-configuration hoạt động thế nào",
+  "en": "How auto-configuration works"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cp",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "box",
+   "label": "Classpath",
+   "sub": "spring-boot-starter-data-jpa",
+   "w": 250,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "im",
+   "at": [
+    340,
+    60
+   ],
+   "kind": "box",
+   "label": "AutoConfiguration.imports",
+   "sub": "danh sách cấu hình có sẵn",
+   "w": 260,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "cd",
+   "at": [
+    660,
+    60
+   ],
+   "kind": "box",
+   "label": "Điều kiện",
+   "sub": "@ConditionalOn…",
+   "w": 220,
+   "h": 90,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "bn",
+   "at": [
+    660,
+    240
+   ],
+   "kind": "cell",
+   "label": "DataSource",
+   "sub": "bean tự tạo",
+   "w": 200,
+   "h": 56,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "me",
+   "at": [
+    340,
+    240
+   ],
+   "kind": "cell",
+   "label": "@Bean DataSource",
+   "sub": "do bạn định nghĩa",
+   "w": 240,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-i",
+   "from": "cp",
+   "to": "im",
+   "hidden": true,
+   "label": "đọc"
+  },
+  {
+   "id": "i-d",
+   "from": "im",
+   "to": "cd",
+   "hidden": true,
+   "label": "kiểm tra"
+  },
+  {
+   "id": "d-b",
+   "from": "cd",
+   "to": "bn",
+   "hidden": true,
+   "label": "đạt"
+  },
+  {
+   "id": "m-d",
+   "from": "me",
+   "to": "cd",
+   "hidden": true,
+   "label": "có sẵn",
+   "tone": "orange"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Starter",
+    "en": "Starter"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Starter thêm thư viện vào classpath",
+    "en": "A starter adds libraries to the classpath"
+   },
+   "body": {
+    "vi": "Thêm `spring-boot-starter-data-jpa` kéo theo Hibernate, driver, Spring Data. Boot nhìn **cái gì có trên classpath** để đoán bạn cần gì.",
+    "en": "Adding `spring-boot-starter-data-jpa` pulls in Hibernate, a driver and Spring Data. Boot looks at **what is on the classpath** to guess what you need."
+   },
+   "short": {
+    "vi": "Starter",
+    "en": "Starter"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "Boot không đọc ý nghĩ: nó dựa vào thư viện có mặt và cấu hình bạn đưa",
+     "tone": "yellow",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Danh sách",
+    "en": "List"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Boot đọc danh sách auto-configuration",
+    "en": "Boot reads the list of auto-configurations"
+   },
+   "body": {
+    "vi": "Mỗi starter đi kèm file `META-INF/spring/…AutoConfiguration.imports` liệt kê các lớp cấu hình. `@SpringBootApplication` (qua `@EnableAutoConfiguration`) nạp tất cả chúng làm ứng viên.",
+    "en": "Each starter ships a `META-INF/spring/…AutoConfiguration.imports` file listing configuration classes. `@SpringBootApplication` (through `@EnableAutoConfiguration`) loads them all as candidates."
+   },
+   "short": {
+    "vi": "Danh sách",
+    "en": "List"
+   },
+   "set": [
+    {
+     "id": "im",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c-i",
+     "show": true,
+     "delay": 700
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Điều kiện",
+    "en": "Conditions"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi cấu hình tự kiểm tra điều kiện",
+    "en": "Each configuration checks its own conditions"
+   },
+   "body": {
+    "vi": "Ứng viên chỉ chạy khi đạt điều kiện: `@ConditionalOnClass` (có thư viện), `@ConditionalOnProperty` (có thuộc tính), `@ConditionalOnMissingBean` (bạn chưa tự khai báo). Đạt hết thì tạo bean, ví dụ `DataSource`.",
+    "en": "A candidate applies only when its conditions hold: `@ConditionalOnClass` (library present), `@ConditionalOnProperty` (property set), `@ConditionalOnMissingBean` (you did not declare one). If all pass, it creates the bean, for example a `DataSource`."
+   },
+   "short": {
+    "vi": "Điều kiện",
+    "en": "Conditions"
+   },
+   "set": [
+    {
+     "id": "cd",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "i-d",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "bn",
+     "show": true,
+     "delay": 1300
+    },
+    {
+     "id": "d-b",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "cd",
+     "tone": "green",
+     "delay": 1300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lùi lại",
+    "en": "Back off"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Bạn tự khai báo thì Boot lùi lại",
+    "en": "Boot backs off when you declare your own"
+   },
+   "body": {
+    "vi": "Nếu bạn tự định nghĩa `@Bean DataSource`, điều kiện `@ConditionalOnMissingBean` sai nên cấu hình tự động bỏ qua. Cấu hình của bạn luôn thắng. Loại hẳn một auto-config bằng `exclude`.",
+    "en": "If you define your own `@Bean DataSource`, `@ConditionalOnMissingBean` is false so the auto-configuration is skipped. Your configuration always wins. Remove one entirely with `exclude`."
+   },
+   "short": {
+    "vi": "Lùi lại",
+    "en": "Back off"
+   },
+   "set": [
+    {
+     "id": "me",
+     "show": true
+    },
+    {
+     "id": "m-d",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "bn",
+     "tone": "red",
+     "sub": "bị bỏ qua",
+     "delay": 1200
+    },
+    {
+     "id": "d-b",
+     "show": false,
+     "delay": 1200
+    },
+    {
+     "id": "cd",
+     "tone": "orange",
+     "delay": 1200
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Gỡ lỗi",
+    "en": "Debug"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Xem vì sao một bean có hoặc không",
+    "en": "See why a bean exists or not"
+   },
+   "body": {
+    "vi": "Chạy với `--debug` (hoặc `debug=true`) để in conditions report: nhóm `Positive matches` và `Negative matches` cho biết từng auto-config đạt hay trượt điều kiện nào. Cũng có endpoint `/actuator/conditions`.",
+    "en": "Run with `--debug` (or `debug=true`) to print the conditions report: `Positive matches` and `Negative matches` show which condition each auto-configuration passed or failed. There is also the `/actuator/conditions` endpoint."
+   },
+   "short": {
+    "vi": "Gỡ lỗi",
+    "en": "Debug"
+   },
+   "set": [
+    {
+     "id": "note",
+     "label": "--debug → Conditions Evaluation Report (Positive / Negative matches)",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,336 @@
+{
+ "id": "ioc-di",
+ "title": {
+  "vi": "IoC và Dependency Injection",
+  "en": "IoC and Dependency Injection"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "ctx",
+   "at": [
+    310,
+    20
+   ],
+   "kind": "box",
+   "label": "ApplicationContext",
+   "sub": "container quản lý bean",
+   "w": 300,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "svc",
+   "at": [
+    40,
+    170
+   ],
+   "kind": "box",
+   "label": "OrderService",
+   "w": 210,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "gw",
+   "at": [
+    360,
+    170
+   ],
+   "kind": "box",
+   "label": "PaymentGateway",
+   "sub": "interface",
+   "w": 210,
+   "h": 80,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "repo",
+   "at": [
+    680,
+    170
+   ],
+   "kind": "box",
+   "label": "OrderRepository",
+   "w": 200,
+   "h": 80,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "gwB",
+   "at": [
+    360,
+    290
+   ],
+   "kind": "box",
+   "label": "BackupGateway",
+   "sub": "impl thứ hai",
+   "w": 210,
+   "h": 70,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "err",
+   "at": [
+    40,
+    290
+   ],
+   "kind": "pill",
+   "label": "NoUniqueBeanDefinitionException",
+   "w": 300,
+   "h": 34,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "c-s",
+   "from": "ctx",
+   "to": "svc",
+   "hidden": true,
+   "label": "inject"
+  },
+  {
+   "id": "c-g",
+   "from": "ctx",
+   "to": "gw",
+   "hidden": true,
+   "label": "tạo"
+  },
+  {
+   "id": "c-r",
+   "from": "ctx",
+   "to": "repo",
+   "hidden": true,
+   "label": "tạo"
+  },
+  {
+   "id": "s-g",
+   "from": "svc",
+   "to": "gw",
+   "hidden": true,
+   "label": "dùng"
+  },
+  {
+   "id": "s-r",
+   "from": "svc",
+   "to": "repo",
+   "hidden": true,
+   "label": "dùng"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Không có DI",
+    "en": "Without DI"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Class tự tạo dependency bằng new",
+    "en": "The class creates its own dependencies with new"
+   },
+   "body": {
+    "vi": "`OrderService` tự `new StripeGateway()`. Nó dính chặt vào một cài đặt cụ thể: đổi gateway phải sửa code, test phải gọi cổng thanh toán thật.",
+    "en": "`OrderService` does `new StripeGateway()` itself. It is welded to one implementation: switching gateways needs a code change and tests hit the real payment service."
+   },
+   "short": {
+    "vi": "Không DI",
+    "en": "Without DI"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": true,
+     "label": "class OrderService { Gateway gw = new StripeGateway(); }   → phụ thuộc cứng",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "IoC",
+    "en": "IoC"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đảo ngược quyền kiểm soát: container tạo và nối",
+    "en": "Inversion of control: the container creates and wires"
+   },
+   "body": {
+    "vi": "Thay vì class tự tạo, Spring container tạo các bean và truyền vào nơi cần. Class chỉ khai báo nó cần gì, không biết ai cung cấp.",
+    "en": "Instead of a class creating things, the Spring container creates the beans and passes them in. The class only declares what it needs, not who provides it."
+   },
+   "short": {
+    "vi": "IoC",
+    "en": "IoC"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ctx",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "gw",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "repo",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "c-g",
+     "show": true,
+     "delay": 1100
+    },
+    {
+     "id": "c-r",
+     "show": true,
+     "delay": 1300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tiêm",
+    "en": "Inject"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Constructor injection: bean nhận dependency từ ngoài",
+    "en": "Constructor injection: the bean receives its dependencies"
+   },
+   "body": {
+    "vi": "Container thấy `OrderService(PaymentGateway gw, OrderRepository repo)` và truyền đúng bean vào. Dependency là bắt buộc, field `final`, object luôn hợp lệ và dễ test bằng tay.",
+    "en": "The container sees `OrderService(PaymentGateway gw, OrderRepository repo)` and passes the right beans. Dependencies are required, fields are `final`, the object is always valid and easy to test by hand."
+   },
+   "short": {
+    "vi": "Tiêm",
+    "en": "Inject"
+   },
+   "set": [
+    {
+     "id": "c-s",
+     "show": true
+    },
+    {
+     "id": "s-g",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "s-r",
+     "show": true,
+     "delay": 800
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Ưu tiên constructor injection; field injection ẩn dependency và cần reflection",
+     "tone": "green",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Trùng kiểu",
+    "en": "Ambiguity"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Hai bean cùng kiểu thì container không biết chọn",
+    "en": "Two beans of one type: the container cannot choose"
+   },
+   "body": {
+    "vi": "Có thêm `BackupGateway` cùng implement `PaymentGateway`: Spring ném `NoUniqueBeanDefinitionException`. Chọn bằng `@Primary` (mặc định), `@Qualifier(\"…\")` (chỉ định) hoặc đặt tên tham số trùng tên bean.",
+    "en": "With a second `BackupGateway` implementing `PaymentGateway`, Spring throws `NoUniqueBeanDefinitionException`. Choose with `@Primary` (default), `@Qualifier(\"…\")` (explicit) or by matching the parameter name to the bean name."
+   },
+   "short": {
+    "vi": "Trùng kiểu",
+    "en": "Ambiguity"
+   },
+   "set": [
+    {
+     "id": "gwB",
+     "show": true
+    },
+    {
+     "id": "err",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "note",
+     "label": "Sửa: @Primary trên bean mặc định, hoặc @Qualifier ở chỗ tiêm",
+     "tone": "yellow",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lợi ích",
+    "en": "Benefits"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Dễ thay thế, dễ test",
+    "en": "Easy to replace, easy to test"
+   },
+   "body": {
+    "vi": "Vì `OrderService` chỉ biết interface, test chỉ cần truyền mock vào constructor, không cần khởi động Spring. Đổi cài đặt theo môi trường chỉ cần đổi cấu hình. Đây là Dependency Inversion trong SOLID.",
+    "en": "Since `OrderService` knows only the interface, a test just passes a mock to the constructor, with no Spring startup. Switching implementations per environment is a configuration change. This is Dependency Inversion from SOLID."
+   },
+   "short": {
+    "vi": "Lợi ích",
+    "en": "Benefits"
+   },
+   "set": [
+    {
+     "id": "gwB",
+     "show": false
+    },
+    {
+     "id": "err",
+     "show": false
+    },
+    {
+     "id": "note",
+     "label": "new OrderService(mockGateway, mockRepo)   // test không cần Spring",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

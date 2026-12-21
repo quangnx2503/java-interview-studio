@@ -1,5 +1,20 @@
 [
  {
+  "id": "aop-proxy",
+  "title": {
+   "vi": "AOP và proxy",
+   "en": "AOP and proxies"
+  },
+  "level": "Spring",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "aop-va-proxy",
+   "jdk-dynamic-proxy-va-cglib",
+   "transactional-goi-noi-bo-trong-cung-class"
+  ]
+ },
+ {
   "id": "api-gateway",
   "title": {
    "vi": "API gateway làm gì",
@@ -10,6 +25,32 @@
   "steps": 5,
   "cardIds": [
    "api-gateway-lam-gi"
+  ]
+ },
+ {
+  "id": "arraylist-linkedlist",
+  "title": {
+   "vi": "ArrayList và LinkedList",
+   "en": "ArrayList vs LinkedList"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "arraylist-va-linkedlist"
+  ]
+ },
+ {
+  "id": "auto-configuration",
+  "title": {
+   "vi": "Auto-configuration hoạt động thế nào",
+   "en": "How auto-configuration works"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "auto-configuration-hoat-dong-the-nao"
   ]
  },
  {
@@ -26,6 +67,33 @@
   ]
  },
  {
+  "id": "bean-scope",
+  "title": {
+   "vi": "Singleton và prototype bean",
+   "en": "Singleton and prototype beans"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "bean-scope-va-singleton-co-thread-safe-khong",
+   "singleton-va-prototype-bean"
+  ]
+ },
+ {
+  "id": "cap-theorem",
+  "title": {
+   "vi": "CAP và PACELC",
+   "en": "CAP and PACELC"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "cap-va-pacelc"
+  ]
+ },
+ {
   "id": "circuit-breaker",
   "title": {
    "vi": "Circuit breaker: đừng kéo sập cả hệ thống",
@@ -39,6 +107,19 @@
   ]
  },
  {
+  "id": "classloader",
+  "title": {
+   "vi": "ClassLoader và parent delegation",
+   "en": "ClassLoader and parent delegation"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "classloader-va-qua-trinh-nap-lop"
+  ]
+ },
+ {
   "id": "completable-future",
   "title": {
    "vi": "CompletableFuture: gọi song song",
@@ -49,6 +130,20 @@
   "steps": 5,
   "cardIds": [
    "completablefuture"
+  ]
+ },
+ {
+  "id": "deadlock",
+  "title": {
+   "vi": "Deadlock trong Java và database",
+   "en": "Deadlock in Java and databases"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "deadlock-trong-java-va-virtual-thread",
+   "deadlock-trong-db-xu-ly-the-nao"
   ]
  },
  {
@@ -66,6 +161,19 @@
   ]
  },
  {
+  "id": "equals-hashcode",
+  "title": {
+   "vi": "equals và hashCode trong HashMap",
+   "en": "equals and hashCode in a HashMap"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "equals-va-hashcode-contract"
+  ]
+ },
+ {
   "id": "fail-fast-iterator",
   "title": {
    "vi": "ConcurrentModificationException và fail-fast",
@@ -76,6 +184,19 @@
   "steps": 4,
   "cardIds": [
    "concurrentmodificationexception-va-fail-fast"
+  ]
+ },
+ {
+  "id": "generics-erasure",
+  "title": {
+   "vi": "Generics và type erasure",
+   "en": "Generics and type erasure"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "generics-va-type-erasure"
   ]
  },
  {
@@ -106,6 +227,19 @@
   ]
  },
  {
+  "id": "ioc-di",
+  "title": {
+   "vi": "IoC và Dependency Injection",
+   "en": "IoC and Dependency Injection"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "ioc-va-dependency-injection"
+  ]
+ },
+ {
   "id": "isolation-levels",
   "title": {
    "vi": "Isolation level và các hiện tượng đọc",
@@ -117,6 +251,33 @@
   "cardIds": [
    "isolation-level-va-cac-hien-tuong-doc",
    "transactional-propagation-va-isolation"
+  ]
+ },
+ {
+  "id": "jmm-volatile",
+  "title": {
+   "vi": "Java Memory Model và volatile",
+   "en": "Java Memory Model and volatile"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "java-memory-model-va-happens-before"
+  ]
+ },
+ {
+  "id": "jpa-entity-lifecycle",
+  "title": {
+   "vi": "Vòng đời entity JPA",
+   "en": "The JPA entity lifecycle"
+  },
+  "level": "Spring",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "vong-doi-entity-jpa-lazy-loading-va-dirty-checking",
+   "hibernate-cache-l1-va-l2"
   ]
  },
  {
@@ -161,6 +322,20 @@
   ]
  },
  {
+  "id": "mvcc",
+  "title": {
+   "vi": "ACID và MVCC",
+   "en": "ACID and MVCC"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "acid-va-mvcc",
+   "isolation-level-va-cac-hien-tuong-doc"
+  ]
+ },
+ {
   "id": "mysql-index",
   "title": {
    "vi": "Index B+Tree và leftmost prefix",
@@ -188,6 +363,20 @@
   ]
  },
  {
+  "id": "oauth2-flow",
+  "title": {
+   "vi": "OAuth2 authorization code + PKCE",
+   "en": "OAuth2 authorization code + PKCE"
+  },
+  "level": "Bảo mật",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "oauth2-va-openid-connect",
+   "spring-security-voi-jwt"
+  ]
+ },
+ {
   "id": "optimistic-vs-pessimistic",
   "title": {
    "vi": "Optimistic và pessimistic locking",
@@ -199,6 +388,32 @@
   "cardIds": [
    "optimistic-va-pessimistic-locking",
    "cau-hoi-ky-thuat-da-luyen-optimistic-va-pessimistic-locking"
+  ]
+ },
+ {
+  "id": "pagination",
+  "title": {
+   "vi": "Phân trang: OFFSET và keyset",
+   "en": "Pagination: OFFSET vs keyset"
+  },
+  "level": "Database",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "phan-trang-bang-lon"
+  ]
+ },
+ {
+  "id": "rate-limiting",
+  "title": {
+   "vi": "Rate limiting: token bucket",
+   "en": "Rate limiting: token bucket"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "rate-limiting"
   ]
  },
  {
@@ -228,6 +443,19 @@
   ]
  },
  {
+  "id": "replication-sharding",
+  "title": {
+   "vi": "Replication và sharding",
+   "en": "Replication and sharding"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "replication-va-sharding"
+  ]
+ },
+ {
   "id": "saga-outbox",
   "title": {
    "vi": "Saga và outbox",
@@ -239,6 +467,59 @@
   "cardIds": [
    "saga-va-outbox",
    "microservices-mot-buoc-loi-thi-giu-du-lieu-nhat-quan-the-nao"
+  ]
+ },
+ {
+  "id": "scale-service",
+  "title": {
+   "vi": "Scale một service",
+   "en": "Scaling a service"
+  },
+  "level": "Hệ thống",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "scale-mot-service-the-nao"
+  ]
+ },
+ {
+  "id": "spring-boot-startup",
+  "title": {
+   "vi": "Spring Boot khởi động thế nào",
+   "en": "How Spring Boot starts"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "spring-boot-khoi-dong-the-nao"
+  ]
+ },
+ {
+  "id": "spring-mvc-flow",
+  "title": {
+   "vi": "Luồng request trong Spring MVC",
+   "en": "The Spring MVC request flow"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "luong-request-trong-spring-mvc",
+   "xu-ly-loi-tap-trung"
+  ]
+ },
+ {
+  "id": "stream-lazy",
+  "title": {
+   "vi": "Stream: pipeline lazy",
+   "en": "Streams are lazy pipelines"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "stream-api"
   ]
  },
  {
@@ -256,6 +537,34 @@
   ]
  },
  {
+  "id": "sync-vs-async",
+  "title": {
+   "vi": "Đồng bộ và bất đồng bộ giữa service",
+   "en": "Synchronous vs asynchronous services"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "synchronous-hay-asynchronous-giua-cac-service",
+   "giao-tiep-dong-bo-va-bat-dong-bo-giua-service"
+  ]
+ },
+ {
+  "id": "synchronized-cas",
+  "title": {
+   "vi": "synchronized, ReentrantLock và CAS",
+   "en": "synchronized, ReentrantLock and CAS"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "synchronized-volatile-reentrantlock-va-atomic",
+   "synchronized-volatile-reentrantlock-atomicinteger"
+  ]
+ },
+ {
   "id": "thread-pool",
   "title": {
    "vi": "Thread pool: core, queue, max",
@@ -266,6 +575,19 @@
   "steps": 6,
   "cardIds": [
    "thread-pool-va-executorservice"
+  ]
+ },
+ {
+  "id": "threadlocal",
+  "title": {
+   "vi": "ThreadLocal và rò rỉ dữ liệu",
+   "en": "ThreadLocal and data leaks"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "threadlocal-va-ro-ri-bo-nho"
   ]
  },
  {

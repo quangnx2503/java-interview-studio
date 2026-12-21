@@ -1,0 +1,355 @@
+{
+ "id": "generics-erasure",
+ "title": {
+  "vi": "Generics và type erasure",
+  "en": "Generics and type erasure"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "src",
+   "at": [
+    40,
+    60
+   ],
+   "kind": "box",
+   "label": "Source",
+   "sub": "List<String>",
+   "w": 220,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "cmp",
+   "at": [
+    350,
+    60
+   ],
+   "kind": "box",
+   "label": "Compiler",
+   "sub": "kiểm tra kiểu",
+   "w": 220,
+   "h": 90,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "bc",
+   "at": [
+    660,
+    60
+   ],
+   "kind": "box",
+   "label": "Bytecode",
+   "sub": "List (raw)",
+   "w": 220,
+   "h": 90,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    40,
+    200
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "c1",
+   "at": [
+    120,
+    270
+   ],
+   "kind": "cell",
+   "label": "List<String>",
+   "sub": "ArrayList.class",
+   "w": 190,
+   "h": 56,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "c2",
+   "at": [
+    360,
+    270
+   ],
+   "kind": "cell",
+   "label": "List<Integer>",
+   "sub": "ArrayList.class",
+   "w": 190,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "same",
+   "at": [
+    600,
+    278
+   ],
+   "kind": "pill",
+   "label": "getClass() giống nhau",
+   "w": 280,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "s-c",
+   "from": "src",
+   "to": "cmp",
+   "hidden": true,
+   "label": "biên dịch"
+  },
+  {
+   "id": "c-b",
+   "from": "cmp",
+   "to": "bc",
+   "hidden": true,
+   "label": "xoá <T>"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Biên dịch",
+    "en": "Compile time"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Compiler kiểm tra kiểu trước khi chạy",
+    "en": "The compiler checks types before running"
+   },
+   "body": {
+    "vi": "Generics cho lỗi kiểu ngay lúc biên dịch. `List<String>` không cho `add(1)`: compiler từ chối, bạn không phải chờ `ClassCastException` lúc chạy.",
+    "en": "Generics report type errors at compile time. `List<String>` does not accept `add(1)`: the compiler rejects it, so you do not wait for a `ClassCastException` at runtime."
+   },
+   "short": {
+    "vi": "Biên dịch",
+    "en": "Compile time"
+   },
+   "set": [
+    {
+     "id": "cmp",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "s-c",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "List<String> a = new ArrayList<>();   a.add(1);   // lỗi biên dịch",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Lỗi kiểu bị chặn ngay lúc compile",
+     "tone": "green",
+     "delay": 1200
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Xoá kiểu",
+    "en": "Erasure"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Type erasure: kiểu tham số bị xoá trong bytecode",
+    "en": "Type erasure: type arguments vanish from bytecode"
+   },
+   "body": {
+    "vi": "Để tương thích ngược, compiler xoá `<String>` rồi chèn ép kiểu (`(String) a.get(0)`) ở chỗ dùng. Trong bytecode chỉ còn `List`.",
+    "en": "For backward compatibility the compiler removes `<String>` and inserts a cast (`(String) a.get(0)`) where the value is used. Only `List` remains in the bytecode."
+   },
+   "short": {
+    "vi": "Xoá kiểu",
+    "en": "Erasure"
+   },
+   "set": [
+    {
+     "id": "bc",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "c-b",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "code",
+     "label": "List a = new ArrayList();   String s = (String) a.get(0);   // cast do compiler chèn",
+     "tone": "green",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Lúc chạy không còn thông tin <String>",
+     "tone": "yellow",
+     "delay": 1200
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hệ quả",
+    "en": "Consequence"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "List<String> và List<Integer> là cùng một class",
+    "en": "List<String> and List<Integer> are the same class"
+   },
+   "body": {
+    "vi": "Vì kiểu bị xoá, `a.getClass() == b.getClass()` là `true`. JVM không biết một List chứa gì lúc chạy.",
+    "en": "Because types are erased, `a.getClass() == b.getClass()` is `true`. At runtime the JVM does not know what a List holds."
+   },
+   "short": {
+    "vi": "Cùng class",
+    "en": "Same class"
+   },
+   "set": [
+    {
+     "id": "c1",
+     "show": true
+    },
+    {
+     "id": "c2",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "same",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "code",
+     "label": "a.getClass() == b.getClass()   // true",
+     "tone": "yellow",
+     "delay": 700
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Không có List<String>.class riêng",
+     "tone": "yellow",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giới hạn",
+    "en": "Limits"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Những thứ không làm được vì erasure",
+    "en": "What you cannot do because of erasure"
+   },
+   "body": {
+    "vi": "Không `new T()`, không `new T[10]`, không `instanceof List<String>`. Muốn tạo object theo kiểu thì truyền `Class<T>` hoặc `Supplier<T>`. Jackson đọc kiểu qua `TypeReference` (super type token) vì chữ ký lớp cha vẫn được giữ.",
+    "en": "You cannot `new T()`, `new T[10]` or use `instanceof List<String>`. To create objects by type pass a `Class<T>` or `Supplier<T>`. Jackson reads types through `TypeReference` (a super type token) because superclass signatures are kept."
+   },
+   "short": {
+    "vi": "Giới hạn",
+    "en": "Limits"
+   },
+   "set": [
+    {
+     "id": "c1",
+     "show": false
+    },
+    {
+     "id": "c2",
+     "show": false
+    },
+    {
+     "id": "same",
+     "show": false
+    },
+    {
+     "id": "code",
+     "label": "new T()   new T[10]   x instanceof List<String>   // đều không biên dịch",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Truyền Class<T> hoặc Supplier<T>; đọc kiểu động bằng TypeReference",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Wildcard",
+    "en": "Wildcards"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "PECS: producer extends, consumer super",
+    "en": "PECS: producer extends, consumer super"
+   },
+   "body": {
+    "vi": "Generics là bất biến: `List<Integer>` không phải `List<Number>`. `? extends Number` để đọc (producer), không thêm được. `? super Integer` để ghi (consumer), đọc ra chỉ là `Object`. Mảng thì covariant nhưng kiểm tra lúc chạy (`ArrayStoreException`).",
+    "en": "Generics are invariant: `List<Integer>` is not a `List<Number>`. `? extends Number` is for reading (producer) and nothing can be added. `? super Integer` is for writing (consumer), reads give only `Object`. Arrays are covariant but checked at runtime (`ArrayStoreException`)."
+   },
+   "short": {
+    "vi": "PECS",
+    "en": "PECS"
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "List<? extends Number> src  → đọc ra Number | List<? super Integer> dst  → thêm Integer",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "PECS: Producer Extends, Consumer Super",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

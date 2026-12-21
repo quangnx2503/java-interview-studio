@@ -1,0 +1,370 @@
+{
+ "id": "equals-hashcode",
+ "title": {
+  "vi": "equals và hashCode trong HashMap",
+  "en": "equals and hashCode in a HashMap"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "k",
+   "at": [
+    40,
+    24
+   ],
+   "kind": "pill",
+   "label": "map.get(new Money(5, VND))",
+   "w": 360,
+   "h": 34,
+   "tone": "blue"
+  },
+  {
+   "id": "h",
+   "at": [
+    40,
+    92
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 300,
+   "h": 34,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "b0",
+   "at": [
+    300,
+    200
+   ],
+   "kind": "cell",
+   "label": "bucket 0",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "b1",
+   "at": [
+    450,
+    200
+   ],
+   "kind": "cell",
+   "label": "bucket 1",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "b2",
+   "at": [
+    600,
+    200
+   ],
+   "kind": "cell",
+   "label": "bucket 2",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "b3",
+   "at": [
+    750,
+    200
+   ],
+   "kind": "cell",
+   "label": "bucket 3",
+   "w": 130,
+   "h": 56,
+   "hidden": true
+  },
+  {
+   "id": "o1",
+   "at": [
+    600,
+    290
+   ],
+   "kind": "cell",
+   "label": "Money 5 VND",
+   "sub": "key đã lưu",
+   "w": 130,
+   "h": 56,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "res",
+   "at": [
+    40,
+    370
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "k-h",
+   "from": "k",
+   "to": "h",
+   "hidden": true
+  },
+  {
+   "id": "h-b2",
+   "from": "h",
+   "to": "b2",
+   "hidden": true,
+   "label": "index"
+  },
+  {
+   "id": "h-b0",
+   "from": "h",
+   "to": "b0",
+   "hidden": true,
+   "label": "index"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Tìm kiếm",
+    "en": "Lookup"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "hashCode chọn bucket trước",
+    "en": "hashCode picks the bucket first"
+   },
+   "body": {
+    "vi": "`HashMap.get` gọi `hashCode()` của key để tính chỉ số bucket. Việc tìm chỉ xảy ra trong đúng bucket đó, không quét cả bảng.",
+    "en": "`HashMap.get` calls the key's `hashCode()` to compute the bucket index. The search happens only inside that bucket, not across the table."
+   },
+   "short": {
+    "vi": "Chọn bucket",
+    "en": "Pick bucket"
+   },
+   "set": [
+    {
+     "id": "h",
+     "show": true,
+     "label": "hashCode() = 1234  →  1234 & 3 = 2",
+     "delay": 400
+    },
+    {
+     "id": "k-h",
+     "show": true,
+     "delay": 500
+    },
+    {
+     "id": "b0",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "b1",
+     "show": true,
+     "delay": 850
+    },
+    {
+     "id": "b2",
+     "show": true,
+     "delay": 1000
+    },
+    {
+     "id": "b3",
+     "show": true,
+     "delay": 1150
+    },
+    {
+     "id": "h-b2",
+     "show": true,
+     "delay": 1500
+    },
+    {
+     "id": "b2",
+     "tone": "purple",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đối chiếu",
+    "en": "Match"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "equals xác nhận đúng key trong bucket",
+    "en": "equals confirms the key inside the bucket"
+   },
+   "body": {
+    "vi": "Trong bucket có thể có nhiều key. `HashMap` gọi `equals()` để chọn đúng key. Cả hai trùng thì tìm thấy.",
+    "en": "A bucket may hold several keys. `HashMap` calls `equals()` to pick the right one. When both match, the key is found."
+   },
+   "short": {
+    "vi": "equals",
+    "en": "equals"
+   },
+   "set": [
+    {
+     "id": "o1",
+     "show": true
+    },
+    {
+     "id": "res",
+     "show": true,
+     "label": "hashCode cùng bucket + equals() = true  →  tìm thấy",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Chỉ override equals: hashCode mặc định khác nhau",
+    "en": "Overriding only equals: default hashCodes differ"
+   },
+   "body": {
+    "vi": "Hai object `Money(5, VND)` bằng nhau theo `equals`, nhưng `hashCode()` mặc định lấy từ địa chỉ nên khác. `get` đi vào bucket khác, không thấy key đã lưu.",
+    "en": "Two `Money(5, VND)` objects are equal by `equals`, but the default `hashCode()` comes from the identity, so it differs. `get` goes to another bucket and misses the stored key."
+   },
+   "short": {
+    "vi": "Thiếu hashCode",
+    "en": "Missing hashCode"
+   },
+   "set": [
+    {
+     "id": "k",
+     "label": "map.get(new Money(5, VND))  // object khác",
+     "tone": "red"
+    },
+    {
+     "id": "h",
+     "label": "hashCode() mặc định = 99  →  99 & 3 = 3",
+     "tone": "red"
+    },
+    {
+     "id": "h-b2",
+     "show": false
+    },
+    {
+     "id": "b2",
+     "tone": "neutral"
+    },
+    {
+     "id": "b3",
+     "tone": "red",
+     "delay": 500
+    },
+    {
+     "id": "o1",
+     "tone": "neutral"
+    },
+    {
+     "id": "res",
+     "label": "get → null  (dù equals đúng). Set chứa trùng, contains = false",
+     "tone": "red",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Quy tắc",
+    "en": "Contract"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Hợp đồng: equals bằng nhau thì hashCode bằng nhau",
+    "en": "Contract: equal objects have equal hash codes"
+   },
+   "body": {
+    "vi": "Override `equals` thì phải override `hashCode` với cùng các field, ví dụ `Objects.hash(amount, currency)`. Ngược lại không bắt buộc: hai object khác nhau được phép trùng hash (va chạm), chỉ làm chậm.",
+    "en": "If you override `equals` you must override `hashCode` with the same fields, for example `Objects.hash(amount, currency)`. The reverse is not required: different objects may share a hash (a collision), which only costs speed."
+   },
+   "short": {
+    "vi": "Hợp đồng",
+    "en": "Contract"
+   },
+   "set": [
+    {
+     "id": "k",
+     "label": "Objects.hash(amount, currency)",
+     "tone": "green"
+    },
+    {
+     "id": "h",
+     "label": "equals() = true  ⇒  hashCode() bằng nhau",
+     "tone": "green"
+    },
+    {
+     "id": "b3",
+     "tone": "neutral"
+    },
+    {
+     "id": "b2",
+     "tone": "green"
+    },
+    {
+     "id": "h-b2",
+     "show": true
+    },
+    {
+     "id": "o1",
+     "tone": "green"
+    },
+    {
+     "id": "res",
+     "label": "Cùng field trong cả equals và hashCode  →  tìm thấy",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cảnh báo",
+    "en": "Warning"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Key đổi giá trị sau khi lưu sẽ bị lạc",
+    "en": "A key mutated after storing gets lost"
+   },
+   "body": {
+    "vi": "Nếu field dùng trong `hashCode` bị đổi sau khi đã `put`, hash mới trỏ bucket khác, key cũ vẫn nằm bucket cũ nên không bao giờ tìm lại được (rò rỉ bộ nhớ). Dùng key bất biến như `String`, `Long`, record.",
+    "en": "If a field used by `hashCode` changes after `put`, the new hash points to another bucket while the entry stays in the old one, so it can never be found again (a memory leak). Use immutable keys such as `String`, `Long` or records."
+   },
+   "short": {
+    "vi": "Key đổi",
+    "en": "Mutable key"
+   },
+   "set": [
+    {
+     "id": "o1",
+     "tone": "red",
+     "sub": "amount đã bị đổi"
+    },
+    {
+     "id": "res",
+     "label": "Dùng key bất biến (String, Long, record). Đừng sửa field của key",
+     "tone": "red"
+    }
+   ]
+  }
+ ]
+}

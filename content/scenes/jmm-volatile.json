@@ -1,0 +1,292 @@
+{
+ "id": "jmm-volatile",
+ "title": {
+  "vi": "Java Memory Model và volatile",
+  "en": "Java Memory Model and volatile"
+ },
+ "level": "Java core",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "t1",
+   "at": [
+    40,
+    40
+   ],
+   "kind": "box",
+   "label": "Thread 1",
+   "sub": "cache: ready = false",
+   "w": 260,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "t2",
+   "at": [
+    620,
+    40
+   ],
+   "kind": "box",
+   "label": "Thread 2",
+   "sub": "cache: ready = false",
+   "w": 260,
+   "h": 90,
+   "tone": "orange"
+  },
+  {
+   "id": "mem",
+   "at": [
+    330,
+    200
+   ],
+   "kind": "box",
+   "label": "Main memory",
+   "sub": "ready = false",
+   "w": 260,
+   "h": 90,
+   "tone": "purple"
+  },
+  {
+   "id": "code",
+   "at": [
+    40,
+    320
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    380
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "w",
+   "from": "t1",
+   "to": "mem",
+   "hidden": true,
+   "label": "ghi"
+  },
+  {
+   "id": "r",
+   "from": "mem",
+   "to": "t2",
+   "hidden": true,
+   "label": "đọc"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cache",
+    "en": "Caches"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi thread có bản sao riêng trong cache",
+    "en": "Each thread works on its own cached copy"
+   },
+   "body": {
+    "vi": "CPU giữ biến trong cache/thanh ghi cho nhanh. Hai thread có thể mỗi bên một bản sao của `ready`. Việc thread này ghi chưa chắc thread kia thấy.",
+    "en": "CPUs keep variables in caches or registers for speed. Two threads may each hold their own copy of `ready`. A write by one thread is not automatically seen by the other."
+   },
+   "short": {
+    "vi": "Cache",
+    "en": "Caches"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "boolean ready = false;   int value = 0;   // không volatile"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "T1: value = 42; ready = true;      T2: while (!ready) {}; print(value)",
+     "tone": "yellow",
+     "delay": 500
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Thread 1 ghi nhưng Thread 2 vẫn thấy giá trị cũ",
+    "en": "Thread 1 writes but Thread 2 still sees the old value"
+   },
+   "body": {
+    "vi": "T1 đặt `ready = true` trong cache của nó, chưa đẩy ra bộ nhớ chính. T2 vẫn đọc `false` từ cache của mình và có thể lặp mãi. Đây là vấn đề **visibility**.",
+    "en": "T1 sets `ready = true` in its own cache without flushing it to main memory. T2 keeps reading `false` from its cache and may loop forever. This is a **visibility** problem."
+   },
+   "short": {
+    "vi": "Không thấy",
+    "en": "Not visible"
+   },
+   "set": [
+    {
+     "id": "t1",
+     "sub": "cache: ready = true",
+     "tone": "green",
+     "delay": 300
+    },
+    {
+     "id": "t2",
+     "sub": "cache: ready = false  (cũ)",
+     "tone": "red",
+     "delay": 900
+    },
+    {
+     "id": "note",
+     "label": "T2 không thấy ready = true → vòng lặp không dừng",
+     "tone": "red",
+     "delay": 1000
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Sắp xếp lại",
+    "en": "Reordering"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Compiler và CPU có thể đổi thứ tự lệnh",
+    "en": "Compiler and CPU may reorder instructions"
+   },
+   "body": {
+    "vi": "Để tối ưu, `ready = true` có thể bị thực thi trước `value = 42`. T2 thấy `ready = true` nhưng `value` vẫn là 0. Không có quan hệ happens-before thì không có đảm bảo về thứ tự.",
+    "en": "For speed, `ready = true` may execute before `value = 42`. T2 sees `ready = true` but `value` is still 0. Without a happens-before relationship there is no ordering guarantee."
+   },
+   "short": {
+    "vi": "Đổi thứ tự",
+    "en": "Reordering"
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "CPU chạy:  ready = true;  value = 42;   // thứ tự bị đảo",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "label": "T2 đọc ready = true rồi in value = 0 (sai)",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "volatile tạo happens-before",
+    "en": "volatile creates happens-before"
+   },
+   "body": {
+    "vi": "Khai báo `volatile boolean ready`. Ghi `volatile` đẩy mọi thay đổi trước đó ra bộ nhớ chính, đọc `volatile` luôn lấy giá trị mới và thấy cả `value = 42`. Có thể thay bằng `synchronized`, `Thread.start/join`, hoặc `final` field.",
+    "en": "Declare `volatile boolean ready`. A `volatile` write flushes everything before it to main memory, and a `volatile` read always gets the latest value and sees `value = 42` too. `synchronized`, `Thread.start/join` or `final` fields give the same guarantee."
+   },
+   "short": {
+    "vi": "volatile",
+    "en": "volatile"
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "volatile boolean ready;   // ghi value xảy ra-trước ghi ready",
+     "tone": "green"
+    },
+    {
+     "id": "w",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "mem",
+     "sub": "ready = true",
+     "tone": "green",
+     "delay": 700
+    },
+    {
+     "id": "r",
+     "show": true,
+     "delay": 1100
+    },
+    {
+     "id": "t2",
+     "sub": "cache: ready = true  ✓",
+     "tone": "green",
+     "delay": 1500
+    },
+    {
+     "id": "note",
+     "label": "T2 thấy ready = true và value = 42",
+     "tone": "green",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giới hạn",
+    "en": "Limit"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "volatile không làm count++ an toàn",
+    "en": "volatile does not make count++ safe"
+   },
+   "body": {
+    "vi": "`volatile` chỉ đảm bảo thấy giá trị mới và thứ tự, không đảm bảo **atomic**. `count++` là đọc, cộng, ghi: hai thread có thể cùng đọc 5 rồi cùng ghi 6, mất một lần cộng. Dùng `AtomicInteger` hoặc khoá.",
+    "en": "`volatile` guarantees visibility and ordering, not **atomicity**. `count++` is read, add, write: two threads may both read 5 and both write 6, losing an increment. Use `AtomicInteger` or a lock."
+   },
+   "short": {
+    "vi": "Atomic",
+    "en": "Atomicity"
+   },
+   "set": [
+    {
+     "id": "code",
+     "label": "volatile int count;   count++;   // đọc 5 → cộng → ghi 6 (hai thread cùng làm)",
+     "tone": "red"
+    },
+    {
+     "id": "mem",
+     "sub": "count = 6 (đáng lẽ 7)",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "label": "Dùng AtomicInteger.incrementAndGet() hoặc synchronized",
+     "tone": "green",
+     "delay": 600
+    }
+   ]
+  }
+ ]
+}

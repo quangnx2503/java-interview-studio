@@ -1,0 +1,374 @@
+{
+ "id": "jpa-entity-lifecycle",
+ "title": {
+  "vi": "Vòng đời entity JPA",
+  "en": "The JPA entity lifecycle"
+ },
+ "level": "Spring",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "nw",
+   "at": [
+    30,
+    70
+   ],
+   "kind": "cell",
+   "label": "New",
+   "sub": "transient",
+   "w": 150,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "mg",
+   "at": [
+    340,
+    50
+   ],
+   "kind": "box",
+   "label": "Managed",
+   "sub": "trong persistence context",
+   "w": 230,
+   "h": 90,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "dt",
+   "at": [
+    730,
+    70
+   ],
+   "kind": "cell",
+   "label": "Detached",
+   "sub": "đã rời session",
+   "w": 150,
+   "h": 56,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "rm",
+   "at": [
+    340,
+    230
+   ],
+   "kind": "cell",
+   "label": "Removed",
+   "sub": "đánh dấu xoá",
+   "w": 190,
+   "h": 56,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "db",
+   "at": [
+    700,
+    230
+   ],
+   "kind": "db",
+   "label": "Database",
+   "w": 170,
+   "h": 100,
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    40,
+    180
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 300,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    40,
+    385
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 840,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "n-m",
+   "from": "nw",
+   "to": "mg",
+   "hidden": true,
+   "label": "persist"
+  },
+  {
+   "id": "m-d",
+   "from": "mg",
+   "to": "dt",
+   "hidden": true,
+   "label": "đóng session"
+  },
+  {
+   "id": "d-m",
+   "from": "dt",
+   "to": "mg",
+   "hidden": true,
+   "label": "merge",
+   "tone": "orange"
+  },
+  {
+   "id": "m-r",
+   "from": "mg",
+   "to": "rm",
+   "hidden": true,
+   "label": "remove"
+  },
+  {
+   "id": "m-b",
+   "from": "mg",
+   "to": "db",
+   "hidden": true,
+   "label": "flush"
+  },
+  {
+   "id": "r-b",
+   "from": "rm",
+   "to": "db",
+   "hidden": true,
+   "label": "DELETE",
+   "tone": "red"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Tạo mới",
+    "en": "New"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Entity mới tạo chưa được theo dõi",
+    "en": "A new entity is not tracked yet"
+   },
+   "body": {
+    "vi": "`new Customer()` là object Java bình thường (transient). Gọi `persist` thì entity vào **persistence context** và trở thành managed. `INSERT` thường chạy lúc flush chứ chưa chạy ngay.",
+    "en": "`new Customer()` is a plain Java object (transient). Calling `persist` puts it into the **persistence context** and makes it managed. The `INSERT` usually runs at flush, not immediately."
+   },
+   "short": {
+    "vi": "Tạo mới",
+    "en": "New"
+   },
+   "set": [
+    {
+     "id": "mg",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "n-m",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "nw",
+     "tone": "neutral",
+     "delay": 600
+    },
+    {
+     "id": "mg",
+     "tone": "green",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Dirty checking",
+    "en": "Dirty checking"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Sửa field là đủ, không cần save()",
+    "en": "Changing a field is enough, no save() needed"
+   },
+   "body": {
+    "vi": "Trong transaction, entity managed được theo dõi. Hibernate giữ bản chụp lúc nạp; khi flush nó so sánh, field nào khác thì sinh `UPDATE`. Gọi `repo.save(c)` trên entity managed là thừa.",
+    "en": "Inside a transaction a managed entity is tracked. Hibernate keeps a snapshot from loading; at flush it compares them and issues an `UPDATE` for changed fields. Calling `repo.save(c)` on a managed entity is redundant."
+   },
+   "short": {
+    "vi": "Dirty checking",
+    "en": "Dirty checking"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "c.setName(\"Alice\")   // chỉ đổi field",
+     "tone": "blue"
+    },
+    {
+     "id": "mg",
+     "sub": "snapshot ≠ hiện tại (dirty)",
+     "tone": "yellow",
+     "delay": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Flush",
+    "en": "Flush"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Flush ghi xuống database lúc commit",
+    "en": "Flush writes to the database at commit"
+   },
+   "body": {
+    "vi": "Flush chạy trước một query bị ảnh hưởng, lúc commit, hoặc khi gọi `flush()`. Nó gửi `UPDATE customer SET name=? …`. `IDENTITY` buộc insert ngay và chặn batch; `SEQUENCE` cho phép batch.",
+    "en": "Flush runs before an affected query, at commit, or when `flush()` is called. It sends `UPDATE customer SET name=? …`. `IDENTITY` forces an immediate insert and blocks batching; `SEQUENCE` allows batching."
+   },
+   "short": {
+    "vi": "Flush",
+    "en": "Flush"
+   },
+   "set": [
+    {
+     "id": "db",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "m-b",
+     "show": true,
+     "delay": 700
+    },
+    {
+     "id": "mg",
+     "sub": "đã đồng bộ",
+     "tone": "green",
+     "delay": 1300
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "commit → flush → UPDATE customer SET name = 'Alice' WHERE id = ?",
+     "tone": "green",
+     "delay": 1300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Detached",
+    "en": "Detached"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Ra khỏi transaction thì entity thành detached",
+    "en": "Outside the transaction the entity is detached"
+   },
+   "body": {
+    "vi": "Session đóng, entity thành detached: sửa field không còn được lưu, và truy cập quan hệ `LAZY` chưa nạp sẽ ném `LazyInitializationException`. Cách tránh: fetch sẵn trong service (fetch join, `@EntityGraph`) hoặc trả DTO; tắt open-in-view.",
+    "en": "When the session closes the entity becomes detached: field changes are no longer saved, and touching an unloaded `LAZY` association throws `LazyInitializationException`. Avoid it by fetching in the service (fetch join, `@EntityGraph`) or returning a DTO; turn off open-in-view."
+   },
+   "short": {
+    "vi": "Detached",
+    "en": "Detached"
+   },
+   "set": [
+    {
+     "id": "dt",
+     "show": true,
+     "delay": 300
+    },
+    {
+     "id": "m-d",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "dt",
+     "tone": "red",
+     "sub": "LazyInit lỗi",
+     "delay": 1100
+    },
+    {
+     "id": "code",
+     "label": "c.setName(\"Bob\")   // không còn được lưu",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "order.getItems() → LazyInitializationException",
+     "tone": "red",
+     "delay": 1300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Merge/Remove",
+    "en": "Merge/Remove"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "merge gắn lại, remove đánh dấu xoá",
+    "en": "merge reattaches, remove marks for deletion"
+   },
+   "body": {
+    "vi": "`merge` sao chép trạng thái của entity detached vào một entity managed và **trả về** entity đó (dùng giá trị trả về). `remove` đánh dấu xoá, `DELETE` chạy lúc flush.",
+    "en": "`merge` copies the state of a detached entity onto a managed one and **returns** it (use the returned value). `remove` marks it for deletion and the `DELETE` runs at flush."
+   },
+   "short": {
+    "vi": "Merge/Remove",
+    "en": "Merge/Remove"
+   },
+   "set": [
+    {
+     "id": "dt",
+     "tone": "orange",
+     "sub": "đã rời session"
+    },
+    {
+     "id": "d-m",
+     "show": true
+    },
+    {
+     "id": "rm",
+     "show": true,
+     "delay": 600
+    },
+    {
+     "id": "m-r",
+     "show": true,
+     "delay": 900
+    },
+    {
+     "id": "r-b",
+     "show": true,
+     "delay": 1200
+    },
+    {
+     "id": "note",
+     "label": "merge() trả về bản managed · remove() → DELETE khi flush",
+     "tone": "green",
+     "delay": 1300
+    }
+   ]
+  }
+ ]
+}
