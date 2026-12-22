@@ -1,0 +1,356 @@
+{
+ "id": "queue-dlq",
+ "title": {
+  "vi": "Hàng đợi bị dồn và dead-letter queue",
+  "en": "Queue backlog and the dead-letter queue"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "prod",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "cell",
+   "label": "Producer",
+   "sub": "500 msg/s",
+   "w": 160,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "q",
+   "at": [
+    260,
+    100
+   ],
+   "kind": "queue",
+   "label": "notifications",
+   "sub": "0 đang chờ",
+   "w": 220,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "cons",
+   "at": [
+    560,
+    40
+   ],
+   "kind": "box",
+   "label": "Consumer",
+   "sub": "500 msg/s",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "dlq",
+   "at": [
+    560,
+    220
+   ],
+   "kind": "queue",
+   "label": "DLQ",
+   "sub": "0",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "sms",
+   "at": [
+    790,
+    50
+   ],
+   "kind": "cell",
+   "label": "SMS",
+   "w": 100,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "pq",
+   "from": "prod",
+   "to": "q",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "qc",
+   "from": "q",
+   "to": "cons",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "qd",
+   "from": "q",
+   "to": "dlq",
+   "hidden": true,
+   "label": "lỗi 5 lần"
+  },
+  {
+   "id": "cs",
+   "from": "cons",
+   "to": "sms",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bình thường",
+    "en": "Normal"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Vào bao nhiêu, xử lý bấy nhiêu",
+    "en": "As fast in as out"
+   },
+   "body": {
+    "vi": "Tốc độ xử lý bằng tốc độ vào nên hàng đợi gần như rỗng.",
+    "en": "Processing keeps up with the incoming rate, so the queue stays nearly empty."
+   },
+   "short": {
+    "vi": "Bình thường",
+    "en": "Normal"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "pq",
+     "show": true
+    },
+    {
+     "id": "qc",
+     "show": true
+    },
+    {
+     "id": "cs",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "pq",
+     "label": "msg"
+    },
+    {
+     "link": "qc",
+     "label": "msg"
+    },
+    {
+     "link": "cs",
+     "label": "gửi"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một loại message lỗi mãi",
+    "en": "One kind of message fails forever"
+   },
+   "body": {
+    "vi": "Số điện thoại sai định dạng làm consumer ném exception. Message quay lại hàng đợi, thử lại 5 lần rồi vào DLQ; trong lúc đó các message tốt phải chờ.",
+    "en": "Malformed phone numbers make the consumer throw. The message goes back, is retried five times, then lands in the DLQ; meanwhile good messages wait."
+   },
+   "short": {
+    "vi": "Poison message",
+    "en": "Poison message"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "qd",
+     "show": true
+    },
+    {
+     "id": "q",
+     "tone": "red",
+     "sub": "200.000 đang chờ"
+    },
+    {
+     "id": "cons",
+     "tone": "red",
+     "sub": "50 msg/s · lỗi liên tục"
+    },
+    {
+     "id": "dlq",
+     "tone": "red",
+     "sub": "3.000"
+    }
+   ],
+   "send": [
+    {
+     "link": "qc",
+     "label": "bad",
+     "tone": "red"
+    },
+    {
+     "link": "qc",
+     "label": "bad",
+     "tone": "red"
+    },
+    {
+     "link": "qd",
+     "label": "bad",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Điều tra",
+    "en": "Investigate"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đọc mẫu DLQ, phân loại lỗi",
+    "en": "Sample the DLQ and classify the errors"
+   },
+   "body": {
+    "vi": "Lỗi tạm thời (nhà cung cấp chết) thì redrive khi họ ổn lại. Lỗi dữ liệu thì retry bao nhiêu cũng vô ích: phải sửa dữ liệu hoặc code.",
+    "en": "Transient errors (the provider was down) can be redriven once it recovers. Data errors never succeed on retry: fix the data or the code."
+   },
+   "short": {
+    "vi": "Phân loại",
+    "en": "Classify"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "Lỗi tạm thời → retry + redrive      Lỗi dữ liệu → ghi nhận, bỏ qua, sửa nguồn"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Cảnh báo theo tuổi message cũ nhất, không chỉ số lượng."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Bỏ qua lỗi dữ liệu, hàng đợi tan",
+    "en": "Skip data errors, the backlog drains"
+   },
+   "body": {
+    "vi": "Consumer kiểm tra dữ liệu trước, ghi nhận và bỏ qua message không hợp lệ thay vì ném exception. Hàng đợi tan dần; consumer idempotent nên xử lý lại an toàn.",
+    "en": "The consumer validates first, records and skips invalid messages instead of throwing. The backlog drains, and the consumer is idempotent, so reprocessing is safe."
+   },
+   "short": {
+    "vi": "Sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "qd",
+     "show": false
+    },
+    {
+     "id": "q",
+     "tone": "green",
+     "sub": "đang giảm…"
+    },
+    {
+     "id": "cons",
+     "tone": "green",
+     "sub": "800 msg/s"
+    },
+    {
+     "id": "dlq",
+     "tone": "neutral",
+     "sub": "3.000 (đã phân loại)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "if (!phone.isValid()) { invalid.inc(); return; }   // không ném exception",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "qc",
+     "label": "msg"
+    },
+    {
+     "link": "cs",
+     "label": "gửi"
+    },
+    {
+     "link": "qc",
+     "label": "msg"
+    },
+    {
+     "link": "cs",
+     "label": "gửi"
+    }
+   ]
+  }
+ ]
+}

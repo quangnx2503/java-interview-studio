@@ -1,0 +1,281 @@
+{
+ "id": "postmortem",
+ "title": {
+  "vi": "Postmortem: từ sự cố tới việc cần làm",
+  "en": "A postmortem: from incident to action items"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "t0",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "cell",
+   "label": "10:05 bắt đầu",
+   "w": 200,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "t1",
+   "at": [
+    250,
+    40
+   ],
+   "kind": "cell",
+   "label": "10:25 phát hiện",
+   "w": 200,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "t2",
+   "at": [
+    470,
+    40
+   ],
+   "kind": "cell",
+   "label": "10:32 rollback",
+   "w": 200,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "t3",
+   "at": [
+    690,
+    40
+   ],
+   "kind": "cell",
+   "label": "11:40 sửa xong",
+   "w": 200,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "why",
+   "at": [
+    30,
+    140
+   ],
+   "kind": "box",
+   "label": "Vì sao?",
+   "sub": "",
+   "w": 420,
+   "h": 90,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "act",
+   "at": [
+    470,
+    140
+   ],
+   "kind": "box",
+   "label": "Việc cần làm",
+   "sub": "",
+   "w": 420,
+   "h": 90,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "m",
+   "at": [
+    30,
+    255
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "t0",
+   "to": "t1",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "t1",
+   "to": "t2",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "c",
+   "from": "t2",
+   "to": "t3",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Dòng thời gian",
+    "en": "Timeline"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Dựng từ dữ liệu, không từ trí nhớ",
+    "en": "Built from data, not memory"
+   },
+   "body": {
+    "vi": "Lấy mốc từ cảnh báo, deploy, log và kênh xử lý sự cố. Hai con số quan trọng: thời gian phát hiện và thời gian khắc phục.",
+    "en": "Take the times from alerts, deploys, logs and the incident channel. Two numbers matter: time to detect and time to recover."
+   },
+   "short": {
+    "vi": "Timeline",
+    "en": "Timeline"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "t1",
+     "tone": "red"
+    },
+    {
+     "id": "m",
+     "show": true,
+     "label": "Phát hiện sau 20 phút · khắc phục sau 27 phút · 4% đơn bị lỗi",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Nguyên nhân",
+    "en": "Causes"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hỏi \"vì sao\" tới tầng hệ thống",
+    "en": "Ask \"why\" down to the system"
+   },
+   "body": {
+    "vi": "Lỗi do gọi HTTP trong transaction. Vì sao lọt? Không có quy tắc review. Vì sao phát hiện chậm? Không có cảnh báo cho Hikari `pending`. Không dừng ở \"ai làm sai\".",
+    "en": "The bug was an HTTP call inside a transaction. Why did it ship? No review rule. Why was it caught late? No alert on Hikari `pending`. Don't stop at who made the mistake."
+   },
+   "short": {
+    "vi": "Vì sao",
+    "en": "Why"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "why",
+     "show": true,
+     "sub": "HTTP trong transaction · thiếu quy tắc, cảnh báo",
+     "tone": "orange"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hành động",
+    "en": "Actions"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Mỗi việc có người phụ trách và hạn chót",
+    "en": "Each action has an owner and a due date"
+   },
+   "body": {
+    "vi": "Chia ba nhóm: phát hiện sớm hơn (cảnh báo), khắc phục nhanh hơn (runbook, feature flag), ngăn lặp lại (sửa code, test, quy tắc review). Theo dõi tới khi xong.",
+    "en": "Three groups: detect sooner (alerts), recover faster (runbooks, feature flags), prevent recurrence (code fix, tests, review rule). Follow up until they're done."
+   },
+   "short": {
+    "vi": "Hành động",
+    "en": "Actions"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "act",
+     "show": true,
+     "sub": "Cảnh báo pending · runbook · test · quy tắc review",
+     "tone": "green"
+    },
+    {
+     "id": "m",
+     "label": "Không đổ lỗi: sửa hệ thống đã cho phép lỗi xảy ra",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

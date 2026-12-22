@@ -1,0 +1,298 @@
+{
+ "id": "bounded-context",
+ "title": {
+  "vi": "Bounded context: một chữ, ba nghĩa",
+  "en": "Bounded context: one word, three meanings"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "god",
+   "at": [
+    330,
+    30
+   ],
+   "kind": "box",
+   "label": "Product",
+   "sub": "70 field",
+   "w": 260,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "cat",
+   "at": [
+    30,
+    200
+   ],
+   "kind": "box",
+   "label": "Catalog",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "wh",
+   "at": [
+    330,
+    200
+   ],
+   "kind": "box",
+   "label": "Kho",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "sh",
+   "at": [
+    630,
+    200
+   ],
+   "kind": "box",
+   "label": "Giao hàng",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "gc",
+   "from": "god",
+   "to": "cat",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "gw",
+   "from": "god",
+   "to": "wh",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "gs",
+   "from": "god",
+   "to": "sh",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "cw",
+   "from": "cat",
+   "to": "wh",
+   "hidden": true,
+   "label": "SKU"
+  },
+  {
+   "id": "ws",
+   "from": "wh",
+   "to": "sh",
+   "hidden": true,
+   "label": "event"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một class cho mọi đội",
+    "en": "One class for every team"
+   },
+   "body": {
+    "vi": "`Product` có 70 field phục vụ catalog, kho và giao hàng. Mỗi đội sửa một ít và thường làm hỏng phần của đội khác.",
+    "en": "`Product` has 70 fields serving the catalog, the warehouse and shipping. Each team edits a bit and often breaks another team's part."
+   },
+   "short": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "gc",
+     "show": true
+    },
+    {
+     "id": "gw",
+     "show": true
+    },
+    {
+     "id": "gs",
+     "show": true
+    },
+    {
+     "id": "god",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Nghĩa khác nhau",
+    "en": "Different meanings"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cùng chữ \"sản phẩm\", mỗi nơi một nghĩa",
+    "en": "The same word, a different meaning in each place"
+   },
+   "body": {
+    "vi": "Catalog cần mô tả, ảnh, giá. Kho cần mã hàng, vị trí, số lượng. Giao hàng cần kích thước và cân nặng. Ngôn ngữ thay đổi là dấu hiệu của một ranh giới.",
+    "en": "The catalog needs a description, images and price. The warehouse needs a SKU, a location and a quantity. Shipping needs dimensions and weight. Where the language changes, there's a boundary."
+   },
+   "short": {
+    "vi": "Nghĩa",
+    "en": "Meaning"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "cat",
+     "sub": "mô tả · ảnh · giá",
+     "tone": "blue"
+    },
+    {
+     "id": "wh",
+     "sub": "SKU · vị trí · số lượng",
+     "tone": "purple"
+    },
+    {
+     "id": "sh",
+     "sub": "kích thước · cân nặng",
+     "tone": "orange"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tách",
+    "en": "Split"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Mỗi context một mô hình riêng",
+    "en": "Each context gets its own model"
+   },
+   "body": {
+    "vi": "`CatalogItem`, `StockItem`, `ShippableItem` liên kết bằng mã hàng và đồng bộ qua event. Mỗi đội đổi mô hình của mình mà không ảnh hưởng ai.",
+    "en": "`CatalogItem`, `StockItem` and `ShippableItem` are linked by SKU and synced through events. Each team changes its own model without affecting anyone."
+   },
+   "short": {
+    "vi": "Tách",
+    "en": "Split"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "gc",
+     "show": false
+    },
+    {
+     "id": "gw",
+     "show": false
+    },
+    {
+     "id": "gs",
+     "show": false
+    },
+    {
+     "id": "god",
+     "show": false
+    },
+    {
+     "id": "cw",
+     "show": true
+    },
+    {
+     "id": "ws",
+     "show": true
+    },
+    {
+     "id": "cat",
+     "label": "CatalogItem"
+    },
+    {
+     "id": "wh",
+     "label": "StockItem"
+    },
+    {
+     "id": "sh",
+     "label": "ShippableItem"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Ubiquitous language: tên trong code khớp với từ của người làm nghiệp vụ.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "cw",
+     "label": "SKU"
+    },
+    {
+     "link": "ws",
+     "label": "StockPicked"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,377 @@
+{
+ "id": "retry-storm",
+ "title": {
+  "vi": "Retry storm và lỗi dây chuyền",
+  "en": "Retry storms and cascading failure"
+ },
+ "level": "Hệ thống",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cl",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "cell",
+   "label": "Client",
+   "sub": "retry ×3",
+   "w": 150,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "gw",
+   "at": [
+    240,
+    130
+   ],
+   "kind": "cell",
+   "label": "Gateway",
+   "sub": "retry ×3",
+   "w": 150,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "ord",
+   "at": [
+    450,
+    130
+   ],
+   "kind": "cell",
+   "label": "Order",
+   "sub": "retry ×3",
+   "w": 150,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "stk",
+   "at": [
+    690,
+    120
+   ],
+   "kind": "box",
+   "label": "Stock",
+   "sub": "100 req/s",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "cb",
+   "at": [
+    450,
+    240
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 260,
+   "h": 36,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "cl",
+   "to": "gw",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "gw",
+   "to": "ord",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "c",
+   "from": "ord",
+   "to": "stk",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Khởi đầu",
+    "en": "Trigger"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Service tồn kho chậm đi vài giây",
+    "en": "The stock service slows by a few seconds"
+   },
+   "body": {
+    "vi": "Order chờ Stock nên giữ thread lâu hơn. Không có timeout ngắn, Order cũng bắt đầu cạn thread.",
+    "en": "Order waits on Stock and holds its threads longer. Without a short timeout, Order starts running out of threads too."
+   },
+   "short": {
+    "vi": "Chậm",
+    "en": "Slow"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "stk",
+     "tone": "orange",
+     "sub": "p99 4 s"
+    },
+    {
+     "id": "ord",
+     "tone": "orange",
+     "sub": "thread 180/200"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "req"
+    },
+    {
+     "link": "b",
+     "label": "req"
+    },
+    {
+     "link": "c",
+     "label": "req",
+     "dur": 1800
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Retry storm",
+    "en": "Retry storm"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Ba tầng, mỗi tầng retry 3 lần",
+    "en": "Three layers, each retrying three times"
+   },
+   "body": {
+    "vi": "Mỗi request người dùng thành 3 × 3 × 3 = 27 lời gọi tới Stock, đúng lúc Stock yếu nhất. Stock sập, rồi Order, rồi Gateway.",
+    "en": "Each user request becomes 3 × 3 × 3 = 27 calls to Stock, just when Stock is weakest. Stock falls over, then Order, then the Gateway."
+   },
+   "short": {
+    "vi": "Nhân lên",
+    "en": "Multiplied"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "stk",
+     "tone": "red",
+     "sub": "2.700 req/s · sập"
+    },
+    {
+     "id": "ord",
+     "tone": "red",
+     "sub": "hết thread"
+    },
+    {
+     "id": "gw",
+     "tone": "red"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "3 × 3 × 3 = 27 lời gọi cho một request"
+    }
+   ],
+   "send": [
+    {
+     "link": "c",
+     "label": "retry",
+     "par": true
+    },
+    {
+     "link": "c",
+     "label": "retry",
+     "par": true
+    },
+    {
+     "link": "c",
+     "label": "retry",
+     "par": true
+    },
+    {
+     "link": "c",
+     "label": "retry"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giới hạn",
+    "en": "Limits"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Retry ở một tầng, có backoff và jitter",
+    "en": "Retry in one layer, with backoff and jitter"
+   },
+   "body": {
+    "vi": "Client và Gateway không retry nữa. Order retry tối đa 2 lần, cách nhau 200 ms, 400 ms cộng jitter ngẫu nhiên, chỉ cho lỗi tạm thời. Timeout trong ngắn hơn timeout ngoài.",
+    "en": "The client and gateway stop retrying. Order retries at most twice, 200 ms then 400 ms apart plus random jitter, for transient errors only. Inner timeouts are shorter than outer ones."
+   },
+   "short": {
+    "vi": "Retry",
+    "en": "Retry"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "cl",
+     "sub": "không retry",
+     "tone": "neutral"
+    },
+    {
+     "id": "gw",
+     "sub": "timeout 3 s",
+     "tone": "neutral"
+    },
+    {
+     "id": "ord",
+     "sub": "retry ×2 · 1 s",
+     "tone": "blue"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "maxAttempts=3  waitDuration=200ms  exponentialBackoff  randomizedWait"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Circuit breaker",
+    "en": "Circuit breaker"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Fail fast khi Stock đang lỗi",
+    "en": "Fail fast while Stock is failing"
+   },
+   "body": {
+    "vi": "Tỷ lệ lỗi vượt 50% thì circuit breaker mở: Order trả lỗi nhanh hoặc dữ liệu dự phòng thay vì chờ. Bulkhead giới hạn 20 lời gọi đồng thời tới Stock. Stock có thời gian hồi phục.",
+    "en": "When the error rate passes 50%, the circuit breaker opens: Order returns a fast error or a fallback instead of waiting. A bulkhead caps calls to Stock at 20 concurrent. Stock gets time to recover."
+   },
+   "short": {
+    "vi": "Breaker",
+    "en": "Breaker"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "cb",
+     "show": true,
+     "label": "Circuit OPEN · bulkhead 20",
+     "tone": "yellow"
+    },
+    {
+     "id": "c",
+     "show": false
+    },
+    {
+     "id": "stk",
+     "tone": "green",
+     "sub": "đang hồi phục"
+    },
+    {
+     "id": "ord",
+     "tone": "green",
+     "sub": "fallback nhanh"
+    },
+    {
+     "id": "gw",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Lỗi cục bộ phải ở lại cục bộ.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "req"
+    },
+    {
+     "link": "b",
+     "label": "req"
+    },
+    {
+     "link": "b",
+     "label": "fallback",
+     "back": true
+    }
+   ]
+  }
+ ]
+}

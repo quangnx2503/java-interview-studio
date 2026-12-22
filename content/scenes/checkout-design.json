@@ -1,0 +1,390 @@
+{
+ "id": "checkout-design",
+ "title": {
+  "vi": "System design: đặt hàng và thanh toán",
+  "en": "System design: orders and checkout"
+ },
+ "level": "Kiến trúc",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cl",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "cell",
+   "label": "Client",
+   "w": 140,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "ord",
+   "at": [
+    230,
+    120
+   ],
+   "kind": "box",
+   "label": "Order",
+   "sub": "PENDING",
+   "w": 190,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "stk",
+   "at": [
+    490,
+    20
+   ],
+   "kind": "box",
+   "label": "Stock",
+   "sub": "on_hand 5",
+   "w": 190,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "pay",
+   "at": [
+    490,
+    230
+   ],
+   "kind": "box",
+   "label": "Payment",
+   "sub": "",
+   "w": 190,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "psp",
+   "at": [
+    740,
+    230
+   ],
+   "kind": "db",
+   "label": "Cổng thanh toán",
+   "w": 150,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "box",
+   "at": [
+    740,
+    20
+   ],
+   "kind": "queue",
+   "label": "Outbox → queue",
+   "w": 150,
+   "h": 70,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "co",
+   "from": "cl",
+   "to": "ord",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "os",
+   "from": "ord",
+   "to": "stk",
+   "hidden": true,
+   "label": "reserve"
+  },
+  {
+   "id": "op",
+   "from": "ord",
+   "to": "pay",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "pp",
+   "from": "pay",
+   "to": "psp",
+   "hidden": true,
+   "label": "charge"
+  },
+  {
+   "id": "ob",
+   "from": "ord",
+   "to": "box",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ps",
+   "from": "psp",
+   "to": "pay",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Giữ hàng",
+    "en": "Reserve"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tạo đơn chờ, giữ hàng nguyên tử",
+    "en": "Create a pending order, reserve atomically"
+   },
+   "body": {
+    "vi": "Đơn tạo ở trạng thái `PENDING`; tồn kho được giữ bằng một câu update có điều kiện nên không bán vượt.",
+    "en": "The order starts as `PENDING`; stock is reserved with one conditional update, so nothing is oversold."
+   },
+   "short": {
+    "vi": "Giữ hàng",
+    "en": "Reserve"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "co",
+     "show": true
+    },
+    {
+     "id": "os",
+     "show": true
+    },
+    {
+     "id": "stk",
+     "tone": "green",
+     "sub": "on_hand 5 · reserved 1"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "UPDATE stock SET reserved = reserved + 1 WHERE sku = ? AND on_hand - reserved >= 1"
+    }
+   ],
+   "send": [
+    {
+     "link": "co",
+     "label": "checkout"
+    },
+    {
+     "link": "os",
+     "label": "reserve"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Thanh toán",
+    "en": "Pay"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Idempotency key cho mọi lần charge",
+    "en": "An idempotency key on every charge"
+   },
+   "body": {
+    "vi": "Payment gọi cổng thanh toán với key gắn theo đơn. Retry cùng key không bao giờ trừ tiền hai lần.",
+    "en": "Payment calls the provider with a key tied to the order. A retry with the same key never charges twice."
+   },
+   "short": {
+    "vi": "Thanh toán",
+    "en": "Pay"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "op",
+     "show": true
+    },
+    {
+     "id": "pp",
+     "show": true
+    },
+    {
+     "id": "pay",
+     "sub": "key = order-9",
+     "tone": "blue"
+    }
+   ],
+   "send": [
+    {
+     "link": "op",
+     "label": "pay"
+    },
+    {
+     "link": "pp",
+     "label": "charge order-9"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lỗi",
+    "en": "Failure"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Đã trừ tiền nhưng không nhận được kết quả",
+    "en": "Charged, but the result never arrived"
+   },
+   "body": {
+    "vi": "Response của cổng thanh toán bị timeout. Khách đã bị trừ tiền nhưng đơn vẫn `PENDING`.",
+    "en": "The provider's response times out. The customer is charged, but the order is still `PENDING`."
+   },
+   "short": {
+    "vi": "Lỗi",
+    "en": "Failure"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "pay",
+     "tone": "red",
+     "sub": "timeout"
+    },
+    {
+     "id": "psp",
+     "sub": "đã trừ tiền"
+    },
+    {
+     "id": "ord",
+     "tone": "red",
+     "sub": "PENDING ?"
+    }
+   ],
+   "send": [
+    {
+     "link": "pp",
+     "label": "charge"
+    },
+    {
+     "link": "pp",
+     "label": "…",
+     "back": true
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tin cậy",
+    "en": "Reliable"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Webhook, đối soát và outbox",
+    "en": "Webhooks, reconciliation and the outbox"
+   },
+   "body": {
+    "vi": "Webhook xử lý idempotent theo mã thanh toán; job đối soát tra các đơn chờ quá lâu. Đơn chuyển `PAID` và phát event qua outbox để tồn kho trừ thật và gửi thông báo.",
+    "en": "The webhook is processed idempotently by payment reference, and a reconciliation job checks long-pending orders. The order moves to `PAID` and publishes through the outbox, so stock is deducted and a notification sent."
+   },
+   "short": {
+    "vi": "Tin cậy",
+    "en": "Reliable"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ps",
+     "show": true
+    },
+    {
+     "id": "ob",
+     "show": true
+    },
+    {
+     "id": "box",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "pay",
+     "tone": "green",
+     "sub": "PAID (webhook)"
+    },
+    {
+     "id": "ord",
+     "tone": "green",
+     "sub": "PAID"
+    },
+    {
+     "id": "stk",
+     "sub": "on_hand 4 · reserved 0"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Bắt buộc: không bán vượt, không trừ tiền hai lần, không mất đơn.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ps",
+     "label": "webhook"
+    },
+    {
+     "link": "ob",
+     "label": "OrderPaid"
+    }
+   ]
+  }
+ ]
+}

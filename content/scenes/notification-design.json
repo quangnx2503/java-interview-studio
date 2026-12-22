@@ -1,0 +1,347 @@
+{
+ "id": "notification-design",
+ "title": {
+  "vi": "System design: notification service",
+  "en": "System design: a notification service"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "src",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "cell",
+   "label": "Các service",
+   "w": 150,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "in",
+   "at": [
+    230,
+    120
+   ],
+   "kind": "queue",
+   "label": "requests",
+   "w": 160,
+   "h": 76,
+   "tone": "neutral"
+  },
+  {
+   "id": "ns",
+   "at": [
+    440,
+    110
+   ],
+   "kind": "box",
+   "label": "Notification",
+   "sub": "template · chống trùng",
+   "w": 200,
+   "h": 96,
+   "tone": "blue"
+  },
+  {
+   "id": "hi",
+   "at": [
+    700,
+    20
+   ],
+   "kind": "queue",
+   "label": "OTP / giao dịch",
+   "sub": "ưu tiên cao",
+   "w": 190,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "em",
+   "at": [
+    700,
+    130
+   ],
+   "kind": "queue",
+   "label": "email",
+   "w": 190,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "lo",
+   "at": [
+    700,
+    240
+   ],
+   "kind": "queue",
+   "label": "chiến dịch",
+   "sub": "ưu tiên thấp",
+   "w": 190,
+   "h": 70,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "si",
+   "from": "src",
+   "to": "in",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "in2",
+   "from": "in",
+   "to": "ns",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "nh",
+   "from": "ns",
+   "to": "hi",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ne",
+   "from": "ns",
+   "to": "em",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "nl",
+   "from": "ns",
+   "to": "lo",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bất đồng bộ",
+    "en": "Async"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Gửi qua hàng đợi, không gọi đồng bộ",
+    "en": "Through a queue, not a synchronous call"
+   },
+   "body": {
+    "vi": "Service đơn hàng chỉ đẩy yêu cầu vào hàng đợi rồi đi tiếp. Gửi chậm hay nhà cung cấp lỗi không làm chậm nghiệp vụ.",
+    "en": "The order service just puts a request on the queue and moves on. Slow sending or a provider outage never slows the business flow."
+   },
+   "short": {
+    "vi": "Async",
+    "en": "Async"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "si",
+     "show": true
+    },
+    {
+     "id": "in2",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "si",
+     "label": "request"
+    },
+    {
+     "link": "in2",
+     "label": "request"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Xử lý",
+    "en": "Process"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tuỳ chọn, template, chống trùng, theo kênh",
+    "en": "Preferences, templates, dedup, per channel"
+   },
+   "body": {
+    "vi": "Kiểm tra kênh người dùng chọn, giờ im lặng và huỷ đăng ký; dựng nội dung; bỏ qua id đã gửi; đẩy vào hàng đợi riêng cho từng kênh, mỗi kênh có worker, rate limit, retry và DLQ.",
+    "en": "Check the user's channels, quiet hours and unsubscribes; render the content; skip ids already sent; push to a queue per channel, each with workers, rate limits, retries and a DLQ."
+   },
+   "short": {
+    "vi": "Xử lý",
+    "en": "Process"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "nh",
+     "show": true
+    },
+    {
+     "id": "ne",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "dedupKey = eventId + channel   ·   UNIQUE / Redis SET NX EX 86400"
+    }
+   ],
+   "send": [
+    {
+     "link": "nh",
+     "label": "OTP",
+     "par": true
+    },
+    {
+     "link": "ne",
+     "label": "email"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Chiến dịch 2 triệu email chặn mã OTP",
+    "en": "A two-million email campaign blocks OTP codes"
+   },
+   "body": {
+    "vi": "Nếu chiến dịch dùng chung hàng đợi với thư giao dịch, mã OTP phải xếp sau 2 triệu email và tới chậm 20 phút.",
+    "en": "If the campaign shares a queue with transactional mail, OTP codes wait behind two million emails and arrive 20 minutes late."
+   },
+   "short": {
+    "vi": "Ưu tiên",
+    "en": "Priority"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "em",
+     "tone": "red",
+     "sub": "2.000.000 đang chờ"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "OTP không bao giờ được nằm sau email khuyến mãi.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Tách hàng đợi theo mức ưu tiên",
+    "en": "Separate queues by priority"
+   },
+   "body": {
+    "vi": "OTP và thông báo giao dịch có hàng đợi và worker riêng. Chiến dịch chạy ở luồng ưu tiên thấp, điều tiết theo giới hạn của nhà cung cấp.",
+    "en": "OTP and transactional messages get their own queue and workers. Campaigns run in a low-priority pipeline throttled to the provider's limits."
+   },
+   "short": {
+    "vi": "Ưu tiên",
+    "en": "Priority"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "lo",
+     "show": true,
+     "tone": "yellow",
+     "sub": "2.000.000 · 200/s"
+    },
+    {
+     "id": "nl",
+     "show": true
+    },
+    {
+     "id": "em",
+     "tone": "neutral",
+     "sub": "giao dịch"
+    },
+    {
+     "id": "hi",
+     "tone": "green",
+     "sub": "OTP < 5 giây"
+    }
+   ],
+   "send": [
+    {
+     "link": "nh",
+     "label": "OTP"
+    },
+    {
+     "link": "nl",
+     "label": "campaign"
+    }
+   ]
+  }
+ ]
+}

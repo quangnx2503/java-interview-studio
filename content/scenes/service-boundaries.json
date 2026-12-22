@@ -1,0 +1,307 @@
+{
+ "id": "service-boundaries",
+ "title": {
+  "vi": "Chia ranh giới service theo nghiệp vụ",
+  "en": "Drawing service boundaries by business capability"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cust",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "box",
+   "label": "customer-service",
+   "w": 240,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "ord",
+   "at": [
+    340,
+    40
+   ],
+   "kind": "box",
+   "label": "order-service",
+   "w": 240,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "item",
+   "at": [
+    650,
+    40
+   ],
+   "kind": "box",
+   "label": "order-item-service",
+   "w": 240,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "chg",
+   "at": [
+    30,
+    200
+   ],
+   "kind": "pill",
+   "label": "Thêm field \"ghi chú giao hàng\"",
+   "w": 400,
+   "h": 36,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "cnt",
+   "at": [
+    490,
+    200
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 400,
+   "h": 36,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "cust",
+   "to": "ord",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "ord",
+   "to": "item",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "c",
+   "from": "item",
+   "to": "ord",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Ranh giới sai",
+    "en": "Wrong boundary"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mỗi bảng một service",
+    "en": "One service per table"
+   },
+   "body": {
+    "vi": "`order` và `order-item` luôn đổi cùng nhau và gọi qua lại liên tục. Thêm một field cho đơn hàng phải sửa và deploy cả ba service.",
+    "en": "`order` and `order-item` always change together and call each other constantly. Adding one order field means changing and deploying all three services."
+   },
+   "short": {
+    "vi": "Sai",
+    "en": "Wrong"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "chg",
+     "show": true
+    },
+    {
+     "id": "cnt",
+     "show": true,
+     "label": "Sửa 3 service · deploy cùng lúc",
+     "tone": "red"
+    },
+    {
+     "id": "ord",
+     "tone": "red"
+    },
+    {
+     "id": "item",
+     "tone": "red"
+    },
+    {
+     "id": "cust",
+     "tone": "orange"
+    }
+   ],
+   "send": [
+    {
+     "link": "b",
+     "label": "call"
+    },
+    {
+     "link": "c",
+     "label": "call"
+    },
+    {
+     "link": "b",
+     "label": "call"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Gộp",
+    "en": "Merge"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Một service sở hữu cả aggregate Order",
+    "en": "One service owns the whole Order aggregate"
+   },
+   "body": {
+    "vi": "Gộp order và order-item thành service đơn hàng. Đơn lưu bản sao tên và địa chỉ giao hàng tại thời điểm đặt, nên không cần gọi customer-service mỗi lần đọc đơn.",
+    "en": "Merge order and order-item into one order service. Orders keep a copy of the name and shipping address at order time, so reading an order doesn't call the customer service."
+   },
+   "short": {
+    "vi": "Gộp",
+    "en": "Merge"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "b",
+     "show": false
+    },
+    {
+     "id": "c",
+     "show": false
+    },
+    {
+     "id": "item",
+     "show": false
+    },
+    {
+     "id": "ord",
+     "label": "order-service",
+     "sub": "Order + OrderLine",
+     "tone": "green"
+    },
+    {
+     "id": "cust",
+     "tone": "blue",
+     "sub": "chỉ lo khách hàng"
+    },
+    {
+     "id": "cnt",
+     "label": "Sửa 1 service · deploy riêng",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "OrderPlaced"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tiêu chí",
+    "en": "Criteria"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Dấu hiệu ranh giới tốt",
+    "en": "Signs of a good boundary"
+   },
+   "body": {
+    "vi": "Phần lớn thay đổi chỉ chạm một service, ít gọi đồng bộ sang nhau, mỗi service có một đội rõ ràng và sở hữu dữ liệu của nó.",
+    "en": "Most changes touch one service, there are few synchronous calls between them, and each service has one clear team and owns its data."
+   },
+   "short": {
+    "vi": "Tiêu chí",
+    "en": "Criteria"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "chg",
+     "show": false
+    },
+    {
+     "id": "cnt",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Ranh giới theo bounded context, không theo tầng kỹ thuật hay theo bảng.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

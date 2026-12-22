@@ -1,0 +1,304 @@
+{
+ "id": "deploy-500",
+ "title": {
+  "vi": "Lỗi 500 sau deploy: rollback trước",
+  "en": "500s after a deploy: roll back first"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "lb",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "box",
+   "label": "Load balancer",
+   "w": 180,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "old",
+   "at": [
+    330,
+    40
+   ],
+   "kind": "cell",
+   "label": "v2.3.0",
+   "sub": "ổn định",
+   "w": 220,
+   "h": 56,
+   "tone": "green"
+  },
+  {
+   "id": "new",
+   "at": [
+    330,
+    220
+   ],
+   "kind": "cell",
+   "label": "v2.3.1",
+   "sub": "vừa deploy",
+   "w": 220,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "err",
+   "at": [
+    660,
+    120
+   ],
+   "kind": "pill",
+   "label": "Error rate 0,1%",
+   "w": 230,
+   "h": 40,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "lo",
+   "from": "lb",
+   "to": "old",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ln",
+   "from": "lb",
+   "to": "new",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Triệu chứng",
+    "en": "Symptom"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Lỗi tăng ngay sau khi bản mới nhận traffic",
+    "en": "Errors climb as soon as the new version takes traffic"
+   },
+   "body": {
+    "vi": "Tách metric theo phiên bản: lỗi chỉ đến từ instance chạy v2.3.1. Thời điểm khớp với deploy.",
+    "en": "Split metrics by version: the errors only come from instances running v2.3.1. The timing matches the deploy."
+   },
+   "short": {
+    "vi": "Triệu chứng",
+    "en": "Symptom"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "lo",
+     "show": true
+    },
+    {
+     "id": "ln",
+     "show": true
+    },
+    {
+     "id": "new",
+     "tone": "red",
+     "sub": "30% lỗi 500"
+    },
+    {
+     "id": "err",
+     "label": "Error rate 0,1% → 8%",
+     "tone": "red"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "http.server.requests{status=500, version=2.3.1}"
+    }
+   ],
+   "send": [
+    {
+     "link": "lo",
+     "label": "req",
+     "par": true
+    },
+    {
+     "link": "ln",
+     "label": "req"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giảm ảnh hưởng",
+    "en": "Mitigate"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Rollback, không debug trên production",
+    "en": "Roll back, don't debug in production"
+   },
+   "body": {
+    "vi": "Chuyển toàn bộ traffic về v2.3.0. Khách hết lỗi trong vài phút, rồi mới điều tra.",
+    "en": "Send all traffic back to v2.3.0. Customers stop failing within minutes, and only then do you investigate."
+   },
+   "short": {
+    "vi": "Rollback",
+    "en": "Roll back"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ln",
+     "show": false
+    },
+    {
+     "id": "new",
+     "tone": "neutral",
+     "sub": "đã rút khỏi LB"
+    },
+    {
+     "id": "err",
+     "label": "Error rate 0,1%",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "lo",
+     "label": "req"
+    },
+    {
+     "link": "lo",
+     "label": "req"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Điều tra",
+    "en": "Investigate"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Một request lỗi → trace id → stack trace → diff",
+    "en": "One failing request → trace id → stack trace → diff"
+   },
+   "body": {
+    "vi": "Log cho thấy `NullPointerException` ở mapper mới với bản ghi cũ. Diff của bản deploy có thêm field mà dữ liệu cũ không có.",
+    "en": "The log shows a `NullPointerException` in the new mapper for old rows. The deploy's diff added a field that old data doesn't have."
+   },
+   "short": {
+    "vi": "Điều tra",
+    "en": "Investigate"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "traceId=4bf9… → NPE at OrderMapper.toDto(OrderMapper.java:88)"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "So sánh: code, cấu hình, migration, phiên bản thư viện."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Phòng ngừa",
+    "en": "Prevent"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Test với dữ liệu cũ và canary tự rollback",
+    "en": "Test with old data, and a canary that rolls back"
+   },
+   "body": {
+    "vi": "Sửa mapper xử lý `null`, thêm test với dữ liệu cũ. Lần sau deploy canary 5% và tự rollback khi lỗi vượt ngưỡng.",
+    "en": "Fix the mapper to handle `null` and add a test with old data. Next time, deploy a 5% canary that rolls back automatically when errors cross a threshold."
+   },
+   "short": {
+    "vi": "Phòng ngừa",
+    "en": "Prevent"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ln",
+     "show": true
+    },
+    {
+     "id": "new",
+     "tone": "green",
+     "label": "v2.3.2 canary",
+     "sub": "5% traffic"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Migration tương thích ngược: expand → deploy → contract.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "lo",
+     "label": "req",
+     "par": true
+    },
+    {
+     "link": "ln",
+     "label": "5%"
+    }
+   ]
+  }
+ ]
+}

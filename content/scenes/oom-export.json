@@ -1,0 +1,244 @@
+{
+ "id": "oom-export",
+ "title": {
+  "vi": "OutOfMemoryError khi xuất báo cáo",
+  "en": "OutOfMemoryError during a report export"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "db",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "db",
+   "label": "Database",
+   "sub": "2 triệu dòng",
+   "w": 200,
+   "h": 110,
+   "tone": "neutral"
+  },
+  {
+   "id": "heap",
+   "at": [
+    330,
+    60
+   ],
+   "kind": "box",
+   "label": "Heap 2 GB",
+   "sub": "",
+   "w": 260,
+   "h": 200,
+   "tone": "neutral"
+  },
+  {
+   "id": "file",
+   "at": [
+    690,
+    130
+   ],
+   "kind": "cell",
+   "label": "report.csv",
+   "sub": "",
+   "w": 200,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "dh",
+   "from": "db",
+   "to": "heap",
+   "hidden": true,
+   "label": "findAll()"
+  },
+  {
+   "id": "hf",
+   "from": "heap",
+   "to": "file",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Nạp cả bảng vào một List",
+    "en": "Loading the whole table into one List"
+   },
+   "body": {
+    "vi": "Job cuối tháng gọi `findAll()`: 2 triệu entity nằm trong heap cùng lúc, và service sập với `Java heap space`.",
+    "en": "The month-end job calls `findAll()`: two million entities sit in the heap at once, and the service dies with `Java heap space`."
+   },
+   "short": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "dh",
+     "show": true
+    },
+    {
+     "id": "heap",
+     "sub": "ArrayList 2 triệu entity · 100%",
+     "tone": "red"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "java.lang.OutOfMemoryError: Java heap space"
+    }
+   ],
+   "send": [
+    {
+     "link": "dh",
+     "label": "2M rows",
+     "dur": 1600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Điều tra",
+    "en": "Investigate"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Heap dump có sẵn lúc sập",
+    "en": "A heap dump taken at the crash"
+   },
+   "body": {
+    "vi": "`-XX:+HeapDumpOnOutOfMemoryError` đã bật sẵn. MAT cho thấy retained size lớn nhất là một `ArrayList` trong job xuất báo cáo.",
+    "en": "`-XX:+HeapDumpOnOutOfMemoryError` was already on. MAT shows the largest retained size is one `ArrayList` inside the export job."
+   },
+   "short": {
+    "vi": "Heap dump",
+    "en": "Heap dump"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Đọc kỹ loại OOM: heap, Metaspace, native thread, hay container bị kill."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Đọc theo lô, ghi theo lô",
+    "en": "Read in batches, write in batches"
+   },
+   "body": {
+    "vi": "Phân trang bằng keyset (`WHERE id > :last LIMIT 1000`), ghi từng lô ra file, và `clear()` persistence context sau mỗi lô. Heap chỉ giữ 1.000 dòng mỗi lúc.",
+    "en": "Page with keyset pagination (`WHERE id > :last LIMIT 1000`), write each batch to the file, and `clear()` the persistence context after each batch. The heap only ever holds 1,000 rows."
+   },
+   "short": {
+    "vi": "Theo lô",
+    "en": "Batches"
+   },
+   "set": [
+    {
+     "id": "dh",
+     "label": "1.000 / lô"
+    },
+    {
+     "id": "hf",
+     "show": true
+    },
+    {
+     "id": "heap",
+     "sub": "1.000 entity · ~15%",
+     "tone": "green"
+    },
+    {
+     "id": "file",
+     "tone": "green",
+     "sub": "ghi dần"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "WHERE id > :lastId ORDER BY id LIMIT 1000   …   em.clear();",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Tăng -Xmx không sửa được dữ liệu cứ lớn dần.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "dh",
+     "label": "1000"
+    },
+    {
+     "link": "hf",
+     "label": "ghi"
+    },
+    {
+     "link": "dh",
+     "label": "1000"
+    },
+    {
+     "link": "hf",
+     "label": "ghi"
+    }
+   ]
+  }
+ ]
+}

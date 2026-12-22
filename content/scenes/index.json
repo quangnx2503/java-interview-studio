@@ -1002,5 +1002,239 @@
    "khung-tra-loi-cau-system-design",
    "system-design-url-shortener"
   ]
+ },
+ {
+  "id": "deploy-500",
+  "title": {
+   "vi": "Lỗi 500 sau deploy: rollback trước",
+   "en": "500s after a deploy: roll back first"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "api-tra-loi-500-ngay-sau-khi-deploy"
+  ]
+ },
+ {
+  "id": "slow-over-days",
+  "title": {
+   "vi": "API chậm dần qua từng ngày",
+   "en": "An API that gets slower every day"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "api-ngay-cang-cham-dan"
+  ]
+ },
+ {
+  "id": "cpu-hot-thread",
+  "title": {
+   "vi": "CPU 100%: tìm thread nóng",
+   "en": "CPU at 100%: find the hot thread"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "cpu-len-100"
+  ]
+ },
+ {
+  "id": "oom-export",
+  "title": {
+   "vi": "OutOfMemoryError khi xuất báo cáo",
+   "en": "OutOfMemoryError during a report export"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "outofmemoryerror-va-ro-ri-bo-nho"
+  ]
+ },
+ {
+  "id": "db-cpu-query",
+  "title": {
+   "vi": "Database 100% CPU vì thiếu index",
+   "en": "Database at 100% CPU from a missing index"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "query-cham-va-database-len-100-cpu"
+  ]
+ },
+ {
+  "id": "queue-dlq",
+  "title": {
+   "vi": "Hàng đợi bị dồn và dead-letter queue",
+   "en": "Queue backlog and the dead-letter queue"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "hang-doi-bi-don-consumer-cham-message-vao-dlq"
+  ]
+ },
+ {
+  "id": "retry-storm",
+  "title": {
+   "vi": "Retry storm và lỗi dây chuyền",
+   "en": "Retry storms and cascading failure"
+  },
+  "level": "Hệ thống",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "retry-storm-va-loi-day-chuyen"
+  ]
+ },
+ {
+  "id": "wrong-user-data",
+  "title": {
+   "vi": "Người dùng thấy dữ liệu của người khác",
+   "en": "A user sees someone else's data"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "mot-nguoi-dung-thay-du-lieu-sai-hoac-cua-nguoi-khac"
+  ]
+ },
+ {
+  "id": "third-party-timeout",
+  "title": {
+   "vi": "Timeout khi gọi bên thứ ba: trạng thái \"chưa biết\"",
+   "en": "A third-party timeout: the \"unknown\" state"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "api-ben-thu-ba-thinh-thoang-timeout"
+  ]
+ },
+ {
+  "id": "postmortem",
+  "title": {
+   "vi": "Postmortem: từ sự cố tới việc cần làm",
+   "en": "A postmortem: from incident to action items"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "viet-postmortem-va-phong-ngua-lap-lai"
+  ]
+ },
+ {
+  "id": "service-boundaries",
+  "title": {
+   "vi": "Chia ranh giới service theo nghiệp vụ",
+   "en": "Drawing service boundaries by business capability"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "chia-ranh-gioi-service-the-nao"
+  ]
+ },
+ {
+  "id": "database-per-service",
+  "title": {
+   "vi": "Database per service",
+   "en": "Database per service"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "database-per-service-va-database-dung-chung"
+  ]
+ },
+ {
+  "id": "bounded-context",
+  "title": {
+   "vi": "Bounded context: một chữ, ba nghĩa",
+   "en": "Bounded context: one word, three meanings"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "bounded-context-va-ubiquitous-language"
+  ]
+ },
+ {
+  "id": "aggregate-root",
+  "title": {
+   "vi": "Aggregate root giữ bất biến",
+   "en": "An aggregate root protects invariants"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "aggregate-entity-va-value-object"
+  ]
+ },
+ {
+  "id": "event-schema",
+  "title": {
+   "vi": "Đổi schema event mà không làm vỡ consumer",
+   "en": "Changing an event schema without breaking consumers"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "thay-doi-schema-cua-event"
+  ]
+ },
+ {
+  "id": "eventual-consistency-ui",
+  "title": {
+   "vi": "Eventual consistency ở UI và API",
+   "en": "Eventual consistency in the UI and API"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "eventual-consistency-o-ui-va-api"
+  ]
+ },
+ {
+  "id": "checkout-design",
+  "title": {
+   "vi": "System design: đặt hàng và thanh toán",
+   "en": "System design: orders and checkout"
+  },
+  "level": "Kiến trúc",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "system-design-he-thong-dat-hang-va-thanh-toan"
+  ]
+ },
+ {
+  "id": "notification-design",
+  "title": {
+   "vi": "System design: notification service",
+   "en": "System design: a notification service"
+  },
+  "level": "Kiến trúc",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "system-design-notification-service"
+  ]
  }
 ]

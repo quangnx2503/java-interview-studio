@@ -1,0 +1,285 @@
+{
+ "id": "event-schema",
+ "title": {
+  "vi": "Đổi schema event mà không làm vỡ consumer",
+  "en": "Changing an event schema without breaking consumers"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "prod",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "box",
+   "label": "Producer",
+   "sub": "v1",
+   "w": 200,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "bus",
+   "at": [
+    330,
+    120
+   ],
+   "kind": "queue",
+   "label": "OrderPlaced",
+   "sub": "{\"amount\": 300000}",
+   "w": 260,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "c1",
+   "at": [
+    690,
+    40
+   ],
+   "kind": "cell",
+   "label": "Consumer A",
+   "sub": "đọc amount",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "c2",
+   "at": [
+    690,
+    200
+   ],
+   "kind": "cell",
+   "label": "Consumer B",
+   "sub": "đọc amount",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "pb",
+   "from": "prod",
+   "to": "bus",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b1",
+   "from": "bus",
+   "to": "c1",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b2",
+   "from": "bus",
+   "to": "c2",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Thay đổi phá vỡ",
+    "en": "Breaking change"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Đổi kiểu field, consumer lỗi",
+    "en": "A field type changes and consumers fail"
+   },
+   "body": {
+    "vi": "Producer đổi `amount` từ số sang object `{value, currency}`. Consumer cũ không deserialize được, và message dồn vào DLQ.",
+    "en": "The producer changes `amount` from a number to an object `{value, currency}`. Old consumers can't deserialise it, and messages pile up in the DLQ."
+   },
+   "short": {
+    "vi": "Phá vỡ",
+    "en": "Breaking"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "pb",
+     "show": true
+    },
+    {
+     "id": "b1",
+     "show": true
+    },
+    {
+     "id": "b2",
+     "show": true
+    },
+    {
+     "id": "bus",
+     "sub": "{\"amount\": {\"value\":…}}",
+     "tone": "red"
+    },
+    {
+     "id": "c1",
+     "tone": "red",
+     "sub": "MismatchedInputException"
+    },
+    {
+     "id": "c2",
+     "tone": "red",
+     "sub": "MismatchedInputException"
+    }
+   ],
+   "send": [
+    {
+     "link": "pb",
+     "label": "v2?"
+    },
+    {
+     "link": "b1",
+     "label": "evt",
+     "par": true
+    },
+    {
+     "link": "b2",
+     "label": "evt"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tương thích",
+    "en": "Compatible"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Giữ field cũ, thêm field mới",
+    "en": "Keep the old field, add a new one"
+   },
+   "body": {
+    "vi": "Rollback producer, rồi phát lại theo cách tương thích: giữ `amount`, thêm `money`. Consumer bỏ qua field lạ nên vẫn chạy; từng consumer chuyển dần sang `money`.",
+    "en": "Roll back the producer, then publish compatibly: keep `amount` and add `money`. Consumers ignore unknown fields, so they keep working, and move to `money` one by one."
+   },
+   "short": {
+    "vi": "Tương thích",
+    "en": "Compatible"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "bus",
+     "sub": "{\"amount\":300000, \"money\":{…}}",
+     "tone": "green"
+    },
+    {
+     "id": "c1",
+     "tone": "green",
+     "sub": "đọc amount"
+    },
+    {
+     "id": "c2",
+     "tone": "green",
+     "sub": "đã chuyển sang money"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "mapper.configure(FAIL_ON_UNKNOWN_PROPERTIES, false)",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "pb",
+     "label": "v1+"
+    },
+    {
+     "link": "b1",
+     "label": "evt",
+     "par": true
+    },
+    {
+     "link": "b2",
+     "label": "evt"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Quy tắc",
+    "en": "Rules"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Thêm thì được, xoá hay đổi thì ra phiên bản mới",
+    "en": "Add freely; remove or change means a new version"
+   },
+   "body": {
+    "vi": "Thêm field tuỳ chọn có mặc định: an toàn. Đổi tên, xoá, đổi kiểu: tạo `OrderPlaced` v2, phát song song, dừng v1 khi mọi consumer đã chuyển. Schema registry kiểm tra trong CI.",
+    "en": "An optional field with a default is safe. Renaming, removing or retyping means an `OrderPlaced` v2, published in parallel, with v1 stopped once every consumer has moved. A schema registry checks it in CI."
+   },
+   "short": {
+    "vi": "Quy tắc",
+    "en": "Rules"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "prod",
+     "sub": "v1 + v2 song song"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Mỗi event có eventId, eventType, version, occurredAt.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

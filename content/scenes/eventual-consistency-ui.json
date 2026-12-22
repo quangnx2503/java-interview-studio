@@ -1,0 +1,307 @@
+{
+ "id": "eventual-consistency-ui",
+ "title": {
+  "vi": "Eventual consistency ở UI và API",
+  "en": "Eventual consistency in the UI and API"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "ui",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "box",
+   "label": "Trình duyệt",
+   "sub": "",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "api",
+   "at": [
+    330,
+    30
+   ],
+   "kind": "box",
+   "label": "Order service",
+   "sub": "nguồn chính",
+   "w": 240,
+   "h": 70,
+   "tone": "blue"
+  },
+  {
+   "id": "rm",
+   "at": [
+    330,
+    220
+   ],
+   "kind": "db",
+   "label": "Read model",
+   "sub": "\"đơn của tôi\"",
+   "w": 240,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "bus",
+   "at": [
+    690,
+    120
+   ],
+   "kind": "queue",
+   "label": "Events",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ua",
+   "from": "ui",
+   "to": "api",
+   "hidden": true,
+   "label": "POST"
+  },
+  {
+   "id": "ab",
+   "from": "api",
+   "to": "bus",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "br",
+   "from": "bus",
+   "to": "rm",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ur",
+   "from": "ui",
+   "to": "rm",
+   "hidden": true,
+   "label": "GET list"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Vừa đặt xong, danh sách chưa có đơn",
+    "en": "Just ordered, and the list doesn't show it"
+   },
+   "body": {
+    "vi": "Đơn đã lưu ở nguồn chính, nhưng read model cập nhật qua event và trễ vài giây. Khách mở \"đơn của tôi\" không thấy gì, nên đặt lại lần nữa.",
+    "en": "The order is saved at the source, but the read model is updated by events and lags a few seconds. The customer opens \"my orders\", sees nothing, and orders again."
+   },
+   "short": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ua",
+     "show": true
+    },
+    {
+     "id": "ab",
+     "show": true
+    },
+    {
+     "id": "br",
+     "show": true
+    },
+    {
+     "id": "ur",
+     "show": true
+    },
+    {
+     "id": "rm",
+     "tone": "red",
+     "sub": "chưa có đơn 9"
+    },
+    {
+     "id": "ui",
+     "tone": "red",
+     "sub": "đặt lại?!"
+    }
+   ],
+   "send": [
+    {
+     "link": "ua",
+     "label": "POST"
+    },
+    {
+     "link": "ab",
+     "label": "event",
+     "dur": 2200,
+     "par": true
+    },
+    {
+     "link": "ur",
+     "label": "GET",
+     "wait": 300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Response",
+    "en": "Response"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "202 + dùng chính kết quả trả về",
+    "en": "202, and use the response itself"
+   },
+   "body": {
+    "vi": "API trả `202 Accepted` kèm id và trạng thái `PENDING`. Trang xác nhận dùng dữ liệu trong response và mở trang chi tiết đọc từ nguồn chính.",
+    "en": "The API returns `202 Accepted` with the id and a `PENDING` status. The confirmation page uses the response data and links to a detail page read from the source."
+   },
+   "short": {
+    "vi": "202",
+    "en": "202"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ur",
+     "show": false
+    },
+    {
+     "id": "ui",
+     "tone": "green",
+     "sub": "Đơn 9 · đang xử lý"
+    },
+    {
+     "id": "rm",
+     "tone": "neutral",
+     "sub": "\"đơn của tôi\""
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "202 Accepted   Location: /orders/9   {\"id\":9,\"status\":\"PENDING\"}",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ua",
+     "label": "POST"
+    },
+    {
+     "link": "ua",
+     "label": "202",
+     "back": true
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hoàn tất",
+    "en": "Finish"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Đẩy trạng thái cuối, chống bấm lại",
+    "en": "Push the final state, guard against double clicks"
+   },
+   "body": {
+    "vi": "Trạng thái cuối được đẩy qua WebSocket hoặc polling. Nút đặt hàng bị khoá khi gửi và có idempotency key. Dữ liệu phải chính xác như số dư thì luôn đọc từ nguồn chính.",
+    "en": "The final state arrives by WebSocket or polling. The order button locks on submit and sends an idempotency key. Data that must be exact, like a balance, is always read from the source."
+   },
+   "short": {
+    "vi": "Hoàn tất",
+    "en": "Finish"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ur",
+     "show": true
+    },
+    {
+     "id": "rm",
+     "tone": "green",
+     "sub": "đơn 9 · PAID"
+    },
+    {
+     "id": "ui",
+     "sub": "Đơn 9 · đã thanh toán"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Hỏi nghiệp vụ: trễ bao lâu thì chấp nhận được cho từng màn hình?",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "br",
+     "label": "event"
+    },
+    {
+     "link": "ur",
+     "label": "push",
+     "back": true
+    }
+   ]
+  }
+ ]
+}

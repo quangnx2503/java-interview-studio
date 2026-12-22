@@ -1,0 +1,294 @@
+{
+ "id": "db-cpu-query",
+ "title": {
+  "vi": "Database 100% CPU vì thiếu index",
+  "en": "Database at 100% CPU from a missing index"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "apis",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "box",
+   "label": "Mọi API",
+   "sub": "",
+   "w": 180,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "db",
+   "at": [
+    340,
+    100
+   ],
+   "kind": "db",
+   "label": "MySQL",
+   "sub": "CPU 30%",
+   "w": 220,
+   "h": 120,
+   "tone": "neutral"
+  },
+  {
+   "id": "q",
+   "at": [
+    660,
+    40
+   ],
+   "kind": "cell",
+   "label": "WHERE status = ?",
+   "sub": "",
+   "w": 230,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "plan",
+   "at": [
+    660,
+    200
+   ],
+   "kind": "cell",
+   "label": "EXPLAIN",
+   "sub": "",
+   "w": 230,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ad",
+   "from": "apis",
+   "to": "db",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "dq",
+   "from": "db",
+   "to": "q",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Triệu chứng",
+    "en": "Symptom"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một tính năng mới, cả hệ thống chậm",
+    "en": "One new feature, the whole system slows"
+   },
+   "body": {
+    "vi": "Sau khi ra mắt bộ lọc \"đơn theo trạng thái\", database lên 100% CPU và mọi API dùng chung database đều chậm.",
+    "en": "After launching an \"orders by status\" filter, the database hits 100% CPU and every API sharing it slows down."
+   },
+   "short": {
+    "vi": "Triệu chứng",
+    "en": "Symptom"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ad",
+     "show": true
+    },
+    {
+     "id": "db",
+     "tone": "red",
+     "sub": "CPU 100%"
+    },
+    {
+     "id": "apis",
+     "tone": "red",
+     "sub": "p99 × 10"
+    }
+   ],
+   "send": [
+    {
+     "link": "ad",
+     "label": "SQL",
+     "par": true
+    },
+    {
+     "link": "ad",
+     "label": "SQL"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tìm query",
+    "en": "Find the query"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Xếp theo tổng chi phí",
+    "en": "Rank by total cost"
+   },
+   "body": {
+    "vi": "`performance_schema` gom query theo dạng và tính tổng thời gian. Đứng đầu là query lọc theo trạng thái, chiếm 80% thời gian database.",
+    "en": "`performance_schema` groups queries by shape and sums their time. At the top is the status filter, taking 80% of database time."
+   },
+   "short": {
+    "vi": "Tìm",
+    "en": "Find"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "q",
+     "show": true,
+     "tone": "red",
+     "sub": "80% thời gian DB"
+    },
+    {
+     "id": "dq",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "SELECT digest_text, sum_timer_wait FROM performance_schema.events_statements_summary_by_digest ORDER BY 2 DESC"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "EXPLAIN",
+    "en": "EXPLAIN"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Quét cả bảng 8 triệu dòng",
+    "en": "A full scan of 8 million rows"
+   },
+   "body": {
+    "vi": "`EXPLAIN` báo `type: ALL`, `rows: 8.000.000`, `Using filesort`. Mỗi lần mở trang là một lần quét toàn bảng.",
+    "en": "`EXPLAIN` shows `type: ALL`, `rows: 8,000,000`, `Using filesort`. Every page view is a full table scan."
+   },
+   "short": {
+    "vi": "EXPLAIN",
+    "en": "EXPLAIN"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "plan",
+     "show": true,
+     "tone": "red",
+     "sub": "type ALL · 8M rows · filesort"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Giảm ảnh hưởng: tắt bộ lọc bằng feature flag, KILL query đang chạy quá lâu."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Index đúng thứ tự cột",
+    "en": "An index in the right column order"
+   },
+   "body": {
+    "vi": "Thêm index `(status, created_at)` trực tuyến. `EXPLAIN` lại thấy `type: ref` và chỉ đọc 20 dòng; bật lại bộ lọc.",
+    "en": "Add an `(status, created_at)` index online. `EXPLAIN` now shows `type: ref` and reads 20 rows; turn the filter back on."
+   },
+   "short": {
+    "vi": "Index",
+    "en": "Index"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "plan",
+     "tone": "green",
+     "sub": "type ref · 20 rows"
+    },
+    {
+     "id": "q",
+     "tone": "green",
+     "sub": "3 ms"
+    },
+    {
+     "id": "db",
+     "tone": "green",
+     "sub": "CPU 30%"
+    },
+    {
+     "id": "apis",
+     "tone": "green",
+     "sub": "bình thường"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "ALTER TABLE orders ADD INDEX idx_status_created (status, created_at), ALGORITHM=INPLACE, LOCK=NONE;",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

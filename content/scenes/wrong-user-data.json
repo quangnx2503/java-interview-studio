@@ -1,0 +1,289 @@
+{
+ "id": "wrong-user-data",
+ "title": {
+  "vi": "Người dùng thấy dữ liệu của người khác",
+  "en": "A user sees someone else's data"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "u1",
+   "at": [
+    30,
+    50
+   ],
+   "kind": "cell",
+   "label": "An",
+   "sub": "đơn của tôi",
+   "w": 150,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "u2",
+   "at": [
+    30,
+    210
+   ],
+   "kind": "cell",
+   "label": "Bình",
+   "sub": "đơn của tôi",
+   "w": 150,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "svc",
+   "at": [
+    300,
+    120
+   ],
+   "kind": "box",
+   "label": "@Cacheable(\"myOrders\")",
+   "sub": "không có key",
+   "w": 260,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "cache",
+   "at": [
+    680,
+    110
+   ],
+   "kind": "db",
+   "label": "Cache",
+   "sub": "",
+   "w": 210,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "u1",
+   "to": "svc",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "u2",
+   "to": "svc",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "sc",
+   "from": "svc",
+   "to": "cache",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Lần 1",
+    "en": "First call"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "An mở danh sách đơn",
+    "en": "An opens their order list"
+   },
+   "body": {
+    "vi": "Cache chưa có gì, service đọc database và lưu kết quả. Vì annotation không có key, entry được lưu dưới một key chung cho mọi người.",
+    "en": "The cache is empty, so the service reads the database and stores the result. Because the annotation has no key, the entry is stored under one key shared by everyone."
+   },
+   "short": {
+    "vi": "Lần 1",
+    "en": "First"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "sc",
+     "show": true
+    },
+    {
+     "id": "cache",
+     "sub": "myOrders::SimpleKey[] → đơn của An",
+     "tone": "yellow"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "GET"
+    },
+    {
+     "link": "sc",
+     "label": "put"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lần 2",
+    "en": "Second call"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Bình thấy đơn của An",
+    "en": "Bình sees An's orders"
+   },
+   "body": {
+    "vi": "Bình gọi cùng method, cache có sẵn entry nên trả luôn đơn của An. Lỗi chỉ xuất hiện khi hai người dùng gần nhau về thời gian, nên rất khó tái hiện.",
+    "en": "Bình calls the same method, the cache already has an entry, and returns An's orders. It only happens when two users come close together, so it's hard to reproduce."
+   },
+   "short": {
+    "vi": "Lộ dữ liệu",
+    "en": "Data leak"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "u2",
+     "tone": "red",
+     "sub": "thấy đơn của An!"
+    },
+    {
+     "id": "svc",
+     "tone": "red"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Lộ dữ liệu: báo sự cố bảo mật và tắt cache trước.",
+     "tone": "red"
+    }
+   ],
+   "send": [
+    {
+     "link": "b",
+     "label": "GET"
+    },
+    {
+     "link": "sc",
+     "label": "hit"
+    },
+    {
+     "link": "b",
+     "label": "đơn của An",
+     "back": true,
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Key phải chứa user hoặc tenant",
+    "en": "The key must include the user or tenant"
+   },
+   "body": {
+    "vi": "Thêm `key = \"#userId\"` để mỗi người dùng có entry riêng. Viết test hai người dùng đăng nhập song song, và rà soát mọi cache theo người dùng.",
+    "en": "Add `key = \"#userId\"` so each user has their own entry. Write a test with two users logged in concurrently, and review every per-user cache."
+   },
+   "short": {
+    "vi": "Key",
+    "en": "Key"
+   },
+   "set": [
+    {
+     "id": "svc",
+     "label": "@Cacheable(key = \"#userId\")",
+     "sub": "",
+     "tone": "green"
+    },
+    {
+     "id": "cache",
+     "sub": "myOrders::7 · myOrders::9",
+     "tone": "green"
+    },
+    {
+     "id": "u2",
+     "tone": "green",
+     "sub": "đơn của Bình"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Cacheable(value = \"myOrders\", key = \"#userId\")",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Nghi phạm khác: ThreadLocal không remove(), field trong bean singleton.",
+     "tone": "yellow"
+    }
+   ],
+   "send": [
+    {
+     "link": "b",
+     "label": "GET"
+    },
+    {
+     "link": "sc",
+     "label": "key 9"
+    }
+   ]
+  }
+ ]
+}

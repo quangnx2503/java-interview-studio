@@ -1,0 +1,289 @@
+{
+ "id": "aggregate-root",
+ "title": {
+  "vi": "Aggregate root giữ bất biến",
+  "en": "An aggregate root protects invariants"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "svc",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "cell",
+   "label": "Service A",
+   "w": 160,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "svc2",
+   "at": [
+    30,
+    230
+   ],
+   "kind": "cell",
+   "label": "Service B",
+   "w": 160,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "root",
+   "at": [
+    330,
+    40
+   ],
+   "kind": "box",
+   "label": "Order",
+   "sub": "total = 300k",
+   "w": 260,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "l1",
+   "at": [
+    350,
+    165
+   ],
+   "kind": "cell",
+   "label": "Line A × 1",
+   "sub": "100k",
+   "w": 220,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "l2",
+   "at": [
+    350,
+    235
+   ],
+   "kind": "cell",
+   "label": "Line B × 2",
+   "sub": "200k",
+   "w": 220,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "money",
+   "at": [
+    700,
+    140
+   ],
+   "kind": "pill",
+   "label": "Money(300000, VND)",
+   "w": 190,
+   "h": 40,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "svc",
+   "to": "l2",
+   "hidden": true,
+   "label": "sửa thẳng",
+   "tone": "red"
+  },
+  {
+   "id": "b",
+   "from": "svc2",
+   "to": "root",
+   "hidden": true,
+   "label": "addLine()"
+  },
+  {
+   "id": "rm",
+   "from": "root",
+   "to": "money",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Sửa dòng hàng mà không qua Order",
+    "en": "Editing a line without going through Order"
+   },
+   "body": {
+    "vi": "Service A sửa thẳng số lượng của một dòng qua repository riêng. Tổng tiền của đơn không được tính lại và lệch với các dòng.",
+    "en": "Service A changes a line's quantity directly through its own repository. The order total isn't recalculated and no longer matches the lines."
+   },
+   "short": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "l2",
+     "label": "Line B × 5",
+     "sub": "500k",
+     "tone": "red"
+    },
+    {
+     "id": "root",
+     "tone": "red",
+     "sub": "total = 300k (sai)"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "qty = 5"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Aggregate root",
+    "en": "Aggregate root"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Mọi thay đổi đi qua gốc",
+    "en": "Every change goes through the root"
+   },
+   "body": {
+    "vi": "Chỉ `Order.addLine`, `changeQty`, `removeLine` mới được sửa dòng, và tổng được tính lại bên trong. Bỏ repository riêng của `OrderLine`. Đơn đã khoá thì từ chối.",
+    "en": "Only `Order.addLine`, `changeQty` and `removeLine` may change lines, and the total is recalculated inside. Drop the separate `OrderLine` repository. A locked order refuses."
+   },
+   "short": {
+    "vi": "Root",
+    "en": "Root"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": false
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "l2",
+     "label": "Line B × 2",
+     "sub": "200k",
+     "tone": "neutral"
+    },
+    {
+     "id": "root",
+     "tone": "green",
+     "sub": "total = 300k ✓"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "order.changeQty(lineB, 5);   // kiểm tra trạng thái, tính lại tổng",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "b",
+     "label": "changeQty"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Value object",
+    "en": "Value object"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Money: định nghĩa bằng giá trị, bất biến",
+    "en": "Money: defined by its values, immutable"
+   },
+   "body": {
+    "vi": "`Money` không có id; hai `Money(300000, VND)` là như nhau. Bất biến nên dùng chung an toàn. Aggregate khác (Customer) tham chiếu bằng id, không nhúng object.",
+    "en": "`Money` has no id; two `Money(300000, VND)` are equal. Being immutable, it's safe to share. Other aggregates (Customer) are referenced by id, not embedded."
+   },
+   "short": {
+    "vi": "Value object",
+    "en": "Value object"
+   },
+   "set": [
+    {
+     "id": "money",
+     "show": true
+    },
+    {
+     "id": "rm",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "record Money(BigDecimal amount, Currency currency) { Money plus(Money o) {…} }"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Một transaction sửa một aggregate; aggregate nhỏ thì ít tranh chấp khoá.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

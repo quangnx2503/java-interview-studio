@@ -1,0 +1,267 @@
+{
+ "id": "third-party-timeout",
+ "title": {
+  "vi": "Timeout khi gọi bên thứ ba: trạng thái \"chưa biết\"",
+  "en": "A third-party timeout: the \"unknown\" state"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "svc",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "box",
+   "label": "Shipping service",
+   "sub": "",
+   "w": 220,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "ext",
+   "at": [
+    660,
+    110
+   ],
+   "kind": "db",
+   "label": "API hãng vận chuyển",
+   "sub": "",
+   "w": 230,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "st",
+   "at": [
+    330,
+    250
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 260,
+   "h": 36,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "rec",
+   "at": [
+    330,
+    30
+   ],
+   "kind": "cell",
+   "label": "Job đối soát",
+   "sub": "mỗi giờ",
+   "w": 260,
+   "h": 50,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "se",
+   "from": "svc",
+   "to": "ext",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "re",
+   "from": "rec",
+   "to": "ext",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Timeout rồi retry: tạo hai vận đơn",
+    "en": "Timeout, retry: two shipments"
+   },
+   "body": {
+    "vi": "Bên kia đã tạo vận đơn nhưng response bị mất. Code coi timeout là thất bại và gọi tạo lại, nên đơn có hai vận đơn.",
+    "en": "The carrier created the shipment, but the response was lost. The code treats the timeout as a failure and creates again, so the order gets two shipments."
+   },
+   "short": {
+    "vi": "Trùng",
+    "en": "Duplicate"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "se",
+     "show": true
+    },
+    {
+     "id": "ext",
+     "tone": "red",
+     "sub": "SHP-1, SHP-2 (trùng)"
+    },
+    {
+     "id": "st",
+     "show": true,
+     "label": "timeout ≠ thất bại",
+     "tone": "red"
+    }
+   ],
+   "send": [
+    {
+     "link": "se",
+     "label": "create"
+    },
+    {
+     "link": "se",
+     "label": "create (retry)"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tham chiếu",
+    "en": "Reference"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Gửi mã đơn của mình làm khoá duy nhất",
+    "en": "Send our order code as a unique key"
+   },
+   "body": {
+    "vi": "Mỗi lần tạo gửi kèm `ORD-1042`. Khi timeout, tra trạng thái theo mã đó trước; đã có thì dùng lại, chưa có mới tạo.",
+    "en": "Every create carries `ORD-1042`. On a timeout, check the status by that reference first; if it exists, reuse it, otherwise create."
+   },
+   "short": {
+    "vi": "Tham chiếu",
+    "en": "Reference"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ext",
+     "tone": "green",
+     "sub": "ORD-1042 → SHP-1"
+    },
+    {
+     "id": "st",
+     "label": "status(ORD-1042) → đã có",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "ref = order.code();   timeout → status(ref) → CREATED → không tạo lại",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "se",
+     "label": "create ORD-1042"
+    },
+    {
+     "link": "se",
+     "label": "status ORD-1042"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giới hạn",
+    "en": "Limits"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Timeout theo p99, breaker, đối soát",
+    "en": "Timeouts from p99, a breaker, reconciliation"
+   },
+   "body": {
+    "vi": "Timeout đặt cao hơn p99 bình thường của họ một chút, retry có giới hạn, circuit breaker khi lỗi nhiều. Job đối soát hằng giờ bắt các đơn còn lệch.",
+    "en": "Set the timeout a little above their normal p99, with limited retries and a circuit breaker for high error rates. An hourly reconciliation job catches orders that are still out of sync."
+   },
+   "short": {
+    "vi": "Giới hạn",
+    "en": "Limits"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "rec",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "re",
+     "show": true
+    },
+    {
+     "id": "svc",
+     "sub": "timeout 2 s · breaker"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Log request id và mã tham chiếu để đối chiếu với bên thứ ba.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "re",
+     "label": "so sánh"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,313 @@
+{
+ "id": "database-per-service",
+ "title": {
+  "vi": "Database per service",
+  "en": "Database per service"
+ },
+ "level": "Kiến trúc",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "ord",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "box",
+   "label": "Order service",
+   "w": 220,
+   "h": 70,
+   "tone": "blue"
+  },
+  {
+   "id": "rep",
+   "at": [
+    30,
+    220
+   ],
+   "kind": "box",
+   "label": "Reporting",
+   "w": 220,
+   "h": 70,
+   "tone": "neutral"
+  },
+  {
+   "id": "odb",
+   "at": [
+    370,
+    40
+   ],
+   "kind": "db",
+   "label": "orders DB",
+   "sub": "customer_name",
+   "w": 200,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "bus",
+   "at": [
+    370,
+    210
+   ],
+   "kind": "queue",
+   "label": "Events",
+   "sub": "OrderPlaced v1",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "rdb",
+   "at": [
+    690,
+    200
+   ],
+   "kind": "db",
+   "label": "reporting DB",
+   "sub": "bảng riêng",
+   "w": 200,
+   "h": 100,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "oo",
+   "from": "ord",
+   "to": "odb",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ro",
+   "from": "rep",
+   "to": "odb",
+   "hidden": true,
+   "label": "đọc thẳng",
+   "tone": "red"
+  },
+  {
+   "id": "ob",
+   "from": "ord",
+   "to": "bus",
+   "hidden": true,
+   "label": "phát"
+  },
+  {
+   "id": "br",
+   "from": "bus",
+   "to": "rep",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "rr",
+   "from": "rep",
+   "to": "rdb",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Dùng chung",
+    "en": "Shared"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Báo cáo đọc thẳng bảng của service khác",
+    "en": "Reporting reads another service's tables"
+   },
+   "body": {
+    "vi": "Đội đơn hàng đổi tên cột `customer_name` thành `buyer_name`. Báo cáo cuối ngày hỏng, dù đội báo cáo không deploy gì.",
+    "en": "The order team renames `customer_name` to `buyer_name`. The end-of-day report breaks, although the reporting team deployed nothing."
+   },
+   "short": {
+    "vi": "Dùng chung",
+    "en": "Shared"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "oo",
+     "show": true
+    },
+    {
+     "id": "ro",
+     "show": true
+    },
+    {
+     "id": "odb",
+     "sub": "buyer_name (đổi tên)"
+    },
+    {
+     "id": "rep",
+     "tone": "red",
+     "sub": "Unknown column"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "ERROR 1054: Unknown column 'customer_name'"
+    }
+   ],
+   "send": [
+    {
+     "link": "ro",
+     "label": "SELECT"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Sở hữu",
+    "en": "Ownership"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Chỉ truy cập qua API hoặc event",
+    "en": "Access only through an API or events"
+   },
+   "body": {
+    "vi": "Service đơn hàng phát event có version. Báo cáo dựng bảng riêng từ event; schema của đơn hàng thành chuyện nội bộ, đổi lúc nào cũng được.",
+    "en": "The order service publishes versioned events. Reporting builds its own tables from them; the order schema becomes internal and can change any time."
+   },
+   "short": {
+    "vi": "Sở hữu",
+    "en": "Ownership"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ro",
+     "show": false
+    },
+    {
+     "id": "bus",
+     "show": true
+    },
+    {
+     "id": "ob",
+     "show": true
+    },
+    {
+     "id": "br",
+     "show": true
+    },
+    {
+     "id": "rr",
+     "show": true
+    },
+    {
+     "id": "rdb",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "rep",
+     "tone": "green",
+     "sub": ""
+    },
+    {
+     "id": "odb",
+     "tone": "blue",
+     "sub": "chỉ order service dùng"
+    }
+   ],
+   "send": [
+    {
+     "link": "ob",
+     "label": "event"
+    },
+    {
+     "link": "br",
+     "label": "event"
+    },
+    {
+     "link": "rr",
+     "label": "upsert"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cái giá",
+    "en": "The price"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Không còn JOIN và transaction qua service",
+    "en": "No more joins or transactions across services"
+   },
+   "body": {
+    "vi": "Truy vấn ghép phải làm ở tầng API hoặc read model; nhất quán giữa service dùng saga và outbox; báo cáo trễ vài giây.",
+    "en": "Combined queries move to an API layer or a read model; cross-service consistency uses sagas and the outbox; reports lag a few seconds."
+   },
+   "short": {
+    "vi": "Cái giá",
+    "en": "Price"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "rdb",
+     "sub": "trễ ~3 giây",
+     "tone": "yellow"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Một database server vẫn được, miễn mỗi service một schema riêng.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

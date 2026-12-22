@@ -1,0 +1,294 @@
+{
+ "id": "cpu-hot-thread",
+ "title": {
+  "vi": "CPU 100%: tìm thread nóng",
+  "en": "CPU at 100%: find the hot thread"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cpu",
+   "at": [
+    30,
+    30
+   ],
+   "kind": "pill",
+   "label": "CPU 100%",
+   "w": 200,
+   "h": 36,
+   "tone": "red"
+  },
+  {
+   "id": "gc",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "cell",
+   "label": "GC",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "t1",
+   "at": [
+    330,
+    40
+   ],
+   "kind": "cell",
+   "label": "http-nio-8",
+   "sub": "",
+   "w": 240,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "t2",
+   "at": [
+    330,
+    110
+   ],
+   "kind": "cell",
+   "label": "http-nio-12",
+   "sub": "",
+   "w": 240,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "t3",
+   "at": [
+    330,
+    180
+   ],
+   "kind": "cell",
+   "label": "http-nio-31",
+   "sub": "",
+   "w": 240,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "stack",
+   "at": [
+    650,
+    90
+   ],
+   "kind": "box",
+   "label": "Thread dump",
+   "sub": "",
+   "w": 240,
+   "h": 100,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ts",
+   "from": "t2",
+   "to": "stack",
+   "hidden": true,
+   "label": "nid=0x2f1a"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bước 1",
+    "en": "Step 1"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "CPU của GC hay của code?",
+    "en": "GC or application code?"
+   },
+   "body": {
+    "vi": "Nếu GC chiếm phần lớn thời gian và heap gần đầy, đó là vấn đề bộ nhớ. Ở đây GC bình thường, nên CPU đến từ code.",
+    "en": "If GC takes most of the time and the heap is nearly full, it's a memory problem. Here GC is normal, so the CPU comes from code."
+   },
+   "short": {
+    "vi": "GC?",
+    "en": "GC?"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "gc",
+     "sub": "pause 1% · bình thường",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "jstat -gcutil <pid> 1000"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bước 2",
+    "en": "Step 2"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "top -H chỉ ra thread nóng nhất",
+    "en": "top -H shows the hottest thread"
+   },
+   "body": {
+    "vi": "`top -H -p <pid>` liệt kê thread theo CPU. Thread 12065 chiếm 98%; đổi sang hex là `0x2f21` để tìm trong thread dump.",
+    "en": "`top -H -p <pid>` lists threads by CPU. Thread 12065 takes 98%; in hex that's `0x2f21`, to look up in the thread dump."
+   },
+   "short": {
+    "vi": "top -H",
+    "en": "top -H"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "t1",
+     "sub": "1%"
+    },
+    {
+     "id": "t2",
+     "sub": "98% CPU",
+     "tone": "red"
+    },
+    {
+     "id": "t3",
+     "sub": "1%"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "top -H -p <pid>   →   printf '%x' 12065   →   2f21"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bước 3",
+    "en": "Step 3"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Thread dump: kẹt trong regex",
+    "en": "The thread dump: stuck in a regex"
+   },
+   "body": {
+    "vi": "Dump vài lần liên tiếp: thread đó luôn `RUNNABLE` trong `Pattern.matcher` với regex lồng lượng từ. Đầu vào dài làm regex backtrack theo cấp số mũ.",
+    "en": "Dump a few times in a row: that thread is always `RUNNABLE` inside `Pattern.matcher` with a nested-quantifier regex. A long input makes it backtrack exponentially."
+   },
+   "short": {
+    "vi": "Regex",
+    "en": "Regex"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "stack",
+     "show": true,
+     "tone": "red",
+     "sub": "RUNNABLE · Pattern$Loop.match"
+    },
+    {
+     "id": "ts",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "(\\w+\\s?)+$   + chuỗi 5.000 ký tự  →  backtracking"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Sửa regex, giới hạn đầu vào",
+    "en": "Fix the regex, cap the input"
+   },
+   "body": {
+    "vi": "Viết lại regex không lồng lượng từ, giới hạn độ dài đầu vào ở validation, thêm test với chuỗi dài. Trong lúc sửa, scale thêm hoặc chặn nguồn traffic xấu.",
+    "en": "Rewrite the regex without nested quantifiers, cap input length in validation, and add a test with a long string. While fixing, scale out or block the bad traffic."
+   },
+   "short": {
+    "vi": "Sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "cpu",
+     "label": "CPU 25%",
+     "tone": "green"
+    },
+    {
+     "id": "t2",
+     "sub": "2%",
+     "tone": "green"
+    },
+    {
+     "id": "stack",
+     "tone": "green",
+     "sub": "đã sửa"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Profiler lấy mẫu (async-profiler, JFR) an toàn trên production.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}
