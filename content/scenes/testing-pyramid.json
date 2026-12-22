@@ -1,0 +1,261 @@
+{
+ "id": "testing-pyramid",
+ "title": {
+  "vi": "Unit test, integration test và Testcontainers",
+  "en": "Unit tests, integration tests and Testcontainers"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "e2e",
+   "at": [
+    360,
+    20
+   ],
+   "kind": "cell",
+   "label": "End-to-end",
+   "sub": "rất ít",
+   "w": 200,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "int",
+   "at": [
+    290,
+    90
+   ],
+   "kind": "cell",
+   "label": "Integration",
+   "sub": "ít hơn",
+   "w": 340,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "unit",
+   "at": [
+    200,
+    165
+   ],
+   "kind": "cell",
+   "label": "Unit",
+   "sub": "nhiều nhất",
+   "w": 520,
+   "h": 66,
+   "tone": "neutral"
+  },
+  {
+   "id": "h2",
+   "at": [
+    30,
+    260
+   ],
+   "kind": "cell",
+   "label": "H2 in-memory",
+   "sub": "",
+   "w": 260,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "tc",
+   "at": [
+    630,
+    260
+   ],
+   "kind": "cell",
+   "label": "Testcontainers MySQL",
+   "sub": "",
+   "w": 260,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Unit",
+    "en": "Unit"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Nhiều unit test nhanh cho logic nghiệp vụ",
+    "en": "Many fast unit tests for business logic"
+   },
+   "body": {
+    "vi": "Một class, phụ thuộc được mock bằng Mockito, chạy trong mili giây. Bắt lỗi logic và chạy ở mọi thay đổi.",
+    "en": "One class with dependencies mocked by Mockito, running in milliseconds. It catches logic bugs and runs on every change."
+   },
+   "short": {
+    "vi": "Unit",
+    "en": "Unit"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "unit",
+     "tone": "green",
+     "sub": "JUnit 5 + Mockito · ms"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "when(stockRepo.find(\"A\")).thenReturn(stock(1));   assertThrows(OutOfStock.class, () -> svc.reserve(\"A\", 2));"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Integration",
+    "en": "Integration"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Ít integration test hơn cho kết nối thật",
+    "en": "Fewer integration tests for real wiring"
+   },
+   "body": {
+    "vi": "Kiểm tra nhiều lớp cùng nhau: repository với DB, tầng HTTP, cấu hình. Chậm hơn nhưng bắt được lỗi query, mapping và cấu hình. Dùng slice như `@DataJpaTest`, `@WebMvcTest` thay vì luôn `@SpringBootTest`.",
+    "en": "Check several layers together: repository with the database, the HTTP layer, configuration. Slower, but it catches query, mapping and configuration bugs. Use slices like `@DataJpaTest` and `@WebMvcTest` rather than always `@SpringBootTest`."
+   },
+   "short": {
+    "vi": "Integration",
+    "en": "Integration"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "int",
+     "tone": "blue",
+     "sub": "@DataJpaTest · @WebMvcTest · giây"
+    },
+    {
+     "id": "e2e",
+     "tone": "purple",
+     "sub": "luồng đặt hàng, thanh toán"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Test xanh trên H2, đỏ trên production",
+    "en": "Green on H2, red in production"
+   },
+   "body": {
+    "vi": "H2 khác MySQL về cú pháp, khoá và isolation. Query dùng hàm riêng của MySQL hay lỗi deadlock đều qua test nhưng hỏng trên production.",
+    "en": "H2 differs from MySQL in syntax, locking and isolation. A MySQL-specific function or a deadlock passes the tests and fails in production."
+   },
+   "short": {
+    "vi": "H2",
+    "en": "H2"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "h2",
+     "show": true,
+     "tone": "red",
+     "sub": "test xanh · prod lỗi"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Database giả cho kết quả giả.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Testcontainers chạy đúng MySQL của production",
+    "en": "Testcontainers runs the real production MySQL"
+   },
+   "body": {
+    "vi": "Testcontainers khởi động một MySQL thật trong Docker cho bộ test, đúng version production. Coverage cao không đủ: thêm test tham số hoá cho các giá trị biên.",
+    "en": "Testcontainers starts a real MySQL in Docker for the test suite, on the production version. High coverage is not enough: add parameterised tests for boundary values."
+   },
+   "short": {
+    "vi": "Testcontainers",
+    "en": "Testcontainers"
+   },
+   "set": [
+    {
+     "id": "tc",
+     "show": true,
+     "tone": "green",
+     "sub": "mysql:8.0 như production"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Container static MySQLContainer<?> db = new MySQLContainer<>(\"mysql:8.0\");",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Kim tự tháp: nhiều unit, ít integration, rất ít end-to-end.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

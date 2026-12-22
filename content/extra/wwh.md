@@ -454,3 +454,143 @@
 - **Là gì:** Giữ dữ liệu nhất quán khi một nghiệp vụ đi qua nhiều service mà một bước giữa chừng bị lỗi.
 - **Thế nào:** Không dùng distributed transaction; bước lỗi được thử lại idempotent, quá số lần thì lưu lại để đối soát; hướng hoàn thiện là saga với bước bù trừ và outbox để không mất event.
 - **Vì sao:** Mỗi service có database riêng nên không có một transaction chung; chấp nhận nhất quán sau cùng nhưng phải có đường đưa dữ liệu về đúng (retry, bù trừ, đối soát).
+
+### api-tra-loi-500-ngay-sau-khi-deploy
+- **Là gì:** Lỗi 5xx tăng đúng sau một lần deploy: gần như chắc chắn do thay đổi trong bản mới (code, cấu hình, migration, thư viện).
+- **Thế nào:** Xác nhận ảnh hưởng theo phiên bản → rollback → lấy trace id của một request lỗi → đọc stack trace → so sánh diff của bản deploy.
+- **Vì sao:** Mỗi phút debug trên production là một phút khách bị lỗi; rollback trả lại trạng thái đã biết là tốt rồi mới tìm nguyên nhân.
+
+### api-ngay-cang-cham-dan
+- **Là gì:** Độ trễ tăng dần theo giờ hoặc ngày và khỏi sau khi restart: có thứ gì đó tích luỹ trong process.
+- **Thế nào:** Xem xu hướng heap sau GC, thời gian GC, số thread, số connection đang dùng; heap tăng mãi → heap dump; một query chậm dần → `EXPLAIN`.
+- **Vì sao:** Restart chỉ xoá triệu chứng; rò rỉ bộ nhớ, connection hay cache không giới hạn sẽ quay lại và nhanh hơn khi traffic tăng.
+
+### do-tre-cao-nhung-cpu-van-thap
+- **Là gì:** Request chậm nhưng máy rảnh: thời gian bị tốn vào việc chờ, không phải tính toán.
+- **Thế nào:** Dùng trace tách thời gian theo span; xem Hikari `pending` và acquire time; thread dump tìm thread `WAITING`/`BLOCKED`; xem lock ở database.
+- **Vì sao:** Biết đang chờ cái gì (pool, DB, service ngoài, lock) mới chọn đúng cách sửa; thêm máy không giúp khi mọi máy cùng chờ một database.
+
+### cpu-len-100
+- **Là gì:** Một service dùng hết CPU, có thể do code (vòng lặp, regex, xử lý dữ liệu lớn), do GC, hoặc do traffic tăng thật.
+- **Thế nào:** Kiểm tra GC trước; tìm thread nóng bằng `top -H` + thread dump hoặc async-profiler/JFR; xem traffic theo client.
+- **Vì sao:** GC cao là vấn đề bộ nhớ, code nóng cần tối ưu, traffic thật cần scale: ba cách sửa khác nhau cho cùng một triệu chứng.
+
+### outofmemoryerror-va-ro-ri-bo-nho
+- **Là gì:** JVM không cấp phát thêm được bộ nhớ; thông báo cho biết vùng nào hết: heap, metaspace, native thread, hoặc container bị kill.
+- **Thế nào:** Bật sẵn `HeapDumpOnOutOfMemoryError`, mở dump bằng Eclipse MAT, xem dominator tree và đường tới GC root của object giữ nhiều nhất.
+- **Vì sao:** Tăng `-Xmx` chỉ làm chậm lần sập tiếp theo nếu là rò rỉ; phải tìm ai đang giữ tham chiếu.
+
+### het-connection-trong-pool-database
+- **Là gì:** Mọi connection trong pool đang bị giữ, request mới chờ tới `connectionTimeout` rồi lỗi.
+- **Thế nào:** Xem Hikari active/pending, bật `leakDetectionThreshold`, đọc thread dump; sửa bằng cách rút ngắn thời gian giữ connection (không gọi HTTP trong transaction, query nhanh hơn).
+- **Vì sao:** Pool cạn thường do giữ lâu chứ không phải pool nhỏ; tăng pool có thể chỉ chuyển áp lực sang database.
+
+### query-cham-va-database-len-100-cpu
+- **Là gì:** Database quá tải vì một vài query tốn kém: thiếu index, N+1, hoặc kế hoạch thực thi sai.
+- **Thế nào:** `SHOW PROCESSLIST` và `performance_schema` theo tổng chi phí → kill query chạy quá lâu → `EXPLAIN` → thêm index hoặc sửa query.
+- **Vì sao:** Database dùng chung cho mọi API, nên một query xấu làm chậm toàn hệ thống; phải xem tổng chi phí, không chỉ query chậm nhất.
+
+### hang-doi-bi-don-consumer-cham-message-vao-dlq
+- **Là gì:** Hàng đợi tăng vì xử lý chậm hơn tốc độ vào; message lỗi nhiều lần bị chuyển sang dead-letter queue.
+- **Thế nào:** So tốc độ vào và ra, theo dõi tuổi message cũ nhất; đọc mẫu message trong DLQ, phân biệt lỗi tạm thời (redrive) và lỗi dữ liệu (sửa trước).
+- **Vì sao:** Scale consumer mù quáng có thể làm sập tài nguyên phía sau; retry lỗi dữ liệu chỉ lãng phí. Consumer idempotent để xử lý lại an toàn.
+
+### retry-storm-va-loi-day-chuyen
+- **Là gì:** Một service chậm kéo các service gọi nó cạn thread, còn retry đồng loạt nhân traffic lên đúng lúc nó yếu nhất.
+- **Thế nào:** Timeout theo tầng (trong ngắn hơn ngoài), retry giới hạn với backoff + jitter ở một tầng, circuit breaker, bulkhead, fallback.
+- **Vì sao:** Không có giới hạn thì lỗi cục bộ lan ra toàn hệ thống; fail fast giữ phần còn lại sống được.
+
+### mot-nguoi-dung-thay-du-lieu-sai-hoac-cua-nguoi-khac
+- **Là gì:** Dữ liệu sai người hoặc sai giá trị, thường do trạng thái dùng chung: cache key thiếu user/tenant, ThreadLocal không xoá, field trong bean singleton.
+- **Thế nào:** Coi là sự cố bảo mật nếu có thể lộ dữ liệu; tắt cache hoặc tính năng; lấy trace của request đó; tìm trạng thái dùng chung giữa các thread.
+- **Vì sao:** Lỗi chỉ xuất hiện khi có tải và rất khó tái hiện; mất niềm tin và có thể vi phạm quy định về dữ liệu cá nhân.
+
+### api-ben-thu-ba-thinh-thoang-timeout
+- **Là gì:** Một phần nhỏ lời gọi tới bên ngoài bị timeout; với thao tác ghi, kết quả là "chưa biết" chứ không phải "thất bại".
+- **Thế nào:** Đo p99 và loại timeout; đặt timeout theo số liệu, retry có giới hạn cho thao tác idempotent, circuit breaker; idempotency key, tra trạng thái và đối soát cho thao tác ghi.
+- **Vì sao:** Retry mù quáng thao tác ghi có thể tạo giao dịch trùng; không có timeout thì service ngoài chậm sẽ chiếm hết thread của mình.
+
+### viet-postmortem-va-phong-ngua-lap-lai
+- **Là gì:** Tài liệu sau sự cố: ảnh hưởng, dòng thời gian, nguyên nhân gốc, bài học và việc cần làm có người phụ trách.
+- **Thế nào:** Viết không đổ lỗi trong vài ngày, dựng dòng thời gian từ dữ liệu, hỏi "vì sao" tới tầng hệ thống, theo dõi việc cần làm tới khi xong.
+- **Vì sao:** Không có postmortem thì cùng một sự cố sẽ lặp lại; đổ lỗi khiến mọi người giấu thông tin.
+
+### modular-monolith-hay-microservices
+- **Là gì:** Modular monolith là một ứng dụng deploy một lần nhưng chia module nghiệp vụ rõ ràng; microservices là nhiều service deploy và chạy độc lập.
+- **Thế nào:** Bắt đầu bằng module có API nội bộ và dữ liệu riêng; tách thành service khi có lý do cụ thể: đội độc lập, scale khác nhau, cô lập lỗi.
+- **Vì sao:** Microservices thêm chi phí mạng, nhất quán và vận hành; tách quá sớm khi ranh giới chưa ổn định thì sẽ phải tách lại.
+
+### chia-ranh-gioi-service-the-nao
+- **Là gì:** Quyết định mỗi service sở hữu nghiệp vụ và dữ liệu nào.
+- **Thế nào:** Chia theo năng lực nghiệp vụ và bounded context, mỗi service một đội; kiểm tra bằng câu hỏi "một thay đổi thường chạm bao nhiêu service".
+- **Vì sao:** Ranh giới sai tạo ra service nói chuyện liên tục, phải deploy cùng nhau: tốn chi phí microservices mà không có độc lập.
+
+### strangler-fig-tach-dan-he-thong-cu
+- **Là gì:** Mẫu chuyển đổi dần: hệ thống mới bọc quanh và thay từng phần hệ thống cũ cho tới khi cũ không còn gì.
+- **Thế nào:** Đặt gateway phía trước, tách từng chức năng, chuyển traffic dần, chạy shadow để so sánh, xoá code cũ khi không còn ai gọi.
+- **Vì sao:** Viết lại một lần rất rủi ro và lâu không có giá trị; từng bước nhỏ thì đảo ngược được và có giá trị sớm.
+
+### database-per-service-va-database-dung-chung
+- **Là gì:** Mỗi service sở hữu dữ liệu riêng, bên ngoài chỉ truy cập qua API hoặc event.
+- **Thế nào:** Schema riêng cho từng service; truy vấn ghép qua tầng API hoặc read model; nhất quán qua saga và outbox.
+- **Vì sao:** Database dùng chung biến schema thành hợp đồng chung, đổi một cột làm hỏng service khác và mất khả năng deploy độc lập.
+
+### bounded-context-va-ubiquitous-language
+- **Là gì:** Ranh giới trong đó mỗi khái niệm có một nghĩa duy nhất, với ngôn ngữ chung giữa dev và nghiệp vụ.
+- **Thế nào:** Tìm chỗ ngôn ngữ thay đổi qua event storming; mỗi context một mô hình riêng; context nói chuyện qua API hoặc event có chuyển đổi.
+- **Vì sao:** Một mô hình chung cho mọi nơi trở nên khổng lồ và khiến các đội dẫm chân nhau.
+
+### aggregate-entity-va-value-object
+- **Là gì:** Entity có danh tính; value object định nghĩa bằng giá trị và bất biến; aggregate là cụm đối tượng được bảo vệ bởi một gốc.
+- **Thế nào:** Mọi thay đổi đi qua aggregate root để giữ bất biến; một transaction sửa một aggregate; tham chiếu aggregate khác bằng id.
+- **Vì sao:** Bất biến nghiệp vụ nằm ở một chỗ thay vì rải khắp các service, và transaction giữ nhỏ.
+
+### hexagonal-architecture-trong-spring
+- **Là gì:** Ports and adapters: nghiệp vụ ở trung tâm định nghĩa port; adapter ở rìa nối với REST, message, database, service ngoài.
+- **Thế nào:** Package `domain`, `application` (use case, port), `adapter/in`, `adapter/out`; phụ thuộc hướng vào trong; ArchUnit kiểm tra ranh giới.
+- **Vì sao:** Test nghiệp vụ không cần Spring hay database, và đổi công nghệ chỉ cần thay adapter.
+
+### layered-hay-hexagonal
+- **Là gì:** Hai cách tổ chức code: theo tầng trên xuống, hoặc theo nghiệp vụ ở trung tâm với các port.
+- **Thế nào:** Chọn theo từng module: CRUD giữ layered, module lõi nhiều quy tắc và nhiều tích hợp dùng hexagonal.
+- **Vì sao:** Mỗi kiểu có chi phí; kiến trúc nên tương xứng với độ phức tạp, không theo trào lưu.
+
+### event-va-command-khac-gi-nhau
+- **Là gì:** Command là yêu cầu làm một việc, gửi tới một người nhận, có thể bị từ chối; event là thông báo việc đã xảy ra, ai nghe cũng được.
+- **Thế nào:** Đặt tên command ở thể mệnh lệnh (`ReserveStock`), event ở thì quá khứ (`StockReserved`); event mang đủ dữ liệu cần thiết.
+- **Vì sao:** Dùng event để giảm phụ thuộc giữa service; dùng command khi bên gửi thật sự cần một người nhận thực hiện.
+
+### choreography-hay-orchestration
+- **Là gì:** Hai cách điều phối quy trình nhiều bước: các service tự phản ứng với event, hoặc một orchestrator gửi lệnh và giữ trạng thái.
+- **Thế nào:** Choreography cho luồng 2–3 bước; orchestration (state machine, workflow engine) cho quy trình dài có bù trừ.
+- **Vì sao:** Choreography lỏng nhưng khó nhìn toàn luồng; orchestration rõ ràng nhưng orchestrator biết về mọi bước.
+
+### thay-doi-schema-cua-event
+- **Là gì:** Event là hợp đồng công khai; thay đổi định dạng phải không làm hỏng consumer cũ hay event cũ.
+- **Thế nào:** Chỉ thêm field tuỳ chọn có mặc định; consumer bỏ qua field lạ; thay đổi phá vỡ thì ra phiên bản mới và phát song song; schema registry kiểm tra trong CI.
+- **Vì sao:** Producer và consumer deploy ở thời điểm khác nhau, và event cũ có thể được phát lại sau nhiều tháng.
+
+### eventual-consistency-o-ui-va-api
+- **Là gì:** Khoảng thời gian ngắn các phần hệ thống chưa thống nhất sau một thay đổi đi qua event.
+- **Thế nào:** API trả `202` + trạng thái; UI dùng kết quả trong response; đẩy trạng thái cuối qua WebSocket hoặc polling; dữ liệu phải chính xác thì đọc từ nguồn chính.
+- **Vì sao:** Người dùng thấy dữ liệu "biến mất" sẽ bấm lại hoặc báo lỗi; thiết kế UI và API phải tính tới độ trễ đó.
+
+### khung-tra-loi-cau-system-design
+- **Là gì:** Một trình tự cố định để trả lời câu thiết kế hệ thống trong 45 phút.
+- **Thế nào:** Yêu cầu → ước lượng → API → dữ liệu → thiết kế tổng quan → đào sâu điểm nghẽn → đánh đổi; nói to suy nghĩ và hỏi lại ở mỗi bước.
+- **Vì sao:** Người phỏng vấn chấm cách suy luận và đánh đổi; khung giúp không bỏ sót và không nhảy vào vẽ quá sớm.
+
+### system-design-he-thong-dat-hang-va-thanh-toan
+- **Là gì:** Thiết kế luồng đặt hàng: giữ hàng, thanh toán, xác nhận, với các service đơn hàng, tồn kho, thanh toán, thông báo.
+- **Thế nào:** Giữ hàng bằng update nguyên tử có điều kiện, thanh toán với idempotency key, saga + outbox giữa service, read model cho phần đọc.
+- **Vì sao:** Ba điều bắt buộc: không bán vượt, không trừ tiền hai lần, không mất đơn.
+
+### system-design-notification-service
+- **Là gì:** Service nhận yêu cầu thông báo và gửi qua email, SMS, push theo tuỳ chọn của người dùng.
+- **Thế nào:** Hàng đợi vào → kiểm tra tuỳ chọn, template, chống trùng → hàng đợi riêng theo kênh và ưu tiên → worker có rate limit, retry, DLQ.
+- **Vì sao:** Gửi chậm hoặc nhà cung cấp lỗi không được làm chậm nghiệp vụ, và mã OTP không được nằm sau email khuyến mãi.
+
+### system-design-url-shortener
+- **Là gì:** Dịch vụ tạo link ngắn và chuyển hướng, đọc nhiều hơn ghi khoảng 100 lần.
+- **Thế nào:** id duy nhất + base62 làm mã; lưu key-value theo mã; cache và CDN cho đường chuyển hướng; thống kê click qua hàng đợi.
+- **Vì sao:** Đường chuyển hướng là điểm nóng cần cực nhanh; mã sinh từ id không trùng nên không phải kiểm tra lại.

@@ -1,0 +1,346 @@
+{
+ "id": "collections-overview",
+ "title": {
+  "vi": "Chọn List, Set, Map hay Queue",
+  "en": "Choosing List, Set, Map or Queue"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "need",
+   "at": [
+    310,
+    20
+   ],
+   "kind": "pill",
+   "label": "Bạn cần gì?",
+   "w": 300,
+   "h": 34,
+   "tone": "neutral"
+  },
+  {
+   "id": "list",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "box",
+   "label": "List",
+   "sub": "ArrayList",
+   "w": 190,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "set",
+   "at": [
+    250,
+    110
+   ],
+   "kind": "box",
+   "label": "Set",
+   "sub": "HashSet",
+   "w": 190,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "map",
+   "at": [
+    470,
+    110
+   ],
+   "kind": "box",
+   "label": "Map",
+   "sub": "HashMap",
+   "w": 190,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "queue",
+   "at": [
+    690,
+    110
+   ],
+   "kind": "box",
+   "label": "Queue / Deque",
+   "sub": "ArrayDeque",
+   "w": 200,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "cost",
+   "at": [
+    250,
+    240
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 420,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Theo vị trí",
+    "en": "By position"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "List: có thứ tự, cho trùng, truy cập theo index",
+    "en": "List: ordered, allows duplicates, index access"
+   },
+   "body": {
+    "vi": "Cần giữ thứ tự thêm vào và lấy theo vị trí thì dùng `List`. Gần như luôn chọn `ArrayList`.",
+    "en": "If you need insertion order and access by position, use a `List`. Almost always `ArrayList`."
+   },
+   "short": {
+    "vi": "List",
+    "en": "List"
+   },
+   "set": [
+    {
+     "id": "need",
+     "label": "Theo vị trí, cho trùng?"
+    },
+    {
+     "id": "list",
+     "tone": "blue",
+     "sub": "ArrayList · get(i) O(1)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "List<Order> orders = new ArrayList<>();   orders.get(0);"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Mặc định: ArrayList. LinkedList hiếm khi nhanh hơn."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Không trùng",
+    "en": "No duplicates"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Set: mỗi phần tử một lần, contains O(1)",
+    "en": "Set: each element once, O(1) contains"
+   },
+   "body": {
+    "vi": "Cần loại trùng hoặc hỏi \"đã có chưa\" thật nhanh thì dùng `Set`. `HashSet` cho `contains` O(1) dựa trên `hashCode` và `equals`.",
+    "en": "To remove duplicates or ask \"is it there?\" fast, use a `Set`. `HashSet` gives O(1) `contains`, based on `hashCode` and `equals`."
+   },
+   "short": {
+    "vi": "Set",
+    "en": "Set"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "need",
+     "label": "Không trùng, hỏi có/không?"
+    },
+    {
+     "id": "list",
+     "tone": "neutral"
+    },
+    {
+     "id": "set",
+     "tone": "green",
+     "sub": "HashSet · contains O(1)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Set<String> seen = new HashSet<>();   if (!seen.add(code)) { /* trùng */ }"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tra theo key",
+    "en": "Lookup by key"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Map: tra giá trị theo key",
+    "en": "Map: look up a value by key"
+   },
+   "body": {
+    "vi": "Cần tìm theo một khoá, như mã khách hàng → khách hàng, thì dùng `Map`. Cần thứ tự thì `LinkedHashMap` hoặc `TreeMap`.",
+    "en": "To find something by a key, like customer code → customer, use a `Map`. For order, use `LinkedHashMap` or `TreeMap`."
+   },
+   "short": {
+    "vi": "Map",
+    "en": "Map"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "need",
+     "label": "Tìm theo key?"
+    },
+    {
+     "id": "set",
+     "tone": "neutral"
+    },
+    {
+     "id": "map",
+     "tone": "purple",
+     "sub": "HashMap · get(key) O(1)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Map<String, Customer> byCode = new HashMap<>();   byCode.get(\"C001\");"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Theo thứ tự lấy ra",
+    "en": "By removal order"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Queue / Deque: xử lý lần lượt",
+    "en": "Queue / Deque: process in turn"
+   },
+   "body": {
+    "vi": "Cần lấy ra theo FIFO, LIFO hay theo độ ưu tiên thì dùng `Queue`: `ArrayDeque` cho FIFO hoặc stack, `PriorityQueue` khi luôn cần phần tử nhỏ nhất tiếp theo.",
+    "en": "To take items out FIFO, LIFO or by priority, use a `Queue`: `ArrayDeque` for FIFO or a stack, `PriorityQueue` when you always need the smallest next."
+   },
+   "short": {
+    "vi": "Queue",
+    "en": "Queue"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "need",
+     "label": "Lấy lần lượt / ưu tiên?"
+    },
+    {
+     "id": "map",
+     "tone": "neutral"
+    },
+    {
+     "id": "queue",
+     "tone": "orange",
+     "sub": "ArrayDeque · PriorityQueue"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Deque<Task> q = new ArrayDeque<>();   q.offer(t);   q.poll();"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tình huống",
+    "en": "Case"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "Kiểm tra trùng 200.000 mã: List hay Set?",
+    "en": "Checking 200,000 codes for duplicates: List or Set?"
+   },
+   "body": {
+    "vi": "`list.contains` là O(n), nên cả vòng lặp là O(n²) và mất cả giờ. Đổi sang `HashSet` thì mỗi lần là O(1), cả job còn vài giây. Chọn đúng cấu trúc quyết định độ phức tạp.",
+    "en": "`list.contains` is O(n), so the whole loop is O(n²) and takes an hour. With a `HashSet` each check is O(1), and the job takes seconds. The right structure decides the complexity."
+   },
+   "short": {
+    "vi": "Tình huống",
+    "en": "Case"
+   },
+   "set": [
+    {
+     "id": "need",
+     "label": "Kiểm tra trùng 200.000 mã"
+    },
+    {
+     "id": "queue",
+     "tone": "neutral"
+    },
+    {
+     "id": "list",
+     "tone": "red",
+     "sub": "contains O(n) → O(n²)"
+    },
+    {
+     "id": "set",
+     "tone": "green",
+     "sub": "contains O(1) → O(n)"
+    },
+    {
+     "id": "cost",
+     "show": true,
+     "label": "Vài giờ  →  vài giây",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "seen.add(code)   // trả về false nếu đã có"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Chọn theo cách truy cập trước, rồi mới chọn cài đặt.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

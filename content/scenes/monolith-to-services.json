@@ -1,0 +1,421 @@
+{
+ "id": "monolith-to-services",
+ "title": {
+  "vi": "Từ monolith tới service: tách từng phần",
+  "en": "From monolith to services, one piece at a time"
+ },
+ "level": "Kiến trúc",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "gw",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "box",
+   "label": "Gateway",
+   "sub": "",
+   "w": 160,
+   "h": 80,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "mono",
+   "at": [
+    260,
+    40
+   ],
+   "kind": "box",
+   "label": "Ứng dụng cũ",
+   "sub": "mọi thứ lẫn vào nhau",
+   "w": 340,
+   "h": 260,
+   "tone": "red"
+  },
+  {
+   "id": "m1",
+   "at": [
+    280,
+    95
+   ],
+   "kind": "cell",
+   "label": "Đơn hàng",
+   "w": 140,
+   "h": 50,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "m2",
+   "at": [
+    440,
+    95
+   ],
+   "kind": "cell",
+   "label": "Tồn kho",
+   "w": 140,
+   "h": 50,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "m3",
+   "at": [
+    280,
+    225
+   ],
+   "kind": "cell",
+   "label": "Thanh toán",
+   "w": 140,
+   "h": 50,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "m4",
+   "at": [
+    440,
+    225
+   ],
+   "kind": "cell",
+   "label": "Thông báo",
+   "w": 140,
+   "h": 50,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "svc",
+   "at": [
+    690,
+    150
+   ],
+   "kind": "box",
+   "label": "Notification service",
+   "sub": "service mới",
+   "w": 200,
+   "h": 80,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "db",
+   "at": [
+    690,
+    40
+   ],
+   "kind": "db",
+   "label": "DB riêng",
+   "w": 200,
+   "h": 80,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "gm",
+   "from": "gw",
+   "to": "mono",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "gs",
+   "from": "gw",
+   "to": "svc",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "sd",
+   "from": "svc",
+   "to": "db",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ms",
+   "from": "m1",
+   "to": "m4",
+   "hidden": true,
+   "label": "event",
+   "tone": "orange"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Xuất phát",
+    "en": "Starting point"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một khối mà mọi phần gọi chéo nhau",
+    "en": "One block where everything calls everything"
+   },
+   "body": {
+    "vi": "Code đơn hàng đọc thẳng bảng tồn kho, thanh toán gọi vào bên trong thông báo. Đổi một chỗ là vỡ chỗ khác, và không phần nào tách ra được.",
+    "en": "Order code reads stock tables directly, and payments call straight into notification internals. One change breaks something else, and nothing can be pulled out."
+   },
+   "short": {
+    "vi": "Xuất phát",
+    "en": "Start"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Tách thành microservices lúc này chỉ tạo ra một \"distributed monolith\".",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bước 1",
+    "en": "Step 1"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Modular monolith: ranh giới trước, mạng sau",
+    "en": "Modular monolith: boundaries first, network later"
+   },
+   "body": {
+    "vi": "Chia module theo nghiệp vụ, mỗi module có API công khai nhỏ và schema riêng. Module nói chuyện bằng method công khai hoặc event nội bộ. Vẫn deploy một lần.",
+    "en": "Split into business modules, each with a small public API and its own schema. Modules talk through public methods or in-process events. Still one deploy."
+   },
+   "short": {
+    "vi": "Modular",
+    "en": "Modular"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "mono",
+     "tone": "blue",
+     "label": "Modular monolith",
+     "sub": ""
+    },
+    {
+     "id": "m1",
+     "show": true
+    },
+    {
+     "id": "m2",
+     "show": true
+    },
+    {
+     "id": "m3",
+     "show": true
+    },
+    {
+     "id": "m4",
+     "show": true
+    },
+    {
+     "id": "ms",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "ApplicationModules.of(App.class).verify();   // Spring Modulith kiểm tra ranh giới"
+    }
+   ],
+   "send": [
+    {
+     "link": "ms",
+     "label": "OrderPlaced"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bước 2",
+    "en": "Step 2"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đặt gateway phía trước",
+    "en": "Put a gateway in front"
+   },
+   "body": {
+    "vi": "Mọi traffic đi qua gateway. Đây là điểm cho phép chuyển từng đường dẫn sang hệ thống mới mà client không cần biết.",
+    "en": "All traffic goes through the gateway. That is what lets you move one path at a time to a new system without clients noticing."
+   },
+   "short": {
+    "vi": "Gateway",
+    "en": "Gateway"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "gw",
+     "show": true,
+     "tone": "purple"
+    },
+    {
+     "id": "gm",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "gm",
+     "label": "/orders"
+    },
+    {
+     "link": "gm",
+     "label": "/notify"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bước 3",
+    "en": "Step 3"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Strangler fig: tách module ít phụ thuộc nhất",
+    "en": "Strangler fig: extract the least coupled module"
+   },
+   "body": {
+    "vi": "Thông báo chỉ nghe event, nên tách ra đầu tiên: service mới với DB riêng, nhận cùng event. Chạy shadow, rồi gateway chuyển dần traffic thông báo sang.",
+    "en": "Notifications only listen to events, so they go first: a new service with its own database, consuming the same events. Run it in shadow, then the gateway gradually moves notification traffic over."
+   },
+   "short": {
+    "vi": "Tách",
+    "en": "Extract"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "svc",
+     "show": true
+    },
+    {
+     "id": "db",
+     "show": true
+    },
+    {
+     "id": "gs",
+     "show": true
+    },
+    {
+     "id": "sd",
+     "show": true
+    },
+    {
+     "id": "m4",
+     "tone": "yellow",
+     "label": "Thông báo (cũ)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "route /notify → 10% service mới → 100%"
+    }
+   ],
+   "send": [
+    {
+     "link": "gs",
+     "label": "/notify"
+    },
+    {
+     "link": "sd",
+     "label": "ghi"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bước 4",
+    "en": "Step 4"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Xoá phần cũ, lặp lại",
+    "en": "Delete the old part, repeat"
+   },
+   "body": {
+    "vi": "Không còn ai gọi module cũ thì xoá nó. Mỗi bước nhỏ, đảo ngược được, có giá trị. Chỉ tách tiếp khi có lý do: đội riêng, scale riêng, cô lập lỗi.",
+    "en": "Once nothing calls the old module, delete it. Each step is small, reversible and valuable. Only extract more when there's a reason: a separate team, separate scaling, failure isolation."
+   },
+   "short": {
+    "vi": "Lặp lại",
+    "en": "Repeat"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "m4",
+     "show": false
+    },
+    {
+     "id": "mono",
+     "label": "Monolith (3 module)"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Không viết lại một lần. Xoá code cũ là một phần của kế hoạch.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

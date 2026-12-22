@@ -1,0 +1,375 @@
+{
+ "id": "inventory-oversell",
+ "title": {
+  "vi": "Chống bán vượt tồn kho",
+  "en": "Preventing overselling"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "c1",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "cell",
+   "label": "Khách 1",
+   "sub": "mua 1",
+   "w": 160,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "c2",
+   "at": [
+    30,
+    200
+   ],
+   "kind": "cell",
+   "label": "Khách 2",
+   "sub": "mua 1",
+   "w": 160,
+   "h": 56,
+   "tone": "orange"
+  },
+  {
+   "id": "stock",
+   "at": [
+    340,
+    110
+   ],
+   "kind": "db",
+   "label": "stock",
+   "sub": "on_hand 1 · reserved 0",
+   "w": 260,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "res",
+   "at": [
+    690,
+    40
+   ],
+   "kind": "cell",
+   "label": "reservation",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "mv",
+   "at": [
+    690,
+    200
+   ],
+   "kind": "cell",
+   "label": "stock_movement",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "c1",
+   "to": "stock",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "c2",
+   "to": "stock",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "sr",
+   "from": "stock",
+   "to": "res",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "sm",
+   "from": "stock",
+   "to": "mv",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Còn 1 sản phẩm, cả hai khách đều mua được",
+    "en": "One item left, both customers succeed"
+   },
+   "body": {
+    "vi": "Cả hai đọc \"còn 1\", cả hai thấy đủ hàng, cả hai trừ tồn. Đọc rồi mới ghi là hai bước nên bị race.",
+    "en": "Both read \"1 left\", both see enough stock, both deduct. Read-then-write is two steps, so it races."
+   },
+   "short": {
+    "vi": "Race",
+    "en": "Race"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "c1",
+     "tone": "red",
+     "sub": "thành công"
+    },
+    {
+     "id": "c2",
+     "tone": "red",
+     "sub": "thành công"
+    },
+    {
+     "id": "stock",
+     "tone": "red",
+     "sub": "on_hand -1 ?!",
+     "delay": 1200
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "if (stock.available() >= qty) stock.deduct(qty);   // hai thread cùng vượt qua if"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "đọc 1",
+     "par": true
+    },
+    {
+     "link": "b",
+     "label": "đọc 1"
+    },
+    {
+     "link": "a",
+     "label": "trừ",
+     "par": true
+    },
+    {
+     "link": "b",
+     "label": "trừ"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Giữ hàng bằng một câu update nguyên tử",
+    "en": "Reserve with one atomic update"
+   },
+   "body": {
+    "vi": "Kiểm tra và giữ hàng trong cùng một câu lệnh. DB khoá dòng trong lúc update, nên chỉ một khách thành công; khách kia nhận 0 dòng được cập nhật, tức là hết hàng.",
+    "en": "Check and reserve in one statement. The database locks the row during the update, so only one customer succeeds; the other gets zero rows updated, meaning out of stock."
+   },
+   "short": {
+    "vi": "Nguyên tử",
+    "en": "Atomic"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "c1",
+     "tone": "green",
+     "sub": "giữ được"
+    },
+    {
+     "id": "c2",
+     "tone": "yellow",
+     "sub": "0 dòng → hết hàng"
+    },
+    {
+     "id": "stock",
+     "tone": "green",
+     "sub": "on_hand 1 · reserved 1"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "UPDATE stock SET reserved = reserved + :q WHERE sku = :s AND on_hand - reserved >= :q",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "a",
+     "label": "update",
+     "par": true
+    },
+    {
+     "link": "b",
+     "label": "update",
+     "wait": 300
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Mô hình",
+    "en": "Model"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Ba bảng: tồn, giữ hàng, biến động",
+    "en": "Three tables: stock, reservations, movements"
+   },
+   "body": {
+    "vi": "Còn bán được = tồn thực tế − đang giữ. Bảng `reservation` nối đơn với số lượng giữ, có thời hạn. Bảng `stock_movement` ghi mọi thay đổi để audit và đối soát.",
+    "en": "Available = on hand − reserved. The `reservation` table links an order to the quantity held, with an expiry. The `stock_movement` table records every change for audit and reconciliation."
+   },
+   "short": {
+    "vi": "Mô hình",
+    "en": "Model"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "res",
+     "show": true,
+     "tone": "blue",
+     "sub": "order 9 · 1 · hết hạn 15p"
+    },
+    {
+     "id": "mv",
+     "show": true,
+     "tone": "blue",
+     "sub": "+1 reserved (order 9)"
+    },
+    {
+     "id": "sr",
+     "show": true
+    },
+    {
+     "id": "sm",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "sr",
+     "label": "giữ"
+    },
+    {
+     "link": "sm",
+     "label": "ghi"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đường thất bại",
+    "en": "Failure path"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Hết hạn, huỷ và hàng nóng",
+    "en": "Expiry, cancellation and hot items"
+   },
+   "body": {
+    "vi": "Đơn không thanh toán thì job nhả phần giữ khi hết hạn. Huỷ đơn chỉ nhả phần giữ; giao hàng biến phần giữ thành lần trừ thật. Flash sale cực nóng thì trừ trước trong Redis bằng `DECR` rồi mới ghi DB.",
+    "en": "Unpaid orders have their reservation released by a job when it expires. A cancellation just releases it; shipping turns it into a real deduction. For an extreme flash sale, decrement first in Redis with `DECR`, then write the database."
+   },
+   "short": {
+    "vi": "Thất bại",
+    "en": "Failure"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "res",
+     "tone": "yellow",
+     "sub": "hết hạn → nhả"
+    },
+    {
+     "id": "stock",
+     "sub": "on_hand 1 · reserved 0"
+    },
+    {
+     "id": "mv",
+     "sub": "-1 reserved (expired)"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Trả lời đủ 3 phần: bảng dữ liệu, xử lý đồng thời, đường thất bại.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

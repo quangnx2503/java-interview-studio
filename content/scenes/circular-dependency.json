@@ -1,0 +1,317 @@
+{
+ "id": "circular-dependency",
+ "title": {
+  "vi": "Circular dependency và cách gỡ",
+  "en": "Breaking a circular dependency"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "a",
+   "at": [
+    60,
+    110
+   ],
+   "kind": "box",
+   "label": "OrderService",
+   "sub": "",
+   "w": 220,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "b",
+   "at": [
+    640,
+    110
+   ],
+   "kind": "box",
+   "label": "InvoiceService",
+   "sub": "",
+   "w": 220,
+   "h": 90,
+   "tone": "orange"
+  },
+  {
+   "id": "c",
+   "at": [
+    350,
+    240
+   ],
+   "kind": "box",
+   "label": "PricingService",
+   "sub": "logic dùng chung",
+   "w": 220,
+   "h": 80,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "err",
+   "at": [
+    300,
+    30
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 320,
+   "h": 36,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ab",
+   "from": "a",
+   "to": "b",
+   "hidden": true,
+   "label": "cần"
+  },
+  {
+   "id": "ba",
+   "from": "b",
+   "to": "a",
+   "hidden": true,
+   "label": "cần",
+   "tone": "red"
+  },
+  {
+   "id": "ac",
+   "from": "a",
+   "to": "c",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "bc",
+   "from": "b",
+   "to": "c",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Hai bean cần nhau qua constructor",
+    "en": "Two beans need each other in their constructors"
+   },
+   "body": {
+    "vi": "`OrderService` cần `InvoiceService`, và `InvoiceService` lại cần `OrderService`. Không bean nào tạo được trước, nên app không khởi động.",
+    "en": "`OrderService` needs `InvoiceService`, which in turn needs `OrderService`. Neither can be created first, so the app fails to start."
+   },
+   "short": {
+    "vi": "Vòng lặp",
+    "en": "Cycle"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ab",
+     "show": true
+    },
+    {
+     "id": "ba",
+     "show": true
+    },
+    {
+     "id": "err",
+     "show": true,
+     "label": "The dependencies form a cycle",
+     "delay": 800
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "OrderService(InvoiceService inv)   ↔   InvoiceService(OrderService orders)"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vì sao",
+    "en": "Why"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đây là dấu hiệu thiết kế, không chỉ lỗi nối dây",
+    "en": "It is a design smell, not just a wiring problem"
+   },
+   "body": {
+    "vi": "Spring Boot mặc định tắt circular reference. Vòng phụ thuộc nghĩa là một trách nhiệm đang bị chia ra cả hai class, nên không hiểu hay test riêng được.",
+    "en": "Spring Boot disables circular references by default. A cycle means one responsibility is split across both classes, so neither can be understood or tested alone."
+   },
+   "short": {
+    "vi": "Vì sao",
+    "en": "Why"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "sub": "cần tính giá"
+    },
+    {
+     "id": "b",
+     "sub": "cũng cần tính giá"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "@Lazy chỉ che đi, không sửa thiết kế.",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa 1",
+    "en": "Fix 1"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Tách phần dùng chung ra bean thứ ba",
+    "en": "Extract the shared part into a third bean"
+   },
+   "body": {
+    "vi": "Phần cả hai cùng cần (tính giá) chuyển sang `PricingService`. Cả hai phụ thuộc vào nó, và vòng lặp biến mất.",
+    "en": "What both need (pricing) moves to `PricingService`. Both depend on it, and the cycle is gone."
+   },
+   "short": {
+    "vi": "Bean thứ ba",
+    "en": "Third bean"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ba",
+     "show": false
+    },
+    {
+     "id": "ab",
+     "show": false
+    },
+    {
+     "id": "err",
+     "show": false
+    },
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "ac",
+     "show": true
+    },
+    {
+     "id": "bc",
+     "show": true
+    },
+    {
+     "id": "a",
+     "tone": "green"
+    },
+    {
+     "id": "b",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "OrderService(PricingService p)   InvoiceService(PricingService p)",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa 2",
+    "en": "Fix 2"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Dùng event thay cho gọi trực tiếp",
+    "en": "Use an event instead of a direct call"
+   },
+   "body": {
+    "vi": "Nếu `InvoiceService` chỉ cần biết \"đơn đã đặt\", hãy cho `OrderService` phát event `OrderPlaced` để `InvoiceService` nghe. Không ai phải giữ tham chiếu tới người kia.",
+    "en": "If `InvoiceService` only needs to know that an order was placed, have `OrderService` publish an `OrderPlaced` event that `InvoiceService` listens to. Neither holds a reference to the other."
+   },
+   "short": {
+    "vi": "Event",
+    "en": "Event"
+   },
+   "set": [
+    {
+     "id": "ab",
+     "show": true,
+     "label": "event"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "publisher.publishEvent(new OrderPlaced(id));   @EventListener void onPlaced(OrderPlaced e)",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Constructor injection làm lộ vòng lặp sớm: đó là điều tốt.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ab",
+     "label": "OrderPlaced"
+    }
+   ]
+  }
+ ]
+}

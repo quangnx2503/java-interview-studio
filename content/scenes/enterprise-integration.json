@@ -1,0 +1,347 @@
+{
+ "id": "enterprise-integration",
+ "title": {
+  "vi": "Tích hợp hệ thống bên ngoài qua adapter",
+  "en": "Integrating an external system through an adapter"
+ },
+ "level": "Microservices",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "dom",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "box",
+   "label": "Order logic",
+   "sub": "chỉ biết interface",
+   "w": 210,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "port",
+   "at": [
+    300,
+    120
+   ],
+   "kind": "box",
+   "label": "SupplierGateway",
+   "sub": "interface của mình",
+   "w": 220,
+   "h": 80,
+   "tone": "purple"
+  },
+  {
+   "id": "adp",
+   "at": [
+    580,
+    30
+   ],
+   "kind": "cell",
+   "label": "SupplierXAdapter",
+   "sub": "timeout · log",
+   "w": 220,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "ext",
+   "at": [
+    580,
+    140
+   ],
+   "kind": "db",
+   "label": "API nhà cung cấp",
+   "sub": "",
+   "w": 220,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "rec",
+   "at": [
+    580,
+    260
+   ],
+   "kind": "cell",
+   "label": "Job đối soát",
+   "sub": "",
+   "w": 220,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "dp",
+   "from": "dom",
+   "to": "port",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "pa",
+   "from": "port",
+   "to": "adp",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ae",
+   "from": "adp",
+   "to": "ext",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "re",
+   "from": "rec",
+   "to": "ext",
+   "hidden": true,
+   "label": "so sánh"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Adapter",
+    "en": "Adapter"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Logic nghiệp vụ không phụ thuộc định dạng bên ngoài",
+    "en": "Business logic does not depend on the outside format"
+   },
+   "body": {
+    "vi": "Logic đơn hàng chỉ gọi interface `SupplierGateway` của mình. Adapter chuyển đổi định dạng, mã lỗi và điểm kỳ quặc của nhà cung cấp. Đổi nhà cung cấp chỉ là viết adapter mới.",
+    "en": "Order logic only calls our own `SupplierGateway` interface. The adapter converts the supplier's format, error codes and quirks. Switching supplier means writing a new adapter."
+   },
+   "short": {
+    "vi": "Adapter",
+    "en": "Adapter"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "dp",
+     "show": true
+    },
+    {
+     "id": "pa",
+     "show": true
+    },
+    {
+     "id": "ae",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "interface SupplierGateway { Ref placeOrder(PurchaseOrder po); Status status(String ourRef); }"
+    }
+   ],
+   "send": [
+    {
+     "link": "dp",
+     "label": "placeOrder"
+    },
+    {
+     "link": "pa",
+     "label": "map"
+    },
+    {
+     "link": "ae",
+     "label": "XML/JSON"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Timeout: bên kia đã tạo hay chưa?",
+    "en": "A timeout: did they create it or not?"
+   },
+   "body": {
+    "vi": "Lời gọi tạo đơn bị timeout. Có thể bên kia đã tạo xong nhưng response bị mất. Gọi tạo lại ngay thì có nguy cơ đặt hàng hai lần.",
+    "en": "The create call times out. The supplier may have created it and lost the response. Calling create again right away risks ordering twice."
+   },
+   "short": {
+    "vi": "Timeout",
+    "en": "Timeout"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "adp",
+     "tone": "red",
+     "sub": "timeout 5s"
+    },
+    {
+     "id": "ext",
+     "tone": "yellow",
+     "sub": "đã tạo? không rõ"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Không retry mù quáng một thao tác không idempotent.",
+     "tone": "red"
+    }
+   ],
+   "send": [
+    {
+     "link": "ae",
+     "label": "create"
+    },
+    {
+     "link": "ae",
+     "label": "…",
+     "back": true,
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Mã tham chiếu của mình và tra trạng thái",
+    "en": "Our own reference, then check the status"
+   },
+   "body": {
+    "vi": "Mỗi request gửi kèm mã tham chiếu duy nhất của mình. Khi timeout, tra trạng thái theo mã đó trước; chỉ tạo lại khi chắc chắn bên kia chưa có. Log đầy đủ request/response kèm correlation id.",
+    "en": "Every request carries our own unique reference. On a timeout, query the status by that reference first, and only create again when you're sure they don't have it. Log full requests and responses with a correlation id."
+   },
+   "short": {
+    "vi": "Tham chiếu",
+    "en": "Reference"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "adp",
+     "tone": "green",
+     "sub": "ref PO-1042"
+    },
+    {
+     "id": "ext",
+     "tone": "green",
+     "sub": "PO-1042: CREATED"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "status(\"PO-1042\")  →  CREATED  →  không tạo lại",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ae",
+     "label": "status PO-1042"
+    },
+    {
+     "link": "ae",
+     "label": "CREATED",
+     "back": true
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đối soát",
+    "en": "Reconcile"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Job đối soát bắt những gì bị sót",
+    "en": "A reconciliation job catches what slipped through"
+   },
+   "body": {
+    "vi": "Một job định kỳ so bản ghi của mình với bên kia theo mã tham chiếu, tìm đơn kẹt hoặc lệch rồi tự sửa hoặc báo người xử lý. Test adapter bằng WireMock cho các ca lỗi và timeout.",
+    "en": "A periodic job compares our records with theirs by reference, finds stuck or mismatched orders, and fixes them or flags them for a person. Test the adapter with WireMock for error and timeout cases."
+   },
+   "short": {
+    "vi": "Đối soát",
+    "en": "Reconcile"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "rec",
+     "show": true,
+     "tone": "green",
+     "sub": "mỗi 15 phút"
+    },
+    {
+     "id": "re",
+     "show": true
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Timeout · retry có chọn lọc · idempotency · log · đối soát.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "re",
+     "label": "so sánh"
+    }
+   ]
+  }
+ ]
+}

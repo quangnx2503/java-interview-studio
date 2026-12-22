@@ -213,6 +213,20 @@
   ]
  },
  {
+  "id": "map-concurrency",
+  "title": {
+   "vi": "HashMap, Hashtable và ConcurrentHashMap",
+   "en": "HashMap, Hashtable and ConcurrentHashMap"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "steps": 6,
+  "cardIds": [
+   "hashmap-hashtable-va-concurrenthashmap-khac-gi-nhau",
+   "hashmap-hashtable-concurrenthashmap"
+  ]
+ },
+ {
   "id": "idempotency-key",
   "title": {
    "vi": "Khách bấm đặt hàng hai lần",
@@ -603,6 +617,390 @@
    "transactional-goi-noi-bo-trong-cung-class",
    "spring-transactional",
    "spring-transactional-required-requires-new-nested"
+  ]
+ },
+ {
+  "id": "collections-overview",
+  "title": {
+   "vi": "Chọn List, Set, Map hay Queue",
+   "en": "Choosing List, Set, Map or Queue"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 5,
+  "cardIds": [
+   "tong-quan-collections-list-set-map-queue"
+  ]
+ },
+ {
+  "id": "set-map-order",
+  "title": {
+   "vi": "Thứ tự duyệt của Hash, LinkedHash và Tree",
+   "en": "Iteration order: Hash, LinkedHash and Tree"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "hashset-linkedhashset-treeset-va-hashmap-linkedhashmap-treem"
+  ]
+ },
+ {
+  "id": "comparable-comparator",
+  "title": {
+   "vi": "Comparable và Comparator",
+   "en": "Comparable and Comparator"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "comparable-va-comparator"
+  ]
+ },
+ {
+  "id": "immutable-collections",
+  "title": {
+   "vi": "List.of, Arrays.asList và unmodifiableList",
+   "en": "List.of, Arrays.asList and unmodifiableList"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "collection-bat-bien-list-of-arrays-aslist-unmodifiablelist"
+  ]
+ },
+ {
+  "id": "checked-unchecked",
+  "title": {
+   "vi": "Checked, unchecked và rollback",
+   "en": "Checked, unchecked and rollback"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "checked-va-unchecked-exception",
+   "so-sanh-chuyen-sau-java-va-spring-checked-va-unchecked-exception"
+  ]
+ },
+ {
+  "id": "java-8-21",
+  "title": {
+   "vi": "Java 8 đến 21: những gì hay dùng",
+   "en": "Java 8 to 21: what you actually use"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "tinh-nang-java-8-den-21-hay-dung"
+  ]
+ },
+ {
+  "id": "design-patterns",
+  "title": {
+   "vi": "Strategy thay cho khối if/else",
+   "en": "Strategy instead of an if/else chain"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "design-pattern-hay-hoi"
+  ]
+ },
+ {
+  "id": "solid",
+  "title": {
+   "vi": "SOLID trong một service Spring",
+   "en": "SOLID in a Spring service"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "solid"
+  ]
+ },
+ {
+  "id": "serialization",
+  "title": {
+   "vi": "Serialization và bản deploy mới",
+   "en": "Serialization across a new deploy"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "serialization"
+  ]
+ },
+ {
+  "id": "annotations",
+  "title": {
+   "vi": "Annotation chạy thế nào lúc runtime",
+   "en": "How an annotation works at runtime"
+  },
+  "level": "Java core",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "annotation-hoat-dong-the-nao"
+  ]
+ },
+ {
+  "id": "config-profiles",
+  "title": {
+   "vi": "Cấu hình theo môi trường",
+   "en": "Configuration per environment"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "cau-hinh-theo-moi-truong"
+  ]
+ },
+ {
+  "id": "circular-dependency",
+  "title": {
+   "vi": "Circular dependency và cách gỡ",
+   "en": "Breaking a circular dependency"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "circular-dependency"
+  ]
+ },
+ {
+  "id": "bean-validation",
+  "title": {
+   "vi": "Bean Validation ở cửa vào API",
+   "en": "Bean Validation at the API entry"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "bean-validation"
+  ]
+ },
+ {
+  "id": "mongodb-vs-mysql",
+  "title": {
+   "vi": "MySQL hay MongoDB: theo cách truy cập",
+   "en": "MySQL or MongoDB: by access pattern"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "khi-nao-dung-mongodb-thay-mysql",
+   "mysql-va-mongodb"
+  ]
+ },
+ {
+  "id": "cqrs-event-sourcing",
+  "title": {
+   "vi": "CQRS và event sourcing",
+   "en": "CQRS and event sourcing"
+  },
+  "level": "Kiến trúc",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "cqrs-va-event-sourcing"
+  ]
+ },
+ {
+  "id": "service-discovery",
+  "title": {
+   "vi": "Service discovery và load balancing",
+   "en": "Service discovery and load balancing"
+  },
+  "level": "Microservices",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "service-discovery-va-load-balancing"
+  ]
+ },
+ {
+  "id": "rest-api-design",
+  "title": {
+   "vi": "Thiết kế REST API và idempotency key",
+   "en": "REST API design and idempotency keys"
+  },
+  "level": "API",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "thiet-ke-rest-api-tot"
+  ]
+ },
+ {
+  "id": "secure-data-flow",
+  "title": {
+   "vi": "Bảo vệ dữ liệu qua từng lớp",
+   "en": "Protecting data at every layer"
+  },
+  "level": "Bảo mật",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "bao-mat-luong-du-lieu-secure-data-flow"
+  ]
+ },
+ {
+  "id": "enterprise-integration",
+  "title": {
+   "vi": "Tích hợp hệ thống bên ngoài qua adapter",
+   "en": "Integrating an external system through an adapter"
+  },
+  "level": "Microservices",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "tich-hop-voi-he-thong-co-san-enterprise-integration"
+  ]
+ },
+ {
+  "id": "observability-incident",
+  "title": {
+   "vi": "Metric, trace, log và xử lý sự cố",
+   "en": "Metrics, traces, logs and incident response"
+  },
+  "level": "Hệ thống",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "theo-doi-he-thong-va-xu-ly-su-co-production"
+  ]
+ },
+ {
+  "id": "testing-pyramid",
+  "title": {
+   "vi": "Unit test, integration test và Testcontainers",
+   "en": "Unit tests, integration tests and Testcontainers"
+  },
+  "level": "Spring",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "unit-test-va-integration-test",
+   "testing-chuan-bi-mot-cau-ngan-phong-khi-bi-hoi"
+  ]
+ },
+ {
+  "id": "inventory-oversell",
+  "title": {
+   "vi": "Chống bán vượt tồn kho",
+   "en": "Preventing overselling"
+  },
+  "level": "Database",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "thiet-ke-inventory-service-chong-ban-vuot"
+  ]
+ },
+ {
+  "id": "ai-read-mysql",
+  "title": {
+   "vi": "Cho AI đọc dữ liệu một cách an toàn",
+   "en": "Letting an AI read data safely"
+  },
+  "level": "Bảo mật",
+  "minutes": 4,
+  "steps": 3,
+  "cardIds": [
+   "ai-doc-du-lieu-mysql-an-toan-the-nao"
+  ]
+ },
+ {
+  "id": "latency-breakdown",
+  "title": {
+   "vi": "Tách độ trễ: request đang chờ ở đâu?",
+   "en": "Latency breakdown: where is the request waiting?"
+  },
+  "level": "Hệ thống",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "do-tre-cao-nhung-cpu-van-thap"
+  ]
+ },
+ {
+  "id": "pool-exhaustion",
+  "title": {
+   "vi": "Connection pool bị cạn",
+   "en": "An exhausted connection pool"
+  },
+  "level": "Hệ thống",
+  "minutes": 4,
+  "steps": 4,
+  "cardIds": [
+   "het-connection-trong-pool-database"
+  ]
+ },
+ {
+  "id": "monolith-to-services",
+  "title": {
+   "vi": "Từ monolith tới service: tách từng phần",
+   "en": "From monolith to services, one piece at a time"
+  },
+  "level": "Kiến trúc",
+  "minutes": 5,
+  "steps": 5,
+  "cardIds": [
+   "modular-monolith-hay-microservices",
+   "strangler-fig-tach-dan-he-thong-cu"
+  ]
+ },
+ {
+  "id": "hexagonal",
+  "title": {
+   "vi": "Hexagonal: nghiệp vụ ở giữa, adapter ở rìa",
+   "en": "Hexagonal: business in the centre, adapters at the edge"
+  },
+  "level": "Kiến trúc",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "hexagonal-architecture-trong-spring",
+   "layered-hay-hexagonal"
+  ]
+ },
+ {
+  "id": "event-vs-command",
+  "title": {
+   "vi": "Event, command, choreography và orchestration",
+   "en": "Events, commands, choreography and orchestration"
+  },
+  "level": "Kiến trúc",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "event-va-command-khac-gi-nhau",
+   "choreography-hay-orchestration"
+  ]
+ },
+ {
+  "id": "design-frame",
+  "title": {
+   "vi": "Khung trả lời system design",
+   "en": "A frame for system design answers"
+  },
+  "level": "Kiến trúc",
+  "minutes": 5,
+  "steps": 4,
+  "cardIds": [
+   "khung-tra-loi-cau-system-design",
+   "system-design-url-shortener"
   ]
  }
 ]

@@ -1,0 +1,320 @@
+{
+ "id": "latency-breakdown",
+ "title": {
+  "vi": "Tách độ trễ: request đang chờ ở đâu?",
+  "en": "Latency breakdown: where is the request waiting?"
+ },
+ "level": "Hệ thống",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "req",
+   "at": [
+    30,
+    20
+   ],
+   "kind": "pill",
+   "label": "POST /orders · 8 s · CPU 15%",
+   "w": 380,
+   "h": 36,
+   "tone": "red"
+  },
+  {
+   "id": "app",
+   "at": [
+    30,
+    90
+   ],
+   "kind": "cell",
+   "label": "Code ứng dụng",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "pool",
+   "at": [
+    250,
+    90
+   ],
+   "kind": "cell",
+   "label": "Chờ connection",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "db",
+   "at": [
+    470,
+    90
+   ],
+   "kind": "cell",
+   "label": "Database",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "ext",
+   "at": [
+    690,
+    90
+   ],
+   "kind": "cell",
+   "label": "Service ngoài",
+   "sub": "",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "bar",
+   "at": [
+    30,
+    190
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "dump",
+   "at": [
+    30,
+    260
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Triệu chứng",
+    "en": "Symptom"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Chậm 8 giây nhưng CPU gần như rảnh",
+    "en": "8 seconds slow, but the CPU is nearly idle"
+   },
+   "body": {
+    "vi": "CPU thấp nghĩa là request không tính toán mà đang chờ. Câu hỏi đúng không phải \"tối ưu code nào\" mà là \"chờ cái gì\".",
+    "en": "Low CPU means the request isn't computing, it's waiting. The right question is not \"which code to optimise\" but \"what is it waiting for\"."
+   },
+   "short": {
+    "vi": "Triệu chứng",
+    "en": "Symptom"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Bốn chỗ hay chờ: pool, database, service ngoài, lock trong code."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Trace",
+    "en": "Trace"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Trace chia 8 giây thành từng đoạn",
+    "en": "A trace splits the 8 seconds into spans"
+   },
+   "body": {
+    "vi": "Mở trace của một request chậm. Code chỉ tốn 50 ms, câu `INSERT` 40 ms, nhưng có một khoảng trống 7,9 giây trước span database.",
+    "en": "Open the trace of one slow request. The code takes 50 ms and the `INSERT` 40 ms, but there is a 7.9-second gap before the database span."
+   },
+   "short": {
+    "vi": "Trace",
+    "en": "Trace"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "app",
+     "sub": "50 ms",
+     "tone": "green"
+    },
+    {
+     "id": "db",
+     "sub": "40 ms",
+     "tone": "green"
+    },
+    {
+     "id": "ext",
+     "sub": "—"
+    },
+    {
+     "id": "pool",
+     "sub": "7.900 ms",
+     "tone": "red"
+    },
+    {
+     "id": "bar",
+     "show": true,
+     "label": "[app 50ms][········ chờ 7.900 ms ········][INSERT 40ms]",
+     "tone": "red"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "traceId=4bf9…  span: HikariPool.getConnection → 7.9 s"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Xác nhận",
+    "en": "Confirm"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Metric pool và thread dump",
+    "en": "Pool metrics and a thread dump"
+   },
+   "body": {
+    "vi": "Hikari báo `active = 10/10`, `pending = 40`. Thread dump cho thấy 10 thread đang giữ connection đều kẹt ở lời gọi HTTP tới API email bên trong `@Transactional`.",
+    "en": "Hikari shows `active = 10/10` and `pending = 40`. A thread dump shows the 10 threads holding connections all stuck in an HTTP call to an email API inside `@Transactional`."
+   },
+   "short": {
+    "vi": "Xác nhận",
+    "en": "Confirm"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "pool",
+     "sub": "active 10/10 · pending 40"
+    },
+    {
+     "id": "ext",
+     "sub": "email API 6–9 s",
+     "tone": "orange"
+    },
+    {
+     "id": "dump",
+     "show": true,
+     "label": "10× \"http-nio\" … SocketInputStream.read ← EmailClient.send ← OrderService.place (@Transactional)",
+     "tone": "orange"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Không giữ connection khi chờ bên ngoài",
+    "en": "Don't hold a connection while waiting outside"
+   },
+   "body": {
+    "vi": "Gửi email sau khi commit bằng event `@TransactionalEventListener(phase = AFTER_COMMIT)` và đặt timeout cho client. Connection được trả ngay sau `INSERT`, p99 về 120 ms.",
+    "en": "Send the email after commit with `@TransactionalEventListener(phase = AFTER_COMMIT)` and give the client a timeout. The connection is returned right after the `INSERT`, and p99 drops to 120 ms."
+   },
+   "short": {
+    "vi": "Sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "req",
+     "label": "POST /orders · p99 120 ms",
+     "tone": "green"
+    },
+    {
+     "id": "pool",
+     "sub": "pending 0",
+     "tone": "green"
+    },
+    {
+     "id": "ext",
+     "sub": "sau commit · timeout 3 s",
+     "tone": "green"
+    },
+    {
+     "id": "bar",
+     "label": "[app 50ms][INSERT 40ms]  →  email gửi sau commit",
+     "tone": "green"
+    },
+    {
+     "id": "dump",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@TransactionalEventListener(phase = AFTER_COMMIT) void send(OrderPlaced e)",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Luôn tách độ trễ trước; thêm máy không giúp khi mọi máy cùng chờ.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

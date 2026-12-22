@@ -1,0 +1,314 @@
+{
+ "id": "observability-incident",
+ "title": {
+  "vi": "Metric, trace, log và xử lý sự cố",
+  "en": "Metrics, traces, logs and incident response"
+ },
+ "level": "Hệ thống",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "alert",
+   "at": [
+    30,
+    30
+   ],
+   "kind": "pill",
+   "label": "Error rate 0,1% → 8%",
+   "w": 300,
+   "h": 36,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "met",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "box",
+   "label": "Metrics",
+   "sub": "có chuyện",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "trc",
+   "at": [
+    360,
+    110
+   ],
+   "kind": "box",
+   "label": "Traces",
+   "sub": "ở đâu",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "log",
+   "at": [
+    690,
+    110
+   ],
+   "kind": "box",
+   "label": "Logs",
+   "sub": "vì sao",
+   "w": 200,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "act",
+   "at": [
+    230,
+    240
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 460,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "mt",
+   "from": "met",
+   "to": "trc",
+   "hidden": true,
+   "label": "lọc"
+  },
+  {
+   "id": "tl",
+   "from": "trc",
+   "to": "log",
+   "hidden": true,
+   "label": "correlation id"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cảnh báo",
+    "en": "Alert"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "10 phút sau deploy, lỗi tăng vọt",
+    "en": "Ten minutes after a deploy, errors spike"
+   },
+   "body": {
+    "vi": "Cảnh báo báo tỷ lệ lỗi tăng từ 0,1% lên 8%. Khách bắt đầu phản ánh. Việc đầu tiên không phải là tìm nguyên nhân, mà là hạn chế ảnh hưởng.",
+    "en": "An alert says the error rate rose from 0.1% to 8%. Customers start complaining. The first job is not finding the cause; it is limiting the impact."
+   },
+   "short": {
+    "vi": "Cảnh báo",
+    "en": "Alert"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "alert",
+     "show": true,
+     "tone": "red"
+    },
+    {
+     "id": "met",
+     "tone": "red",
+     "sub": "5xx tăng lúc 10:05"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Deploy v2.3.1 lúc 09:55  ·  lỗi bắt đầu 10:05"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Giảm ảnh hưởng",
+    "en": "Mitigate"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Thời điểm trùng deploy thì rollback trước",
+    "en": "If it matches a deploy, roll back first"
+   },
+   "body": {
+    "vi": "Thời điểm lỗi khớp với lần deploy, nên rollback về bản trước ngay. Người dùng hết bị ảnh hưởng, rồi mới bình tĩnh điều tra.",
+    "en": "The timing matches the deploy, so roll back to the previous version right away. Users stop being affected, and then you investigate calmly."
+   },
+   "short": {
+    "vi": "Rollback",
+    "en": "Roll back"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "act",
+     "show": true,
+     "label": "Rollback v2.3.0 → lỗi về 0,1%",
+     "tone": "green"
+    },
+    {
+     "id": "alert",
+     "tone": "green",
+     "label": "Error rate 8% → 0,1%",
+     "delay": 900
+    },
+    {
+     "id": "met",
+     "tone": "green",
+     "sub": "đã ổn",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Ba trụ cột",
+    "en": "Three pillars"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Metric báo có chuyện, trace chỉ chỗ, log nói vì sao",
+    "en": "Metrics say something is wrong, traces say where, logs say why"
+   },
+   "body": {
+    "vi": "Metric (RED: rate, errors, duration) cho biết endpoint nào lỗi. Trace của một request lỗi cho thấy chậm hay lỗi ở service hay DB nào. Lọc log theo correlation id của trace đó để thấy exception cụ thể.",
+    "en": "Metrics (RED: rate, errors, duration) show which endpoint fails. A trace of one failing request shows which service or database call broke. Filtering logs by that trace's correlation id shows the exact exception."
+   },
+   "short": {
+    "vi": "Ba trụ cột",
+    "en": "Pillars"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "mt",
+     "show": true
+    },
+    {
+     "id": "tl",
+     "show": true
+    },
+    {
+     "id": "met",
+     "tone": "blue",
+     "sub": "POST /checkout 5xx"
+    },
+    {
+     "id": "trc",
+     "tone": "blue",
+     "sub": "payment-client 3s timeout"
+    },
+    {
+     "id": "log",
+     "tone": "blue",
+     "sub": "NPE ở mapper mới"
+    },
+    {
+     "id": "act",
+     "label": "traceId=4bf9… → exception ở dòng 88",
+     "tone": "neutral"
+    }
+   ],
+   "send": [
+    {
+     "link": "mt",
+     "label": "endpoint"
+    },
+    {
+     "link": "tl",
+     "label": "traceId"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Phòng ngừa",
+    "en": "Prevent"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Sửa, thêm test, viết postmortem",
+    "en": "Fix it, add a test, write a postmortem"
+   },
+   "body": {
+    "vi": "Sửa lỗi, thêm test tái hiện, thêm cảnh báo sớm hơn, và viết postmortem không đổ lỗi: chuyện gì xảy ra, vì sao không phát hiện sớm, thay đổi gì để không lặp lại.",
+    "en": "Fix the bug, add a test that reproduces it, add an earlier alert, and write a blameless postmortem: what happened, why it wasn't caught earlier, and what changes so it doesn't recur."
+   },
+   "short": {
+    "vi": "Phòng ngừa",
+    "en": "Prevent"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "act",
+     "label": "Test tái hiện · canary deploy · cảnh báo theo p99",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Thứ tự: hạn chế ảnh hưởng → tìm nguyên nhân → sửa → phòng ngừa.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,340 @@
+{
+ "id": "checked-unchecked",
+ "title": {
+  "vi": "Checked, unchecked và rollback",
+  "en": "Checked, unchecked and rollback"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "svc",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "box",
+   "label": "@Transactional",
+   "sub": "placeOrder()",
+   "w": 230,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "ex",
+   "at": [
+    330,
+    30
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 280,
+   "h": 36,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "tx",
+   "at": [
+    330,
+    120
+   ],
+   "kind": "box",
+   "label": "Transaction",
+   "sub": "",
+   "w": 240,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "db",
+   "at": [
+    680,
+    110
+   ],
+   "kind": "db",
+   "label": "Database",
+   "sub": "",
+   "w": 200,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "st",
+   "from": "svc",
+   "to": "tx",
+   "hidden": true,
+   "label": "lỗi"
+  },
+  {
+   "id": "td",
+   "from": "tx",
+   "to": "db",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Unchecked",
+    "en": "Unchecked"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "RuntimeException: Spring tự rollback",
+    "en": "RuntimeException: Spring rolls back"
+   },
+   "body": {
+    "vi": "Ném `RuntimeException` (hoặc `Error`) trong method `@Transactional` thì Spring rollback, DB không bị ghi dở.",
+    "en": "Throwing a `RuntimeException` (or an `Error`) in a `@Transactional` method makes Spring roll back, so nothing is half-written."
+   },
+   "short": {
+    "vi": "Unchecked",
+    "en": "Unchecked"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ex",
+     "show": true,
+     "label": "OutOfStockException (unchecked)",
+     "tone": "orange"
+    },
+    {
+     "id": "st",
+     "show": true
+    },
+    {
+     "id": "td",
+     "show": true
+    },
+    {
+     "id": "tx",
+     "tone": "green",
+     "sub": "ROLLBACK"
+    },
+    {
+     "id": "db",
+     "tone": "green",
+     "sub": "không đổi"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "class OutOfStockException extends RuntimeException { }"
+    }
+   ],
+   "send": [
+    {
+     "link": "st",
+     "label": "throw"
+    },
+    {
+     "link": "td",
+     "label": "rollback"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Checked exception: dữ liệu vẫn được commit",
+    "en": "Checked exception: the data is still committed"
+   },
+   "body": {
+    "vi": "Ném `IOException` (checked) thì mặc định Spring vẫn commit. Đơn hàng đã lưu dù method báo lỗi, vì Spring coi checked exception là kết quả nghiệp vụ dự kiến.",
+    "en": "Throwing an `IOException` (checked) still commits by default. The order is saved even though the method failed, because Spring treats checked exceptions as expected business outcomes."
+   },
+   "short": {
+    "vi": "Checked",
+    "en": "Checked"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ex",
+     "label": "IOException (checked)",
+     "tone": "red"
+    },
+    {
+     "id": "tx",
+     "tone": "red",
+     "sub": "COMMIT ?!"
+    },
+    {
+     "id": "db",
+     "tone": "red",
+     "sub": "đơn đã lưu dở"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "void placeOrder() throws IOException { save(order); upload(invoice); }   // upload lỗi → vẫn commit"
+    }
+   ],
+   "send": [
+    {
+     "link": "st",
+     "label": "throw"
+    },
+    {
+     "link": "td",
+     "label": "commit"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "rollbackFor, hoặc dùng exception unchecked",
+    "en": "rollbackFor, or use unchecked exceptions"
+   },
+   "body": {
+    "vi": "Khai báo `rollbackFor = Exception.class`, hoặc bọc lỗi thành exception nghiệp vụ unchecked. Tốt hơn nữa: làm việc I/O chậm như upload ở ngoài transaction.",
+    "en": "Declare `rollbackFor = Exception.class`, or wrap the error in an unchecked business exception. Better still, do slow I/O like the upload outside the transaction."
+   },
+   "short": {
+    "vi": "rollbackFor",
+    "en": "rollbackFor"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ex",
+     "label": "rollbackFor = Exception.class",
+     "tone": "green"
+    },
+    {
+     "id": "tx",
+     "tone": "green",
+     "sub": "ROLLBACK"
+    },
+    {
+     "id": "db",
+     "tone": "green",
+     "sub": "không đổi"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Transactional(rollbackFor = Exception.class)",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "st",
+     "label": "throw"
+    },
+    {
+     "link": "td",
+     "label": "rollback"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Thiết kế",
+    "en": "Design"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Khi nào checked, khi nào unchecked",
+    "en": "When to use checked or unchecked"
+   },
+   "body": {
+    "vi": "Checked khi bên gọi có thể và nên xử lý (file không có, thử lại). Unchecked cho lỗi lập trình và lỗi nghiệp vụ được xử lý tập trung bởi `@ControllerAdvice`. Đa số code Spring hiện đại dùng unchecked.",
+    "en": "Checked when the caller can and should handle it (missing file, retry). Unchecked for programming errors and business errors handled centrally by `@ControllerAdvice`. Most modern Spring code uses unchecked."
+   },
+   "short": {
+    "vi": "Thiết kế",
+    "en": "Design"
+   },
+   "set": [
+    {
+     "id": "ex",
+     "show": false
+    },
+    {
+     "id": "st",
+     "show": false
+    },
+    {
+     "id": "td",
+     "show": false
+    },
+    {
+     "id": "tx",
+     "tone": "neutral",
+     "sub": ""
+    },
+    {
+     "id": "db",
+     "tone": "neutral",
+     "sub": ""
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "throw new OrderNotFoundException(id);   →   @ExceptionHandler → 404"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Bọc lỗi tầng thấp thành lỗi nghiệp vụ, giữ lỗi gốc làm cause.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

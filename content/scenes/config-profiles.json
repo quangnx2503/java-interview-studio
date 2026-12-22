@@ -1,0 +1,352 @@
+{
+ "id": "config-profiles",
+ "title": {
+  "vi": "Cấu hình theo môi trường",
+  "en": "Configuration per environment"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cli",
+   "at": [
+    30,
+    30
+   ],
+   "kind": "cell",
+   "label": "Tham số dòng lệnh",
+   "sub": "ưu tiên 1",
+   "w": 240,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "env",
+   "at": [
+    30,
+    100
+   ],
+   "kind": "cell",
+   "label": "Biến môi trường",
+   "sub": "ưu tiên 2",
+   "w": 240,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "prof",
+   "at": [
+    30,
+    170
+   ],
+   "kind": "cell",
+   "label": "application-prod.yml",
+   "sub": "ưu tiên 3",
+   "w": 240,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "def",
+   "at": [
+    30,
+    240
+   ],
+   "kind": "cell",
+   "label": "application.yml",
+   "sub": "ưu tiên 4",
+   "w": 240,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "app",
+   "at": [
+    380,
+    120
+   ],
+   "kind": "box",
+   "label": "Spring Environment",
+   "sub": "",
+   "w": 240,
+   "h": 100,
+   "tone": "blue"
+  },
+  {
+   "id": "secret",
+   "at": [
+    700,
+    120
+   ],
+   "kind": "db",
+   "label": "Secret manager",
+   "sub": "",
+   "w": 190,
+   "h": 100,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "l1",
+   "from": "cli",
+   "to": "app",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "l2",
+   "from": "env",
+   "to": "app",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "l3",
+   "from": "prof",
+   "to": "app",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "l4",
+   "from": "def",
+   "to": "app",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ls",
+   "from": "secret",
+   "to": "env",
+   "hidden": true,
+   "label": "inject"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Thứ tự ưu tiên",
+    "en": "Precedence"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Giá trị ở trên đè giá trị ở dưới",
+    "en": "Higher sources override lower ones"
+   },
+   "body": {
+    "vi": "Spring gộp nhiều nguồn: tham số dòng lệnh đè biến môi trường, biến môi trường đè `application-<profile>.yml`, file đó đè `application.yml`.",
+    "en": "Spring merges several sources: command-line arguments override environment variables, which override `application-<profile>.yml`, which overrides `application.yml`."
+   },
+   "short": {
+    "vi": "Ưu tiên",
+    "en": "Precedence"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "l1",
+     "show": true
+    },
+    {
+     "id": "l2",
+     "show": true
+    },
+    {
+     "id": "l3",
+     "show": true
+    },
+    {
+     "id": "l4",
+     "show": true
+    },
+    {
+     "id": "def",
+     "tone": "neutral",
+     "sub": "pool = 10"
+    },
+    {
+     "id": "prof",
+     "tone": "blue",
+     "sub": "pool = 30"
+    },
+    {
+     "id": "app",
+     "sub": "pool = 30"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "java -jar app.jar --spring.profiles.active=prod"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Một build",
+    "en": "One build"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Cùng một file jar, khác cấu hình",
+    "en": "Same jar, different configuration"
+   },
+   "body": {
+    "vi": "Build một lần, chỉ đổi cấu hình theo môi trường. Thứ đã test ở staging chính là thứ chạy ở production.",
+    "en": "Build once and change only configuration per environment. What you tested in staging is exactly what runs in production."
+   },
+   "short": {
+    "vi": "Một build",
+    "en": "One build"
+   },
+   "set": [
+    {
+     "id": "env",
+     "tone": "green",
+     "sub": "SPRING_DATASOURCE_URL=…"
+    },
+    {
+     "id": "app",
+     "sub": "url từ biến môi trường",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@ConfigurationProperties(\"app.payment\") record PaymentProps(Duration timeout, int retries) {}"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "@ConfigurationProperties: có kiểu, validate được, dễ test hơn nhiều @Value."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mật khẩu production bị commit lên git",
+    "en": "The production password got committed"
+   },
+   "body": {
+    "vi": "`application-prod.yml` chứa mật khẩu DB thật và nằm trong git. Ai đọc được repo là có mật khẩu, và lịch sử git vẫn giữ nó dù đã xoá.",
+    "en": "`application-prod.yml` holds the real database password and sits in git. Anyone who can read the repo has it, and git history keeps it even after deletion."
+   },
+   "short": {
+    "vi": "Lộ secret",
+    "en": "Leaked secret"
+   },
+   "set": [
+    {
+     "id": "prof",
+     "tone": "red",
+     "sub": "password: S3cr3t!"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "spring.datasource.password: S3cr3t!   # trong git"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Đổi mật khẩu ngay: xoá file không xoá được lịch sử.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Placeholder trong file, giá trị từ secret manager",
+    "en": "Placeholder in the file, value from a secret manager"
+   },
+   "body": {
+    "vi": "File chỉ chứa `${DB_PASSWORD}`. Lúc deploy, secret manager hoặc nền tảng chạy app đưa giá trị vào biến môi trường. Thêm công cụ quét secret vào CI.",
+    "en": "The file only holds `${DB_PASSWORD}`. At deploy time, a secret manager or the platform puts the value into an environment variable. Add secret scanning to CI."
+   },
+   "short": {
+    "vi": "Secret",
+    "en": "Secret"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "prof",
+     "tone": "green",
+     "sub": "password: ${DB_PASSWORD}"
+    },
+    {
+     "id": "secret",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "ls",
+     "show": true
+    },
+    {
+     "id": "env",
+     "sub": "DB_PASSWORD (từ secret)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "spring.datasource.password: ${DB_PASSWORD}",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ls",
+     "label": "secret"
+    }
+   ]
+  }
+ ]
+}

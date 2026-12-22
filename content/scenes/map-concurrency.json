@@ -1,0 +1,673 @@
+{
+  "id": "map-concurrency",
+  "title": {
+    "vi": "HashMap, Hashtable và ConcurrentHashMap",
+    "en": "HashMap, Hashtable and ConcurrentHashMap"
+  },
+  "level": "Java core",
+  "minutes": 5,
+  "viewBox": [
+    920,
+    440
+  ],
+  "actors": [
+    {
+      "id": "t1",
+      "at": [
+        30,
+        75
+      ],
+      "kind": "cell",
+      "label": "Thread 1",
+      "w": 160,
+      "h": 56,
+      "tone": "blue"
+    },
+    {
+      "id": "t2",
+      "at": [
+        30,
+        185
+      ],
+      "kind": "cell",
+      "label": "Thread 2",
+      "w": 160,
+      "h": 56,
+      "tone": "orange"
+    },
+    {
+      "id": "t3",
+      "at": [
+        30,
+        280
+      ],
+      "kind": "cell",
+      "label": "Thread 3",
+      "w": 160,
+      "h": 56,
+      "tone": "purple",
+      "hidden": true
+    },
+    {
+      "id": "title",
+      "at": [
+        330,
+        8
+      ],
+      "kind": "pill",
+      "label": "HashMap",
+      "w": 300,
+      "h": 34,
+      "tone": "neutral"
+    },
+    {
+      "id": "b0",
+      "at": [
+        380,
+        55
+      ],
+      "kind": "cell",
+      "label": "bucket 0",
+      "w": 200,
+      "h": 54,
+      "tone": "neutral"
+    },
+    {
+      "id": "b1",
+      "at": [
+        380,
+        125
+      ],
+      "kind": "cell",
+      "label": "bucket 1",
+      "w": 200,
+      "h": 54,
+      "tone": "neutral"
+    },
+    {
+      "id": "b2",
+      "at": [
+        380,
+        195
+      ],
+      "kind": "cell",
+      "label": "bucket 2",
+      "w": 200,
+      "h": 54,
+      "tone": "neutral"
+    },
+    {
+      "id": "b3",
+      "at": [
+        380,
+        265
+      ],
+      "kind": "cell",
+      "label": "bucket 3",
+      "w": 200,
+      "h": 54,
+      "tone": "neutral"
+    },
+    {
+      "id": "res",
+      "at": [
+        620,
+        140
+      ],
+      "kind": "box",
+      "label": "",
+      "sub": "",
+      "w": 290,
+      "h": 90,
+      "tone": "neutral",
+      "hidden": true
+    },
+    {
+      "id": "code",
+      "at": [
+        30,
+        340
+      ],
+      "kind": "pill",
+      "label": "",
+      "w": 860,
+      "h": 34,
+      "tone": "neutral",
+      "hidden": true
+    },
+    {
+      "id": "note",
+      "at": [
+        30,
+        390
+      ],
+      "kind": "pill",
+      "label": "",
+      "w": 860,
+      "h": 34,
+      "tone": "yellow",
+      "hidden": true
+    }
+  ],
+  "links": [
+    {
+      "id": "l11",
+      "from": "t1",
+      "to": "b1",
+      "hidden": true,
+      "label": "put"
+    },
+    {
+      "id": "l21",
+      "from": "t2",
+      "to": "b1",
+      "hidden": true,
+      "label": "put"
+    },
+    {
+      "id": "l23",
+      "from": "t2",
+      "to": "b3",
+      "hidden": true,
+      "label": "put"
+    },
+    {
+      "id": "l32",
+      "from": "t3",
+      "to": "b2",
+      "hidden": true,
+      "label": "get"
+    }
+  ],
+  "steps": [
+    {
+      "tag": {
+        "vi": "Vấn đề",
+        "en": "Problem"
+      },
+      "tagKind": "problem",
+      "title": {
+        "vi": "HashMap: hai thread cùng ghi thì mất cập nhật",
+        "en": "HashMap: two writers lose an update"
+      },
+      "body": {
+        "vi": "Hai thread cùng đọc `count = 5` của một mã hàng, cùng cộng 1 rồi cùng ghi `6`. Một lần cộng biến mất. `HashMap` không đồng bộ gì cả; resize đồng thời còn có thể làm hỏng liên kết trong bucket.",
+        "en": "Two threads both read `count = 5` for one SKU, both add 1 and both write `6`. One increment is lost. `HashMap` has no synchronisation at all, and a concurrent resize can even corrupt the bucket links."
+      },
+      "short": {
+        "vi": "HashMap",
+        "en": "HashMap"
+      },
+      "set": [
+        {
+          "id": "l11",
+          "show": true
+        },
+        {
+          "id": "l21",
+          "show": true
+        },
+        {
+          "id": "t1",
+          "sub": "đọc 5 → ghi 6"
+        },
+        {
+          "id": "t2",
+          "sub": "đọc 5 → ghi 6"
+        },
+        {
+          "id": "b1",
+          "tone": "red",
+          "sub": "sku = 6",
+          "delay": 1400
+        },
+        {
+          "id": "res",
+          "show": true,
+          "label": "count = 6",
+          "sub": "đáng lẽ phải là 7",
+          "tone": "red",
+          "delay": 1400
+        },
+        {
+          "id": "code",
+          "show": true,
+          "label": "map.put(sku, map.get(sku) + 1);   // HashMap dùng chung cho nhiều thread"
+        },
+        {
+          "id": "note",
+          "show": true,
+          "label": "Không có khoá: các lần ghi đè lên nhau, kết quả sai mà không có lỗi nào.",
+          "delay": 1400
+        }
+      ],
+      "send": [
+        {
+          "link": "l11",
+          "label": "đọc 5",
+          "par": true
+        },
+        {
+          "link": "l21",
+          "label": "đọc 5"
+        },
+        {
+          "link": "l11",
+          "label": "ghi 6",
+          "par": true
+        },
+        {
+          "link": "l21",
+          "label": "ghi 6"
+        }
+      ]
+    },
+    {
+      "tag": {
+        "vi": "Khoá cả bảng",
+        "en": "One big lock"
+      },
+      "tagKind": "idea",
+      "title": {
+        "vi": "Hashtable: an toàn, nhưng mọi thao tác xếp hàng",
+        "en": "Hashtable: safe, but everything queues"
+      },
+      "body": {
+        "vi": "Mọi method của `Hashtable` là `synchronized` trên cùng một object. T1 ghi bucket 1 thì T2 phải chờ, dù T2 chỉ muốn ghi bucket 3 không liên quan. Kết quả đúng, nhưng nhiều thread chạy chẳng nhanh hơn một thread. Hiện nay coi là legacy.",
+        "en": "Every `Hashtable` method is `synchronized` on the same object. While T1 writes bucket 1, T2 must wait, even though it only wants unrelated bucket 3. The result is correct, but many threads are no faster than one. It is legacy today."
+      },
+      "short": {
+        "vi": "Hashtable",
+        "en": "Hashtable"
+      },
+      "set": [
+        {
+          "id": "title",
+          "label": "Hashtable · 1 khoá cho cả bảng",
+          "tone": "yellow"
+        },
+        {
+          "id": "l21",
+          "show": false
+        },
+        {
+          "id": "l23",
+          "show": true
+        },
+        {
+          "id": "b0",
+          "tone": "yellow"
+        },
+        {
+          "id": "b2",
+          "tone": "yellow"
+        },
+        {
+          "id": "b3",
+          "tone": "yellow",
+          "sub": ""
+        },
+        {
+          "id": "b1",
+          "tone": "green",
+          "sub": "T1 đang ghi"
+        },
+        {
+          "id": "t1",
+          "tone": "green",
+          "sub": "giữ khoá của cả bảng"
+        },
+        {
+          "id": "t2",
+          "tone": "red",
+          "sub": "BLOCKED (khác bucket)",
+          "delay": 700
+        },
+        {
+          "id": "res",
+          "label": "1 thread mỗi lúc",
+          "sub": "mọi thao tác tuần tự",
+          "tone": "yellow"
+        },
+        {
+          "id": "code",
+          "label": "public synchronized V put(K key, V value) { ... }   // Hashtable"
+        },
+        {
+          "id": "note",
+          "label": "Đúng nhưng chậm: tranh chấp cao thì mọi thread chờ một khoá duy nhất."
+        }
+      ],
+      "send": [
+        {
+          "link": "l11",
+          "label": "put"
+        }
+      ]
+    },
+    {
+      "tag": {
+        "vi": "Khoá theo bucket",
+        "en": "Per-bucket locking"
+      },
+      "tagKind": "idea",
+      "title": {
+        "vi": "ConcurrentHashMap: khác bucket thì ghi song song",
+        "en": "ConcurrentHashMap: different buckets write in parallel"
+      },
+      "body": {
+        "vi": "`ConcurrentHashMap` chỉ khoá node đầu của bucket đang ghi (Java 8+). T1 ghi bucket 1 và T2 ghi bucket 3 cùng lúc, không ai chờ ai. Bucket còn trống thì chỉ cần một lệnh CAS, không khoá gì.",
+        "en": "`ConcurrentHashMap` only locks the head node of the bucket being written (Java 8+). T1 writes bucket 1 and T2 writes bucket 3 at the same time, and nobody waits. An empty bucket needs just one CAS, with no lock."
+      },
+      "short": {
+        "vi": "Theo bucket",
+        "en": "Per bucket"
+      },
+      "set": [
+        {
+          "id": "title",
+          "label": "ConcurrentHashMap · khoá theo bucket",
+          "tone": "green"
+        },
+        {
+          "id": "b0",
+          "tone": "neutral"
+        },
+        {
+          "id": "b2",
+          "tone": "neutral"
+        },
+        {
+          "id": "b1",
+          "tone": "green",
+          "sub": "T1 khoá bucket 1"
+        },
+        {
+          "id": "b3",
+          "tone": "green",
+          "sub": "T2 khoá bucket 3"
+        },
+        {
+          "id": "t1",
+          "tone": "green",
+          "sub": "put(a, 1)"
+        },
+        {
+          "id": "t2",
+          "tone": "green",
+          "sub": "put(b, 2) song song"
+        },
+        {
+          "id": "res",
+          "label": "2 thread cùng ghi",
+          "sub": "khác bucket → không chờ",
+          "tone": "green"
+        },
+        {
+          "id": "code",
+          "label": "map.put(a, 1);   map.put(b, 2);   // a và b nằm ở hai bucket khác nhau"
+        },
+        {
+          "id": "note",
+          "label": "Càng nhiều bucket, càng ít va chạm khoá: throughput tăng theo số thread."
+        }
+      ],
+      "send": [
+        {
+          "link": "l11",
+          "label": "put",
+          "par": true
+        },
+        {
+          "link": "l23",
+          "label": "put"
+        }
+      ]
+    },
+    {
+      "tag": {
+        "vi": "Đọc và va chạm",
+        "en": "Reads and collisions"
+      },
+      "tagKind": "idea",
+      "title": {
+        "vi": "Đọc không khoá; chỉ chờ khi cùng bucket",
+        "en": "Reads take no lock; writers wait only on the same bucket"
+      },
+      "body": {
+        "vi": "`get` không khoá: các node dùng field `volatile` nên luôn thấy giá trị đã ghi xong. Khi T1 và T2 cùng ghi bucket 1, chỉ T2 chờ, và chỉ chờ riêng bucket đó; T3 vẫn đọc bucket 2 bình thường.",
+        "en": "`get` takes no lock: nodes use `volatile` fields, so a reader always sees completed writes. When T1 and T2 both write bucket 1, only T2 waits, and only for that bucket; T3 still reads bucket 2 normally."
+      },
+      "short": {
+        "vi": "Đọc, va chạm",
+        "en": "Reads, collisions"
+      },
+      "set": [
+        {
+          "id": "t3",
+          "show": true,
+          "tone": "purple",
+          "sub": "get(x)"
+        },
+        {
+          "id": "l32",
+          "show": true
+        },
+        {
+          "id": "l23",
+          "show": false
+        },
+        {
+          "id": "l21",
+          "show": true
+        },
+        {
+          "id": "b3",
+          "tone": "neutral",
+          "sub": ""
+        },
+        {
+          "id": "b2",
+          "tone": "blue",
+          "sub": "đọc không cần khoá"
+        },
+        {
+          "id": "b1",
+          "tone": "green",
+          "sub": "khoá node đầu"
+        },
+        {
+          "id": "t1",
+          "sub": "put(k1, ...)"
+        },
+        {
+          "id": "t2",
+          "tone": "yellow",
+          "sub": "chờ riêng bucket 1",
+          "delay": 600
+        },
+        {
+          "id": "res",
+          "label": "Chỉ chờ khi cùng bucket",
+          "sub": "đọc luôn song song",
+          "tone": "green"
+        },
+        {
+          "id": "code",
+          "label": "map.get(x);   // không khoá   ·   map.put(k1, v);  map.put(k2, v);   // k1, k2 cùng bucket → T2 chờ"
+        },
+        {
+          "id": "note",
+          "label": "size() khi đang có ghi chỉ là ước lượng; không dùng nó để ra quyết định."
+        }
+      ],
+      "send": [
+        {
+          "link": "l32",
+          "label": "get",
+          "par": true
+        },
+        {
+          "link": "l11",
+          "label": "put",
+          "par": true
+        },
+        {
+          "link": "l21",
+          "label": "chờ",
+          "wait": 400
+        }
+      ]
+    },
+    {
+      "tag": {
+        "vi": "Bẫy hay gặp",
+        "en": "Common trap"
+      },
+      "tagKind": "problem",
+      "title": {
+        "vi": "Từng lời gọi an toàn, chuỗi lời gọi thì không",
+        "en": "Each call is safe; a sequence of calls is not"
+      },
+      "body": {
+        "vi": "`if (!map.containsKey(id)) map.put(id, connect(id))` là hai lời gọi riêng. T1 và T2 cùng thấy `false`, cùng tạo kết nối, và một kết nối bị mất hoặc bị rò. `ConcurrentHashMap` không cứu được code \"kiểm tra rồi mới ghi\".",
+        "en": "`if (!map.containsKey(id)) map.put(id, connect(id))` is two separate calls. T1 and T2 both see `false`, both open a connection, and one connection is lost or leaked. `ConcurrentHashMap` can't save check-then-act code."
+      },
+      "short": {
+        "vi": "Check-then-put",
+        "en": "Check-then-put"
+      },
+      "set": [
+        {
+          "id": "t3",
+          "show": false
+        },
+        {
+          "id": "l32",
+          "show": false
+        },
+        {
+          "id": "b2",
+          "tone": "neutral",
+          "sub": ""
+        },
+        {
+          "id": "t1",
+          "tone": "red",
+          "sub": "containsKey → false"
+        },
+        {
+          "id": "t2",
+          "tone": "red",
+          "sub": "containsKey → false"
+        },
+        {
+          "id": "b1",
+          "tone": "red",
+          "sub": "2 kết nối được tạo",
+          "delay": 1200
+        },
+        {
+          "id": "res",
+          "label": "Race condition",
+          "sub": "giữa containsKey và put",
+          "tone": "red"
+        },
+        {
+          "id": "code",
+          "label": "if (!map.containsKey(id)) map.put(id, connect(id));   // SAI: hai bước, có thread chen giữa"
+        },
+        {
+          "id": "note",
+          "label": "Map đồng thời chỉ đảm bảo từng method riêng lẻ là nguyên tử."
+        }
+      ],
+      "send": [
+        {
+          "link": "l11",
+          "label": "contains?",
+          "par": true
+        },
+        {
+          "link": "l21",
+          "label": "contains?"
+        },
+        {
+          "link": "l11",
+          "label": "put",
+          "par": true
+        },
+        {
+          "link": "l21",
+          "label": "put"
+        }
+      ]
+    },
+    {
+      "tag": {
+        "vi": "Cách sửa",
+        "en": "Fix"
+      },
+      "tagKind": "fix",
+      "title": {
+        "vi": "Dùng thao tác nguyên tử của map",
+        "en": "Use the map's atomic operations"
+      },
+      "body": {
+        "vi": "`computeIfAbsent` chạy cả kiểm tra và tạo trong một thao tác dưới khoá của bucket: T1 tạo kết nối, T2 nhận lại đúng kết nối đó. Đếm thì dùng `merge(sku, 1, Integer::sum)`. Ngoài ra `ConcurrentHashMap` cấm `null`, để `get` trả null chỉ có một nghĩa: không có key.",
+        "en": "`computeIfAbsent` does the check and the create in one operation under the bucket lock: T1 creates the connection and T2 gets that same one back. For counting, use `merge(sku, 1, Integer::sum)`. Also, `ConcurrentHashMap` forbids `null`, so a null from `get` has only one meaning: the key is missing."
+      },
+      "short": {
+        "vi": "Nguyên tử",
+        "en": "Atomic"
+      },
+      "set": [
+        {
+          "id": "t1",
+          "tone": "green",
+          "sub": "computeIfAbsent → tạo"
+        },
+        {
+          "id": "t2",
+          "tone": "green",
+          "sub": "nhận kết nối có sẵn",
+          "delay": 900
+        },
+        {
+          "id": "b1",
+          "tone": "green",
+          "sub": "tạo đúng 1 lần",
+          "delay": 900
+        },
+        {
+          "id": "res",
+          "label": "Thao tác nguyên tử",
+          "sub": "merge · computeIfAbsent · putIfAbsent",
+          "tone": "green"
+        },
+        {
+          "id": "code",
+          "label": "map.computeIfAbsent(id, this::connect);     counts.merge(sku, 1, Integer::sum);",
+          "tone": "green"
+        },
+        {
+          "id": "note",
+          "label": "Một thread → HashMap. Nhiều thread → ConcurrentHashMap + method nguyên tử. Hashtable → không dùng.",
+          "tone": "green"
+        }
+      ],
+      "send": [
+        {
+          "link": "l11",
+          "label": "compute",
+          "par": true
+        },
+        {
+          "link": "l21",
+          "label": "compute",
+          "wait": 300
+        }
+      ]
+    }
+  ]
+}

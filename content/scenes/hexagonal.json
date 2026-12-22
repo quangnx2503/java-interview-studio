@@ -1,0 +1,355 @@
+{
+ "id": "hexagonal",
+ "title": {
+  "vi": "Hexagonal: nghiệp vụ ở giữa, adapter ở rìa",
+  "en": "Hexagonal: business in the centre, adapters at the edge"
+ },
+ "level": "Kiến trúc",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "rest",
+   "at": [
+    30,
+    50
+   ],
+   "kind": "cell",
+   "label": "REST controller",
+   "w": 180,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "mq",
+   "at": [
+    30,
+    230
+   ],
+   "kind": "cell",
+   "label": "Message listener",
+   "w": 180,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "core",
+   "at": [
+    360,
+    60
+   ],
+   "kind": "box",
+   "label": "Domain",
+   "sub": "Order · Money · quy tắc",
+   "w": 200,
+   "h": 200,
+   "tone": "blue"
+  },
+  {
+   "id": "inp",
+   "at": [
+    260,
+    140
+   ],
+   "kind": "pill",
+   "label": "PlaceOrderUseCase",
+   "w": 150,
+   "h": 36,
+   "tone": "purple"
+  },
+  {
+   "id": "outp",
+   "at": [
+    510,
+    140
+   ],
+   "kind": "pill",
+   "label": "OrderRepository",
+   "w": 150,
+   "h": 36,
+   "tone": "purple"
+  },
+  {
+   "id": "jpa",
+   "at": [
+    710,
+    50
+   ],
+   "kind": "cell",
+   "label": "JPA adapter",
+   "w": 180,
+   "h": 50,
+   "tone": "neutral"
+  },
+  {
+   "id": "fake",
+   "at": [
+    710,
+    230
+   ],
+   "kind": "cell",
+   "label": "In-memory fake",
+   "sub": "cho test",
+   "w": 180,
+   "h": 50,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ri",
+   "from": "rest",
+   "to": "inp",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "mi",
+   "from": "mq",
+   "to": "inp",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ic",
+   "from": "inp",
+   "to": "core",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "co",
+   "from": "core",
+   "to": "outp",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "oj",
+   "from": "jpa",
+   "to": "outp",
+   "hidden": true,
+   "label": "implements"
+  },
+  {
+   "id": "of",
+   "from": "fake",
+   "to": "outp",
+   "hidden": true,
+   "label": "implements"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Trung tâm",
+    "en": "Centre"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Domain không biết Spring, JPA hay HTTP",
+    "en": "The domain knows nothing about Spring, JPA or HTTP"
+   },
+   "body": {
+    "vi": "Quy tắc nghiệp vụ (đơn đã khoá thì không thêm dòng, tổng bằng tổng các dòng) nằm trong các class Java thuần ở giữa.",
+    "en": "Business rules (a locked order takes no new lines, the total equals the sum of its lines) live in plain Java classes at the centre."
+   },
+   "short": {
+    "vi": "Trung tâm",
+    "en": "Centre"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "package order.domain;   // không import org.springframework, jakarta.persistence"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Port vào",
+    "en": "Inbound port"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Bên ngoài gọi vào qua use case",
+    "en": "The outside calls in through a use case"
+   },
+   "body": {
+    "vi": "Controller REST và listener message đều gọi cùng `PlaceOrderUseCase`. Thêm cửa vào mới (batch, gRPC) không đụng tới nghiệp vụ.",
+    "en": "The REST controller and the message listener both call the same `PlaceOrderUseCase`. A new entry point (batch, gRPC) doesn't touch the business code."
+   },
+   "short": {
+    "vi": "Port vào",
+    "en": "Inbound"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ri",
+     "show": true
+    },
+    {
+     "id": "mi",
+     "show": true
+    },
+    {
+     "id": "ic",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "ri",
+     "label": "POST /orders",
+     "par": true
+    },
+    {
+     "link": "mi",
+     "label": "message"
+    },
+    {
+     "link": "ic",
+     "label": "place()"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Port ra",
+    "en": "Outbound port"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Domain khai báo thứ nó cần, adapter cài đặt",
+    "en": "The domain declares what it needs, adapters implement it"
+   },
+   "body": {
+    "vi": "Nghiệp vụ định nghĩa interface `OrderRepository`; adapter JPA cài nó. Mũi tên phụ thuộc chỉ vào trong: adapter phụ thuộc domain, không có chiều ngược lại.",
+    "en": "The core defines the `OrderRepository` interface, and the JPA adapter implements it. Dependencies point inwards: adapters depend on the domain, never the other way."
+   },
+   "short": {
+    "vi": "Port ra",
+    "en": "Outbound"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "co",
+     "show": true
+    },
+    {
+     "id": "oj",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "class JpaOrderRepository implements OrderRepository { … }   // adapter/out"
+    }
+   ],
+   "send": [
+    {
+     "link": "co",
+     "label": "save(order)"
+    },
+    {
+     "link": "oj",
+     "label": "SQL",
+     "back": true
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lợi ích",
+    "en": "Payoff"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Test nghiệp vụ trong mili giây, đổi công nghệ dễ",
+    "en": "Business tests in milliseconds, easy technology swaps"
+   },
+   "body": {
+    "vi": "Test use case dùng bản giả trong bộ nhớ thay cho JPA: không Spring, không database. Đổi database hay nhà cung cấp chỉ là viết adapter mới. Với module CRUD đơn giản thì layered là đủ.",
+    "en": "Use-case tests use an in-memory fake instead of JPA: no Spring, no database. Changing the database or a provider means writing a new adapter. For simple CRUD modules, layered is enough."
+   },
+   "short": {
+    "vi": "Lợi ích",
+    "en": "Payoff"
+   },
+   "set": [
+    {
+     "id": "fake",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "of",
+     "show": true
+    },
+    {
+     "id": "jpa",
+     "tone": "neutral"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "new PlaceOrderService(new InMemoryOrderRepository()).place(cmd);   // test ~5 ms",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "ArchUnit: domain không được phụ thuộc adapter.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

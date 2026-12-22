@@ -1,0 +1,389 @@
+{
+ "id": "cqrs-event-sourcing",
+ "title": {
+  "vi": "CQRS và event sourcing",
+  "en": "CQRS and event sourcing"
+ },
+ "level": "Kiến trúc",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "cmd",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "cell",
+   "label": "Command",
+   "sub": "PlaceOrder",
+   "w": 170,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "qry",
+   "at": [
+    30,
+    250
+   ],
+   "kind": "cell",
+   "label": "Query",
+   "sub": "Dashboard",
+   "w": 170,
+   "h": 56,
+   "tone": "purple"
+  },
+  {
+   "id": "wdb",
+   "at": [
+    300,
+    30
+   ],
+   "kind": "db",
+   "label": "Write model",
+   "sub": "bảng chuẩn hoá",
+   "w": 210,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "bus",
+   "at": [
+    590,
+    40
+   ],
+   "kind": "queue",
+   "label": "Events",
+   "sub": "OrderPlaced…",
+   "w": 180,
+   "h": 80,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "rdb",
+   "at": [
+    300,
+    230
+   ],
+   "kind": "db",
+   "label": "Read model",
+   "sub": "bảng phẳng",
+   "w": 210,
+   "h": 100,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "proj",
+   "at": [
+    620,
+    230
+   ],
+   "kind": "box",
+   "label": "Projector",
+   "sub": "cập nhật read model",
+   "w": 230,
+   "h": 80,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "cw",
+   "from": "cmd",
+   "to": "wdb",
+   "hidden": true,
+   "label": "ghi"
+  },
+  {
+   "id": "qw",
+   "from": "qry",
+   "to": "wdb",
+   "hidden": true,
+   "label": "join 7 bảng",
+   "tone": "red"
+  },
+  {
+   "id": "wb",
+   "from": "wdb",
+   "to": "bus",
+   "hidden": true,
+   "label": "phát"
+  },
+  {
+   "id": "bp",
+   "from": "bus",
+   "to": "proj",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "pr",
+   "from": "proj",
+   "to": "rdb",
+   "hidden": true,
+   "label": "upsert"
+  },
+  {
+   "id": "qr",
+   "from": "qry",
+   "to": "rdb",
+   "hidden": true,
+   "label": "đọc"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Đọc nặng làm chậm cả ghi",
+    "en": "Heavy reads slow down writes"
+   },
+   "body": {
+    "vi": "Dashboard join 7 bảng trên cùng DB dùng để ghi đơn. Query đọc giữ tài nguyên và khoá, nên ghi đơn mới cũng chậm theo.",
+    "en": "The dashboard joins seven tables on the same database that takes order writes. The read queries hold resources and locks, so new orders slow down too."
+   },
+   "short": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "cw",
+     "show": true
+    },
+    {
+     "id": "qw",
+     "show": true
+    },
+    {
+     "id": "wdb",
+     "tone": "red",
+     "sub": "CPU 95%"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "SELECT … FROM orders JOIN customers JOIN lines JOIN products JOIN … GROUP BY …"
+    }
+   ],
+   "send": [
+    {
+     "link": "cw",
+     "label": "ghi",
+     "par": true
+    },
+    {
+     "link": "qw",
+     "label": "join"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "CQRS",
+    "en": "CQRS"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tách mô hình đọc khỏi mô hình ghi",
+    "en": "Separate the read model from the write model"
+   },
+   "body": {
+    "vi": "Ghi vẫn vào bảng chuẩn hoá. Mỗi thay đổi phát một event; một projector cập nhật bảng phẳng chỉ dành cho dashboard. Dashboard đọc bảng đó, không join gì nữa.",
+    "en": "Writes still go to normalised tables. Each change publishes an event, and a projector updates a flat table built only for the dashboard. The dashboard reads that table with no joins."
+   },
+   "short": {
+    "vi": "CQRS",
+    "en": "CQRS"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "qw",
+     "show": false
+    },
+    {
+     "id": "wdb",
+     "tone": "blue",
+     "sub": "chỉ lo ghi"
+    },
+    {
+     "id": "bus",
+     "show": true
+    },
+    {
+     "id": "proj",
+     "show": true
+    },
+    {
+     "id": "rdb",
+     "show": true,
+     "tone": "green"
+    },
+    {
+     "id": "wb",
+     "show": true
+    },
+    {
+     "id": "bp",
+     "show": true
+    },
+    {
+     "id": "pr",
+     "show": true
+    },
+    {
+     "id": "qr",
+     "show": true
+    }
+   ],
+   "send": [
+    {
+     "link": "cw",
+     "label": "ghi"
+    },
+    {
+     "link": "wb",
+     "label": "event"
+    },
+    {
+     "link": "bp",
+     "label": "event"
+    },
+    {
+     "link": "pr",
+     "label": "upsert"
+    },
+    {
+     "link": "qr",
+     "label": "đọc"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đánh đổi",
+    "en": "Trade-off"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Read model trễ vài giây",
+    "en": "The read model lags a few seconds"
+   },
+   "body": {
+    "vi": "Dashboard nhanh, nhưng chỉ nhất quán sau cùng: đơn vừa đặt có thể chưa hiện ngay. Event phải được gửi tin cậy (outbox) và projector phải idempotent.",
+    "en": "The dashboard is fast, but only eventually consistent: a new order may not show up instantly. Events must be published reliably (outbox), and the projector must be idempotent."
+   },
+   "short": {
+    "vi": "Đánh đổi",
+    "en": "Trade-off"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "rdb",
+     "sub": "trễ ~2 giây",
+     "tone": "yellow"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Chỉ dùng CQRS khi đọc và ghi khác nhau thật nhiều; với CRUD thường thì quá phức tạp.",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Event sourcing",
+    "en": "Event sourcing"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Lưu chuỗi sự kiện thay vì trạng thái cuối",
+    "en": "Store the event history instead of the final state"
+   },
+   "body": {
+    "vi": "Event sourcing lưu mọi event (`OrderPlaced`, `Paid`, `Cancelled`) làm nguồn sự thật; trạng thái hiện tại được dựng lại bằng cách phát lại event. Có audit đầy đủ, nhưng thay đổi schema event và dựng lại dữ liệu rất tốn công.",
+    "en": "Event sourcing stores every event (`OrderPlaced`, `Paid`, `Cancelled`) as the source of truth, and current state is rebuilt by replaying them. You get a full audit trail, but evolving event schemas and rebuilding data is hard work."
+   },
+   "short": {
+    "vi": "Event sourcing",
+    "en": "Event sourcing"
+   },
+   "set": [
+    {
+     "id": "wdb",
+     "label": "Event store",
+     "sub": "Placed → Paid → Shipped"
+    },
+    {
+     "id": "bus",
+     "sub": "append-only"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "state = events.stream().reduce(Order.empty(), Order::apply, (a, b) -> b);"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "CQRS không bắt buộc event sourcing; hai thứ hay đi cùng nhưng tách rời được.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

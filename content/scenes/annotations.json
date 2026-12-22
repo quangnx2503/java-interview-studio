@@ -1,0 +1,314 @@
+{
+ "id": "annotations",
+ "title": {
+  "vi": "Annotation chạy thế nào lúc runtime",
+  "en": "How an annotation works at runtime"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "ann",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "box",
+   "label": "@Audited",
+   "sub": "@Retention(?)",
+   "w": 210,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "m",
+   "at": [
+    30,
+    200
+   ],
+   "kind": "cell",
+   "label": "approve(id)",
+   "sub": "@Audited",
+   "w": 210,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "cls",
+   "at": [
+    350,
+    120
+   ],
+   "kind": "box",
+   "label": ".class file",
+   "sub": "",
+   "w": 210,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "spring",
+   "at": [
+    670,
+    40
+   ],
+   "kind": "box",
+   "label": "Spring AOP",
+   "sub": "tìm @Audited",
+   "w": 220,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "log",
+   "at": [
+    670,
+    200
+   ],
+   "kind": "cell",
+   "label": "Audit log",
+   "sub": "",
+   "w": 220,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "mc",
+   "from": "m",
+   "to": "cls",
+   "hidden": true,
+   "label": "compile"
+  },
+  {
+   "id": "cs",
+   "from": "cls",
+   "to": "spring",
+   "hidden": true,
+   "label": "đọc lúc chạy"
+  },
+  {
+   "id": "sl",
+   "from": "spring",
+   "to": "log",
+   "hidden": true,
+   "label": "ghi"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Khai báo",
+    "en": "Declare"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Annotation chỉ là metadata",
+    "en": "An annotation is only metadata"
+   },
+   "body": {
+    "vi": "Annotation tự nó không làm gì. Nó gắn thông tin lên class, method hay field; phải có code khác (compiler, framework) đọc và hành động.",
+    "en": "An annotation does nothing by itself. It attaches information to a class, method or field; other code (the compiler, a framework) must read it and act."
+   },
+   "short": {
+    "vi": "Metadata",
+    "en": "Metadata"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "m",
+     "tone": "blue"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Target(METHOD) @Retention(RUNTIME) public @interface Audited { String action(); }"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Retention",
+    "en": "Retention"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "SOURCE, CLASS hay RUNTIME",
+    "en": "SOURCE, CLASS or RUNTIME"
+   },
+   "body": {
+    "vi": "`SOURCE` mất sau compile (như `@Override`). `CLASS` nằm trong file .class nhưng không đọc được lúc chạy (mặc định). Chỉ `RUNTIME` mới đọc được bằng reflection.",
+    "en": "`SOURCE` is dropped after compiling (like `@Override`). `CLASS` stays in the .class file but is not readable at runtime (the default). Only `RUNTIME` can be read with reflection."
+   },
+   "short": {
+    "vi": "Retention",
+    "en": "Retention"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "mc",
+     "show": true
+    },
+    {
+     "id": "cls",
+     "sub": "RUNTIME → còn giữ",
+     "tone": "blue"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Mặc định là CLASS: lúc chạy không thấy!"
+    }
+   ],
+   "send": [
+    {
+     "link": "mc",
+     "label": ".class"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lúc chạy",
+    "en": "At runtime"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Spring đọc annotation và bọc proxy",
+    "en": "Spring reads it and wraps a proxy"
+   },
+   "body": {
+    "vi": "Một aspect `@Around(\"@annotation(audited)\")` khiến Spring tạo proxy cho bean. Mỗi lời gọi `approve` qua proxy sẽ chạy code ghi audit trước và sau method thật.",
+    "en": "An aspect with `@Around(\"@annotation(audited)\")` makes Spring proxy the bean. Every `approve` call through the proxy runs the audit code around the real method."
+   },
+   "short": {
+    "vi": "Proxy",
+    "en": "Proxy"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "cs",
+     "show": true
+    },
+    {
+     "id": "sl",
+     "show": true
+    },
+    {
+     "id": "spring",
+     "tone": "green",
+     "sub": "proxy + aspect"
+    },
+    {
+     "id": "log",
+     "tone": "green",
+     "sub": "APPROVE by user 7"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Around(\"@annotation(audited)\") Object log(ProceedingJoinPoint p, Audited audited)"
+    }
+   ],
+   "send": [
+    {
+     "link": "cs",
+     "label": "reflection"
+    },
+    {
+     "link": "sl",
+     "label": "audit"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Aspect không bao giờ chạy",
+    "en": "The aspect never runs"
+   },
+   "body": {
+    "vi": "Hai lý do hay gặp: annotation thiếu `@Retention(RUNTIME)` nên lúc chạy không còn; hoặc method được gọi nội bộ trong cùng class nên không đi qua proxy.",
+    "en": "Two common causes: the annotation lacks `@Retention(RUNTIME)`, so it is gone at runtime; or the method is called from inside the same class, so the call skips the proxy."
+   },
+   "short": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "ann",
+     "tone": "red",
+     "sub": "thiếu RUNTIME?"
+    },
+    {
+     "id": "spring",
+     "tone": "red",
+     "sub": "không thấy annotation"
+    },
+    {
+     "id": "log",
+     "tone": "red",
+     "sub": "trống"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Kiểm tra: Retention RUNTIME + gọi qua bean khác.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "id": "mongodb-vs-mysql",
+ "title": {
+  "vi": "MySQL hay MongoDB: theo cách truy cập",
+  "en": "MySQL or MongoDB: by access pattern"
+ },
+ "level": "Database",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "sql",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "db",
+   "label": "MySQL",
+   "sub": "bảng + JOIN + ACID",
+   "w": 220,
+   "h": 110,
+   "tone": "blue"
+  },
+  {
+   "id": "doc",
+   "at": [
+    670,
+    60
+   ],
+   "kind": "db",
+   "label": "MongoDB",
+   "sub": "document JSON",
+   "w": 220,
+   "h": 110,
+   "tone": "green"
+  },
+  {
+   "id": "data",
+   "at": [
+    330,
+    70
+   ],
+   "kind": "box",
+   "label": "",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "verdict",
+   "at": [
+    280,
+    230
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 360,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ds",
+   "from": "data",
+   "to": "sql",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "dd",
+   "from": "data",
+   "to": "doc",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Quan hệ",
+    "en": "Relational"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đơn hàng, tồn kho, thanh toán → MySQL",
+    "en": "Orders, stock, payments → MySQL"
+   },
+   "body": {
+    "vi": "Dữ liệu quan hệ chặt, cần transaction trên nhiều bảng (tồn, giữ hàng, biến động) và báo cáo bằng JOIN: DB quan hệ với ACID đầy đủ là lựa chọn an toàn.",
+    "en": "Strongly related data that needs transactions across tables (stock, reservations, movements) and JOIN-based reporting: a relational database with full ACID is the safe choice."
+   },
+   "short": {
+    "vi": "MySQL",
+    "en": "MySQL"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "data",
+     "label": "Đơn hàng + tồn kho",
+     "sub": "nhiều bảng, phải chính xác"
+    },
+    {
+     "id": "ds",
+     "show": true
+    },
+    {
+     "id": "sql",
+     "tone": "green"
+    },
+    {
+     "id": "verdict",
+     "show": true,
+     "label": "Transaction chặt → MySQL",
+     "tone": "blue"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "BEGIN; UPDATE stock …; INSERT INTO movement …; COMMIT;"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Linh hoạt",
+    "en": "Flexible"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Catalog nhiều hình dạng → document",
+    "en": "A catalog of many shapes → documents"
+   },
+   "body": {
+    "vi": "Sản phẩm mỗi loại một bộ thuộc tính, luôn đọc trọn một sản phẩm: document hợp hơn bảng 80 cột trống. Schema linh hoạt, sharding có sẵn.",
+    "en": "Each product type has its own attributes and is always read whole: a document fits better than an 80-column table that is mostly empty. Flexible schema, built-in sharding."
+   },
+   "short": {
+    "vi": "MongoDB",
+    "en": "MongoDB"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ds",
+     "show": false
+    },
+    {
+     "id": "sql",
+     "tone": "blue"
+    },
+    {
+     "id": "data",
+     "label": "Catalog sản phẩm",
+     "sub": "mỗi loại thuộc tính khác"
+    },
+    {
+     "id": "dd",
+     "show": true
+    },
+    {
+     "id": "doc",
+     "tone": "green"
+    },
+    {
+     "id": "verdict",
+     "label": "Hình dạng linh hoạt, đọc trọn → MongoDB",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "{ \"_id\": 1, \"type\": \"phone\", \"specs\": { \"ram\": \"8GB\", \"screen\": \"6.1\" } }"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Embed hay reference",
+    "en": "Embed or reference"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Nhúng thứ đọc cùng nhau và có giới hạn",
+    "en": "Embed what is read together and bounded"
+   },
+   "body": {
+    "vi": "Đơn hàng nhúng danh sách dòng hàng (luôn đọc cùng, số lượng có hạn), nhưng chỉ giữ `customerId` (khách hàng dùng chung, đổi riêng).",
+    "en": "An order embeds its lines (always read together, bounded in number), but keeps only a `customerId` (customers are shared and change separately)."
+   },
+   "short": {
+    "vi": "Embed",
+    "en": "Embed"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "data",
+     "label": "Order { lines: [...] }",
+     "sub": "customerId → reference"
+    },
+    {
+     "id": "verdict",
+     "label": "Embed khi có giới hạn · reference khi dùng chung",
+     "tone": "neutral"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "{ \"_id\": 9, \"customerId\": 42, \"lines\": [ { \"sku\": \"A\", \"qty\": 2 } ] }"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mảng nhúng tăng không giới hạn",
+    "en": "An embedded array that grows without limit"
+   },
+   "body": {
+    "vi": "Nhúng mọi bình luận vào bài viết: bài nổi tiếng chạm giới hạn 16 MB của document và mỗi lần cập nhật ghi lại cả khối lớn. Chuyển bình luận sang collection riêng với index `(postId, createdAt)`.",
+    "en": "Embedding every comment in its post: popular posts hit the 16 MB document limit, and each update rewrites a huge block. Move comments to their own collection indexed on `(postId, createdAt)`."
+   },
+   "short": {
+    "vi": "16 MB",
+    "en": "16 MB"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "data",
+     "label": "Post { comments: [50.000] }",
+     "sub": "gần 16 MB",
+     "tone": "red"
+    },
+    {
+     "id": "doc",
+     "tone": "red"
+    },
+    {
+     "id": "verdict",
+     "label": "Tách collection comments + index",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Thiết kế theo cách đọc ghi, không theo \"cái nào hiện đại hơn\".",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

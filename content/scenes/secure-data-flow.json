@@ -1,0 +1,346 @@
+{
+ "id": "secure-data-flow",
+ "title": {
+  "vi": "Bảo vệ dữ liệu qua từng lớp",
+  "en": "Protecting data at every layer"
+ },
+ "level": "Bảo mật",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "user",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "cell",
+   "label": "Người dùng",
+   "w": 160,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "gw",
+   "at": [
+    240,
+    120
+   ],
+   "kind": "box",
+   "label": "Gateway",
+   "sub": "",
+   "w": 170,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "app",
+   "at": [
+    460,
+    120
+   ],
+   "kind": "box",
+   "label": "Service",
+   "sub": "",
+   "w": 180,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "db",
+   "at": [
+    700,
+    110
+   ],
+   "kind": "db",
+   "label": "Database",
+   "sub": "",
+   "w": 190,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "logs",
+   "at": [
+    460,
+    250
+   ],
+   "kind": "cell",
+   "label": "Logs",
+   "sub": "",
+   "w": 180,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ug",
+   "from": "user",
+   "to": "gw",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ga",
+   "from": "gw",
+   "to": "app",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ad",
+   "from": "app",
+   "to": "db",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "al",
+   "from": "app",
+   "to": "logs",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Đường truyền",
+    "en": "In transit"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "HTTPS khắp nơi, xác thực ở cửa vào",
+    "en": "HTTPS everywhere, authenticate at the edge"
+   },
+   "body": {
+    "vi": "Mọi kết nối dùng TLS. Gateway kiểm tra token (JWT/OAuth2) và rate limit; service kiểm tra quyền theo role cho từng endpoint.",
+    "en": "Every connection uses TLS. The gateway validates the token (JWT/OAuth2) and rate limits; each service checks role permissions per endpoint."
+   },
+   "short": {
+    "vi": "TLS + auth",
+    "en": "TLS + auth"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ug",
+     "show": true,
+     "label": "TLS"
+    },
+    {
+     "id": "ga",
+     "show": true
+    },
+    {
+     "id": "gw",
+     "tone": "green",
+     "sub": "JWT · rate limit"
+    },
+    {
+     "id": "app",
+     "tone": "green",
+     "sub": "@PreAuthorize"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@PreAuthorize(\"hasRole('MANAGER')\")   POST /orders/{id}/approve"
+    }
+   ],
+   "send": [
+    {
+     "link": "ug",
+     "label": "Bearer …"
+    },
+    {
+     "link": "ga",
+     "label": "user 7"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tấn công",
+    "en": "Attack"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "SQL injection qua ô tìm kiếm",
+    "en": "SQL injection through a search box"
+   },
+   "body": {
+    "vi": "Code nối chuỗi đầu vào vào SQL. Kẻ tấn công nhập `' OR '1'='1` và đọc được toàn bộ bảng khách hàng.",
+    "en": "Code concatenates input into SQL. An attacker types `' OR '1'='1` and reads the whole customer table."
+   },
+   "short": {
+    "vi": "Injection",
+    "en": "Injection"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ad",
+     "show": true
+    },
+    {
+     "id": "app",
+     "tone": "red",
+     "sub": "nối chuỗi SQL"
+    },
+    {
+     "id": "db",
+     "tone": "red",
+     "sub": "trả về mọi dòng"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "\"SELECT * FROM customers WHERE name = '\" + q + \"'\"   // SAI"
+    }
+   ],
+   "send": [
+    {
+     "link": "ad",
+     "label": "' OR '1'='1"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Query có tham số và quyền tối thiểu",
+    "en": "Parameterised queries and least privilege"
+   },
+   "body": {
+    "vi": "Dùng tham số (`:name`) để đầu vào không bao giờ thành câu lệnh. User DB của app chỉ có quyền cần thiết, không phải quyền admin. Validate đầu vào như lớp phòng thủ thêm.",
+    "en": "Use parameters (`:name`) so input never becomes code. The app's database user has only the rights it needs, not admin. Validate input as an extra layer."
+   },
+   "short": {
+    "vi": "Tham số",
+    "en": "Parameters"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "app",
+     "tone": "green",
+     "sub": "query có tham số"
+    },
+    {
+     "id": "db",
+     "tone": "green",
+     "sub": "user app: chỉ CRUD"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Query(\"select c from Customer c where c.name = :name\")",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ad",
+     "label": ":name"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lưu trữ và log",
+    "en": "At rest and in logs"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mã hoá khi lưu, che dữ liệu trong log",
+    "en": "Encrypt at rest, mask data in logs"
+   },
+   "body": {
+    "vi": "Mật khẩu hash bằng bcrypt/argon2, dữ liệu nhạy cảm mã hoá ở đĩa hoặc theo cột. Log không bao giờ chứa mật khẩu, token, số thẻ đầy đủ; chỉ in 4 số cuối. Secret để trong secret manager.",
+    "en": "Hash passwords with bcrypt or argon2, and encrypt sensitive data on disk or per column. Logs never contain passwords, tokens or full card numbers; print only the last four digits. Keep secrets in a secret manager."
+   },
+   "short": {
+    "vi": "Lưu trữ, log",
+    "en": "Storage, logs"
+   },
+   "set": [
+    {
+     "id": "logs",
+     "show": true,
+     "tone": "green",
+     "sub": "account ****1234"
+    },
+    {
+     "id": "al",
+     "show": true
+    },
+    {
+     "id": "db",
+     "sub": "bcrypt · mã hoá cột"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "log.info(\"Paid order {} account ****{}\", id, last4(account));"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Mỗi lớp một lớp phòng thủ: TLS, auth, tham số, mã hoá, che log.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "al",
+     "label": "masked"
+    }
+   ]
+  }
+ ]
+}

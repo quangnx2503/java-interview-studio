@@ -545,3 +545,171 @@
 - **Problem:** An order is paid, but the shipping service fails to create the shipment, and the order sits in "paid" with nobody noticing.
 - **Cách xử lý:** Retry bước tạo vận đơn một cách idempotent theo order id, có backoff. Hết số lần retry thì đưa vào dead-letter queue và cảnh báo. Thêm job đối soát định kỳ tìm các đơn "đã thanh toán" quá X phút chưa có vận đơn.
 - **Solution:** Retry shipment creation idempotently by order id, with backoff. When retries run out, send it to a dead-letter queue and alert. Add a periodic reconciliation job that finds orders paid more than X minutes ago with no shipment.
+
+### api-tra-loi-500-ngay-sau-khi-deploy
+- **Tình huống:** 10 phút sau khi deploy, 30% request `POST /checkout` trả 500. Log ghi `NullPointerException` trong mapper mới, chỉ với các đơn tạo trước khi deploy.
+- **Problem:** Ten minutes after a deploy, 30% of `POST /checkout` requests return 500. The logs show a `NullPointerException` in the new mapper, only for orders created before the deploy.
+- **Cách xử lý:** Rollback ngay để chặn lỗi. Sau đó tái hiện bằng dữ liệu cũ: field mới là `null` với bản ghi cũ. Sửa mapper xử lý `null`, thêm test với dữ liệu cũ, và thêm canary tự rollback khi tỷ lệ lỗi vượt ngưỡng.
+- **Solution:** Roll back right away to stop the errors. Then reproduce with old data: the new field is `null` on old rows. Fix the mapper to handle `null`, add a test with old data, and add a canary that rolls back automatically when the error rate crosses a threshold.
+
+### api-ngay-cang-cham-dan
+- **Tình huống:** API danh sách sản phẩm sáng thứ Hai mất 80 ms, tới thứ Sáu mất 2 giây, restart xong lại nhanh. Biểu đồ heap sau GC tăng đều mỗi ngày.
+- **Problem:** The product list API takes 80 ms on Monday morning and 2 seconds by Friday, and a restart makes it fast again. Heap after GC rises steadily every day.
+- **Cách xử lý:** Lấy heap dump: một `static Map` dùng làm cache theo bộ lọc tìm kiếm chiếm 70% heap và không bao giờ xoá. Thay bằng Caffeine có `maximumSize` và `expireAfterWrite`, thêm metric kích thước cache.
+- **Solution:** Take a heap dump: a `static Map` used as a cache keyed by search filters holds 70% of the heap and is never cleared. Replace it with Caffeine using `maximumSize` and `expireAfterWrite`, and add a cache-size metric.
+
+### do-tre-cao-nhung-cpu-van-thap
+- **Tình huống:** p99 của API đặt hàng tăng từ 300 ms lên 8 giây, CPU chỉ 15%. Trace cho thấy khoảng trống 7 giây trước span `INSERT`.
+- **Problem:** The order API's p99 jumps from 300 ms to 8 seconds with CPU at only 15%. Traces show a 7-second gap before the `INSERT` span.
+- **Cách xử lý:** Khoảng trống là thời gian chờ lấy connection: Hikari `pending` = 40. Thread dump cho thấy các thread giữ connection đang chờ API gửi email trong `@Transactional`. Đưa việc gửi email ra sau commit (event sau transaction) và đặt timeout cho nó.
+- **Solution:** The gap is time spent waiting for a connection: Hikari `pending` is 40. A thread dump shows the threads holding connections waiting on an email API inside `@Transactional`. Move the email after commit (an after-transaction event) and give it a timeout.
+
+### cpu-len-100
+- **Tình huống:** Một instance lên 100% CPU vài phút mỗi khi có người dùng nhập một chuỗi rất dài vào ô tìm kiếm.
+- **Problem:** An instance hits 100% CPU for minutes whenever someone types a very long string into the search box.
+- **Cách xử lý:** `top -H` và thread dump chỉ ra thread nóng đang ở `Pattern.matcher` với regex `(\w+\s?)+$`. Đó là backtracking theo cấp số mũ. Viết lại regex không lồng lượng từ, giới hạn độ dài đầu vào ở validation, thêm test với chuỗi dài.
+- **Solution:** `top -H` and a thread dump point to a hot thread inside `Pattern.matcher` with the regex `(\w+\s?)+$`. That is exponential backtracking. Rewrite the regex without nested quantifiers, cap input length in validation, and add a test with a long string.
+
+### outofmemoryerror-va-ro-ri-bo-nho
+- **Tình huống:** Job xuất báo cáo cuối tháng làm service sập với `OutOfMemoryError: Java heap space`; ngày thường vẫn ổn.
+- **Problem:** The month-end report export crashes the service with `OutOfMemoryError: Java heap space`; normal days are fine.
+- **Cách xử lý:** Heap dump cho thấy một `ArrayList` chứa 2 triệu entity. Đổi sang đọc theo lô bằng keyset pagination (hoặc stream có fetch size), ghi từng lô ra file và `clear()` persistence context sau mỗi lô.
+- **Solution:** The heap dump shows an `ArrayList` holding 2 million entities. Switch to reading in batches with keyset pagination (or a streaming query with a fetch size), write each batch to the file, and `clear()` the persistence context after each batch.
+
+### het-connection-trong-pool-database
+- **Tình huống:** Giờ cao điểm, log đầy `Connection is not available, request timed out after 30000ms`; database CPU chỉ 20%.
+- **Problem:** At peak time the logs fill with `Connection is not available, request timed out after 30000ms`; database CPU is only 20%.
+- **Cách xử lý:** Bật `leakDetectionThreshold`: stack trace chỉ tới method `@Transactional` gọi API thanh toán mất 5–10 giây. Tách lời gọi thanh toán ra ngoài transaction, đặt timeout 3 giây, và tắt `open-in-view`.
+- **Solution:** Turn on `leakDetectionThreshold`: the stack trace points to a `@Transactional` method calling a payment API that takes 5–10 seconds. Move the payment call outside the transaction, give it a 3-second timeout, and turn off `open-in-view`.
+
+### query-cham-va-database-len-100-cpu
+- **Tình huống:** Sau khi ra mắt bộ lọc "đơn theo trạng thái", database lên 100% CPU và mọi API đều chậm.
+- **Problem:** After launching an "orders by status" filter, the database hits 100% CPU and every API slows down.
+- **Cách xử lý:** `performance_schema` cho thấy query `WHERE status = ? ORDER BY created_at DESC LIMIT 20` quét cả bảng 8 triệu dòng. Tạm tắt bộ lọc bằng feature flag, thêm index `(status, created_at)` trực tuyến, `EXPLAIN` lại thấy chỉ đọc 20 dòng, rồi bật lại.
+- **Solution:** `performance_schema` shows `WHERE status = ? ORDER BY created_at DESC LIMIT 20` scanning the whole 8-million-row table. Turn the filter off with a feature flag, add an `(status, created_at)` index online, confirm with `EXPLAIN` that it reads 20 rows, and turn it back on.
+
+### hang-doi-bi-don-consumer-cham-message-vao-dlq
+- **Tình huống:** Hàng đợi gửi thông báo dồn 200.000 message, và DLQ có 3.000 message từ sáng mà không ai để ý.
+- **Problem:** The notification queue backs up to 200,000 messages, and the DLQ has collected 3,000 since morning without anyone noticing.
+- **Cách xử lý:** Đọc mẫu DLQ: tất cả là số điện thoại sai định dạng, lỗi vĩnh viễn. Sửa consumer ghi nhận và bỏ qua lỗi dữ liệu thay vì ném exception; hàng đợi chính tan dần. Thêm cảnh báo theo tuổi message cũ nhất và theo số message trong DLQ.
+- **Solution:** Sample the DLQ: every message has a malformed phone number, a permanent error. Change the consumer to record and skip data errors instead of throwing; the main queue drains. Add alerts on the oldest message age and on DLQ size.
+
+### retry-storm-va-loi-day-chuyen
+- **Tình huống:** Service tồn kho chậm vài giây; gateway, service đơn hàng và client đều retry 3 lần, và cả hệ thống sập trong 5 phút.
+- **Problem:** The stock service slows down by a few seconds; the gateway, the order service and the client each retry 3 times, and the whole system is down within 5 minutes.
+- **Cách xử lý:** Chỉ retry ở một tầng (service đơn hàng), tối đa 2 lần với backoff + jitter. Thêm circuit breaker cho lời gọi tồn kho và bulkhead 20 lời gọi đồng thời. Timeout trong ngắn hơn timeout ngoài.
+- **Solution:** Retry in one layer only (the order service), at most twice with backoff and jitter. Add a circuit breaker on the stock call and a bulkhead of 20 concurrent calls. Inner timeouts are shorter than outer ones.
+
+### mot-nguoi-dung-thay-du-lieu-sai-hoac-cua-nguoi-khac
+- **Tình huống:** Khi đông người, thỉnh thoảng một khách mở "đơn của tôi" lại thấy đơn của khách khác.
+- **Problem:** Under load, a customer occasionally opens "my orders" and sees someone else's orders.
+- **Cách xử lý:** Báo sự cố bảo mật và tắt cache ngay. Nguyên nhân: `@Cacheable("myOrders")` không có key nên mọi người dùng chung một entry. Thêm `key = "#userId"`, viết test đăng nhập hai người dùng song song, và rà soát mọi cache theo user.
+- **Solution:** Report a security incident and disable the cache right away. Cause: `@Cacheable("myOrders")` has no key, so every user shares one entry. Add `key = "#userId"`, write a test with two users logged in concurrently, and review every per-user cache.
+
+### api-ben-thu-ba-thinh-thoang-timeout
+- **Tình huống:** 2% lời gọi tạo vận đơn sang hãng vận chuyển bị timeout, và một số đơn bị tạo vận đơn hai lần sau khi retry.
+- **Problem:** 2% of shipment-creation calls to the carrier time out, and some orders get two shipments after a retry.
+- **Cách xử lý:** Gửi mã đơn của mình làm mã tham chiếu duy nhất. Khi timeout, tra trạng thái theo mã đó trước khi tạo lại. Đặt timeout theo p99 thực tế, thêm circuit breaker, và job đối soát hằng giờ cho các đơn chưa có vận đơn.
+- **Solution:** Send our order code as a unique reference. On a timeout, query the status by that reference before creating again. Set the timeout from the real p99, add a circuit breaker, and run an hourly reconciliation job for orders with no shipment.
+
+### viet-postmortem-va-phong-ngua-lap-lai
+- **Tình huống:** Cùng một lỗi hết connection xảy ra lần thứ ba trong quý, lần nào cũng xử lý bằng restart.
+- **Problem:** The same connection-pool outage happens for the third time this quarter, and each time it's handled with a restart.
+- **Cách xử lý:** Viết postmortem không đổ lỗi gom cả ba lần: dòng thời gian, nguyên nhân gốc (HTTP trong transaction), vì sao cảnh báo chậm. Việc cần làm có người phụ trách: sửa code, cảnh báo Hikari `pending`, runbook, và quy tắc review "không gọi ngoài trong transaction".
+- **Solution:** Write one blameless postmortem covering all three: timeline, root cause (HTTP inside a transaction), and why alerting was late. Action items with owners: fix the code, alert on Hikari `pending`, write a runbook, and add a review rule "no remote calls inside transactions".
+
+### modular-monolith-hay-microservices
+- **Tình huống:** Đội 5 người muốn tách ứng dụng bán hàng mới thành 12 microservices ngay từ đầu "để sau này dễ scale".
+- **Problem:** A five-person team wants to split a new sales app into 12 microservices from day one "so it's easy to scale later".
+- **Cách xử lý:** Đề xuất modular monolith: 4 module theo nghiệp vụ, mỗi module có package công khai nhỏ và schema riêng, ranh giới kiểm tra bằng ArchUnit. Ghi rõ tiêu chí tách sau này: module cần scale riêng, hoặc có đội riêng phụ trách.
+- **Solution:** Propose a modular monolith: four business modules, each with a small public package and its own schema, boundaries checked with ArchUnit. Write down the criteria for splitting later: a module needs its own scaling, or gets its own team.
+
+### chia-ranh-gioi-service-the-nao
+- **Tình huống:** Hệ thống có "customer-service", "order-service" và "order-item-service"; mỗi lần thêm một field cho đơn hàng phải sửa và deploy cả ba.
+- **Problem:** A system has a customer service, an order service and an order-item service; every new order field means changing and deploying all three.
+- **Cách xử lý:** Gộp order và order-item thành một service đơn hàng sở hữu cả aggregate `Order`. Customer service chỉ cung cấp thông tin khách qua API; đơn hàng lưu bản sao các field cần như tên và địa chỉ giao hàng tại thời điểm đặt.
+- **Solution:** Merge order and order-item into one order service that owns the whole `Order` aggregate. The customer service only provides customer data through its API; orders keep a copy of the fields they need, like name and shipping address at order time.
+
+### strangler-fig-tach-dan-he-thong-cu
+- **Tình huống:** Một hệ thống cũ 10 năm tuổi cần chuyển sang nền tảng mới, nhưng không thể dừng bán hàng.
+- **Problem:** A ten-year-old system has to move to a new platform, but sales can't stop.
+- **Cách xử lý:** Đặt gateway phía trước, tách chức năng tra cứu đơn trước (chỉ đọc, ít rủi ro), chạy shadow so sánh kết quả một tuần, chuyển 10% rồi 100% traffic. Lặp lại với từng chức năng; xoá code cũ sau mỗi lần chuyển xong.
+- **Solution:** Put a gateway in front, move order lookup first (read-only, low risk), run it in shadow for a week comparing results, then switch 10% and then 100% of traffic. Repeat per function, deleting the old code after each move.
+
+### database-per-service-va-database-dung-chung
+- **Tình huống:** Service báo cáo đọc thẳng bảng `orders` của service đơn hàng; đội đơn hàng đổi tên một cột và báo cáo cuối ngày bị hỏng.
+- **Problem:** The reporting service reads the order service's `orders` table directly; the order team renames a column and the end-of-day report breaks.
+- **Cách xử lý:** Service đơn hàng phát event `OrderPlaced` và `OrderUpdated` có version. Báo cáo dựng bảng riêng từ event, không đọc database của service khác nữa. Thu hồi quyền đọc chéo ở tầng database.
+- **Solution:** The order service publishes versioned `OrderPlaced` and `OrderUpdated` events. Reporting builds its own tables from them and no longer reads another service's database. Revoke the cross-service read grants at the database level.
+
+### bounded-context-va-ubiquitous-language
+- **Tình huống:** Class `Product` có 70 field phục vụ catalog, kho và giao hàng; mỗi đội sửa một ít và thường làm hỏng phần của đội khác.
+- **Problem:** A `Product` class has 70 fields serving the catalog, the warehouse and shipping; each team edits a bit and often breaks another team's part.
+- **Cách xử lý:** Tách ba mô hình theo context: `CatalogItem` (mô tả, ảnh, giá), `StockItem` (mã hàng, vị trí, số lượng), `ShippableItem` (kích thước, cân nặng). Liên kết bằng mã hàng và đồng bộ qua event.
+- **Solution:** Split into three models by context: `CatalogItem` (description, images, price), `StockItem` (SKU, location, quantity) and `ShippableItem` (dimensions, weight). Link them by SKU and sync through events.
+
+### aggregate-entity-va-value-object
+- **Tình huống:** Tổng tiền đơn hàng thỉnh thoảng không khớp với các dòng hàng vì nhiều service khác nhau tự thêm và sửa dòng.
+- **Problem:** An order's total sometimes doesn't match its lines because several services add and edit lines on their own.
+- **Cách xử lý:** Biến `Order` thành aggregate root: chỉ có `addLine`, `removeLine`, `changeQty` trên `Order` mới được sửa dòng, và tổng được tính lại bên trong. Bỏ repository riêng cho `OrderLine`. Dùng `Money` làm value object.
+- **Solution:** Make `Order` the aggregate root: only `addLine`, `removeLine` and `changeQty` on `Order` may change lines, and the total is recalculated inside. Remove the separate `OrderLine` repository. Use `Money` as a value object.
+
+### hexagonal-architecture-trong-spring
+- **Tình huống:** Logic tính phí ship gọi thẳng `RestTemplate` và `JpaRepository`; muốn test một quy tắc phải dựng cả Spring context và database.
+- **Problem:** Shipping-fee logic calls `RestTemplate` and a `JpaRepository` directly; testing one rule means starting the whole Spring context and a database.
+- **Cách xử lý:** Tạo port `CarrierRates` và `ShipmentRepository` trong tầng application; adapter HTTP và JPA cài chúng. Use case test với bản giả trong bộ nhớ chạy trong mili giây; adapter có integration test riêng.
+- **Solution:** Create `CarrierRates` and `ShipmentRepository` ports in the application layer, implemented by HTTP and JPA adapters. Use-case tests run in milliseconds with in-memory fakes; adapters get their own integration tests.
+
+### layered-hay-hexagonal
+- **Tình huống:** Đội tranh luận nên áp hexagonal cho toàn bộ 20 module, kể cả các module chỉ là CRUD danh mục.
+- **Problem:** The team debates applying hexagonal to all 20 modules, including ones that are just CRUD for lookup lists.
+- **Cách xử lý:** Đặt tiêu chí: module có quy tắc nghiệp vụ phức tạp hoặc nhiều tích hợp thì dùng hexagonal; module CRUD dùng layered đơn giản với DTO. Ghi quyết định vào ADR để mọi người theo cùng một cách.
+- **Solution:** Set criteria: modules with complex rules or many integrations go hexagonal; CRUD modules stay simply layered with DTOs. Record the decision in an ADR so everyone follows the same approach.
+
+### event-va-command-khac-gi-nhau
+- **Tình huống:** Service đơn hàng phát "event" `SendInvoiceEmail` và chờ service email trả lời trước khi hoàn tất đơn.
+- **Problem:** The order service publishes an "event" called `SendInvoiceEmail` and waits for the email service to reply before completing the order.
+- **Cách xử lý:** Đó là command trá hình. Đổi thành event thật `OrderCompleted` mà service đơn hàng phát xong là xong; service email tự nghe và gửi hoá đơn. Đơn hàng không còn phụ thuộc vào việc gửi email.
+- **Solution:** That's a disguised command. Replace it with a real `OrderCompleted` event that the order service publishes and forgets; the email service listens and sends the invoice. Orders no longer depend on email.
+
+### choreography-hay-orchestration
+- **Tình huống:** Luồng đặt hàng có 6 bước nối nhau bằng event; khách hỏi "đơn của tôi đang ở đâu" và không ai trả lời được.
+- **Problem:** An order flow has six steps chained by events; a customer asks where their order is, and nobody can tell.
+- **Cách xử lý:** Chuyển sang orchestration: một state machine trong service đơn hàng gửi command từng bước, lưu trạng thái và thời điểm mỗi bước, và chạy bước bù trừ khi thất bại. Màn hình hỗ trợ đọc thẳng trạng thái đó.
+- **Solution:** Move to orchestration: a state machine in the order service sends a command for each step, stores each step's state and time, and runs compensations on failure. The support screen reads that state directly.
+
+### thay-doi-schema-cua-event
+- **Tình huống:** Producer đổi field `amount` từ số sang object `{value, currency}`; ba consumer bắt đầu lỗi deserialize và message dồn vào DLQ.
+- **Problem:** The producer changes `amount` from a number to an object `{value, currency}`; three consumers start failing to deserialise and messages pile up in the DLQ.
+- **Cách xử lý:** Rollback producer. Phát lại theo cách tương thích: giữ `amount` cũ, thêm field mới `money`. Consumer chuyển dần sang field mới; sau đó mới bỏ field cũ trong phiên bản mới. Thêm kiểm tra tương thích schema vào CI.
+- **Solution:** Roll back the producer. Republish compatibly: keep the old `amount` and add a new `money` field. Consumers move to the new field over time, and only then is the old one dropped in a new version. Add a schema compatibility check to CI.
+
+### eventual-consistency-o-ui-va-api
+- **Tình huống:** Khách đặt hàng xong mở "đơn của tôi" nhưng không thấy đơn vừa đặt, nên đặt lại lần nữa.
+- **Problem:** A customer places an order, opens "my orders", doesn't see it, and orders again.
+- **Cách xử lý:** Trang xác nhận dùng dữ liệu trong response và chuyển tới trang chi tiết đơn đọc từ service đơn hàng (nguồn chính). Danh sách hiển thị đơn mới ở trạng thái "đang xử lý" từ dữ liệu phía client cho tới khi read model bắt kịp. Thêm idempotency key cho nút đặt hàng.
+- **Solution:** The confirmation page uses the response data and links to an order detail page read from the order service, the source of truth. The list shows the new order as "processing" from client-side data until the read model catches up. Add an idempotency key to the order button.
+
+### khung-tra-loi-cau-system-design
+- **Tình huống:** Được hỏi "thiết kế hệ thống đặt vé xem phim", ứng viên vẽ ngay Kafka và 8 microservices mà chưa hỏi gì.
+- **Problem:** Asked to design a cinema ticket booking system, a candidate immediately draws Kafka and eight microservices without asking anything.
+- **Cách xử lý:** Dừng lại hỏi yêu cầu: bao nhiêu rạp, ghế có chọn chỗ không, giữ ghế bao lâu, cao điểm bao nhiêu người. Ước lượng QPS, rồi mới chọn thiết kế; điểm khó thật là giữ ghế không trùng, giải bằng khoá có thời hạn trên từng ghế.
+- **Solution:** Stop and ask: how many cinemas, are seats assigned, how long is a seat held, what's the peak load. Estimate QPS, then design; the real hard part is holding seats without double booking, solved with an expiring lock per seat.
+
+### system-design-he-thong-dat-hang-va-thanh-toan
+- **Tình huống:** Cổng thanh toán báo thành công nhưng service đơn hàng bị timeout khi nhận kết quả; khách bị trừ tiền mà đơn vẫn "chờ thanh toán".
+- **Problem:** The payment provider reports success, but the order service times out receiving the result; the customer is charged while the order still says "awaiting payment".
+- **Cách xử lý:** Nhận webhook của cổng thanh toán và xử lý idempotent theo mã thanh toán; job đối soát mỗi 10 phút tra trạng thái các đơn chờ quá lâu với cổng thanh toán và cập nhật. Không bao giờ chỉ dựa vào một kênh nhận kết quả.
+- **Solution:** Accept the provider's webhook and process it idempotently by payment reference; a reconciliation job every 10 minutes checks long-pending orders with the provider and updates them. Never rely on a single channel for the result.
+
+### system-design-notification-service
+- **Tình huống:** Một chiến dịch email gửi 2 triệu thư làm mã OTP đăng nhập tới chậm 20 phút.
+- **Problem:** An email campaign of two million messages delays login OTP codes by 20 minutes.
+- **Cách xử lý:** Tách hàng đợi theo mức ưu tiên: OTP và thông báo giao dịch có hàng đợi và worker riêng; chiến dịch chạy ở luồng ưu tiên thấp, điều tiết theo giới hạn của nhà cung cấp.
+- **Solution:** Separate queues by priority: OTP and transactional messages get their own queue and workers, while campaigns run in a low-priority pipeline throttled to the provider's limits.
+
+### system-design-url-shortener
+- **Tình huống:** Một link ngắn được chia sẻ rộng rãi nhận 50.000 lượt mỗi giây và database chính quá tải.
+- **Problem:** A widely shared short link gets 50,000 hits per second and the main database is overloaded.
+- **Cách xử lý:** Đặt cache Redis và CDN trước đường chuyển hướng; link nóng gần như không bao giờ chạm database. Thống kê click ghi qua hàng đợi theo lô thay vì cập nhật bộ đếm trong database cho mỗi lượt.
+- **Solution:** Put Redis and a CDN in front of the redirect path, so hot links almost never hit the database. Write click analytics through a queue in batches instead of updating a database counter on every hit.

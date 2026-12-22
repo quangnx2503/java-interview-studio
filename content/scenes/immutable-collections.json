@@ -1,0 +1,336 @@
+{
+ "id": "immutable-collections",
+ "title": {
+  "vi": "List.of, Arrays.asList và unmodifiableList",
+  "en": "List.of, Arrays.asList and unmodifiableList"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "orig",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "box",
+   "label": "items",
+   "sub": "ArrayList [A, B]",
+   "w": 220,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "view",
+   "at": [
+    360,
+    40
+   ],
+   "kind": "box",
+   "label": "unmodifiableList",
+   "sub": "view chỉ đọc",
+   "w": 240,
+   "h": 80,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "copy",
+   "at": [
+    360,
+    150
+   ],
+   "kind": "box",
+   "label": "List.copyOf",
+   "sub": "bản sao bất biến",
+   "w": 240,
+   "h": 80,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "aslist",
+   "at": [
+    360,
+    255
+   ],
+   "kind": "box",
+   "label": "Arrays.asList",
+   "sub": "cố định kích thước",
+   "w": 240,
+   "h": 70,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "caller",
+   "at": [
+    690,
+    130
+   ],
+   "kind": "cell",
+   "label": "Bên gọi",
+   "sub": "",
+   "w": 200,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "ov",
+   "from": "orig",
+   "to": "view",
+   "hidden": true,
+   "label": "nhìn vào"
+  },
+  {
+   "id": "oc",
+   "from": "orig",
+   "to": "copy",
+   "hidden": true,
+   "label": "chép"
+  },
+  {
+   "id": "vc",
+   "from": "view",
+   "to": "caller",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "cc",
+   "from": "copy",
+   "to": "caller",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "View",
+    "en": "View"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "unmodifiableList chỉ là cửa sổ nhìn vào list gốc",
+    "en": "unmodifiableList is only a window onto the original"
+   },
+   "body": {
+    "vi": "`Collections.unmodifiableList(items)` chặn bên gọi sửa, nhưng nó không chép dữ liệu: nó vẫn nhìn vào list gốc.",
+    "en": "`Collections.unmodifiableList(items)` stops the caller from modifying, but it copies nothing: it still looks at the original list."
+   },
+   "short": {
+    "vi": "View",
+    "en": "View"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "view",
+     "show": true
+    },
+    {
+     "id": "ov",
+     "show": true
+    },
+    {
+     "id": "vc",
+     "show": true
+    },
+    {
+     "id": "caller",
+     "sub": "thấy [A, B]"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "return Collections.unmodifiableList(items);"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "List gốc đổi thì view đổi theo",
+    "en": "Change the original and the view changes"
+   },
+   "body": {
+    "vi": "Code bên trong vẫn `items.add(\"C\")`, và bên gọi bỗng thấy `[A, B, C]`. \"Chỉ đọc\" không có nghĩa là \"bất biến\".",
+    "en": "Code inside still calls `items.add(\"C\")`, and the caller suddenly sees `[A, B, C]`. Read-only is not the same as immutable."
+   },
+   "short": {
+    "vi": "View đổi theo",
+    "en": "View changes"
+   },
+   "set": [
+    {
+     "id": "orig",
+     "sub": "ArrayList [A, B, C]",
+     "tone": "orange"
+    },
+    {
+     "id": "view",
+     "tone": "red",
+     "sub": "giờ là [A, B, C]",
+     "delay": 600
+    },
+    {
+     "id": "caller",
+     "tone": "red",
+     "sub": "thấy [A, B, C] ?",
+     "delay": 600
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "items.add(\"C\");   // bên gọi cũng thấy C"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Không bảo vệ được trạng thái bên trong.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "List.copyOf: bản sao độc lập, bất biến",
+    "en": "List.copyOf: an independent immutable copy"
+   },
+   "body": {
+    "vi": "`List.copyOf(items)` chép dữ liệu ra một list bất biến. List gốc đổi gì thì bản sao vẫn giữ nguyên; an toàn để chia sẻ giữa các thread.",
+    "en": "`List.copyOf(items)` copies the data into an immutable list. Whatever happens to the original, the copy stays the same, and it is safe to share across threads."
+   },
+   "short": {
+    "vi": "copyOf",
+    "en": "copyOf"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "view",
+     "show": false
+    },
+    {
+     "id": "ov",
+     "show": false
+    },
+    {
+     "id": "vc",
+     "show": false
+    },
+    {
+     "id": "copy",
+     "show": true,
+     "tone": "green",
+     "sub": "[A, B] bất biến"
+    },
+    {
+     "id": "oc",
+     "show": true
+    },
+    {
+     "id": "cc",
+     "show": true
+    },
+    {
+     "id": "caller",
+     "tone": "green",
+     "sub": "luôn thấy [A, B]"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "return List.copyOf(items);",
+     "tone": "green"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Các biến thể",
+    "en": "Variants"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Arrays.asList và List.of khác gì",
+    "en": "How Arrays.asList and List.of differ"
+   },
+   "body": {
+    "vi": "`Arrays.asList` dựa trên mảng: `set` được và ghi thẳng vào mảng, nhưng `add`/`remove` ném `UnsupportedOperationException`. `List.of` bất biến hoàn toàn và không nhận `null`.",
+    "en": "`Arrays.asList` is backed by the array: `set` works and writes through, but `add`/`remove` throw `UnsupportedOperationException`. `List.of` is fully immutable and rejects `null`."
+   },
+   "short": {
+    "vi": "asList, of",
+    "en": "asList, of"
+   },
+   "set": [
+    {
+     "id": "aslist",
+     "show": true,
+     "tone": "yellow",
+     "sub": "set ✓  add ✗"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Arrays.asList(a).add(x)  → UnsupportedOperationException     List.of(null) → NullPointerException"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Trả về từ API: List.copyOf / List.of. Không trả list nội bộ.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

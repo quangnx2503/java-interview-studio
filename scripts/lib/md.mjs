@@ -8,7 +8,7 @@ export function inline(text) {
     .replace(/\\([_*\[\]()#|])/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => (u.startsWith('#') ? t : `<a href="${u}" rel="noopener">${t}</a>`));
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => (u.startsWith('#/') ? `<a href="${u}">${t}</a>` : u.startsWith('#') ? t : `<a href="${u}" rel="noopener">${t}</a>`));
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
 }
 

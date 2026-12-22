@@ -1,0 +1,307 @@
+{
+ "id": "bean-validation",
+ "title": {
+  "vi": "Bean Validation ở cửa vào API",
+  "en": "Bean Validation at the API entry"
+ },
+ "level": "Spring",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "cell",
+   "label": "Client",
+   "sub": "POST /orders",
+   "w": 170,
+   "h": 60,
+   "tone": "neutral"
+  },
+  {
+   "id": "ctl",
+   "at": [
+    290,
+    110
+   ],
+   "kind": "box",
+   "label": "Controller",
+   "sub": "@Valid CreateOrder",
+   "w": 230,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "svc",
+   "at": [
+    640,
+    110
+   ],
+   "kind": "box",
+   "label": "Service",
+   "sub": "",
+   "w": 230,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "err",
+   "at": [
+    290,
+    240
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 330,
+   "h": 40,
+   "tone": "red",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "cc",
+   "from": "client",
+   "to": "ctl",
+   "hidden": true,
+   "label": "JSON"
+  },
+  {
+   "id": "cs",
+   "from": "ctl",
+   "to": "svc",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Khai báo",
+    "en": "Declare"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Đặt ràng buộc ngay trên DTO",
+    "en": "Put the constraints on the DTO"
+   },
+   "body": {
+    "vi": "Annotation như `@NotNull`, `@NotEmpty`, `@Positive`, `@Email` mô tả dữ liệu hợp lệ. `@Valid` trên tham số controller kích hoạt kiểm tra trước khi vào service.",
+    "en": "Annotations like `@NotNull`, `@NotEmpty`, `@Positive` and `@Email` describe valid data. `@Valid` on the controller parameter runs the checks before the service is called."
+   },
+   "short": {
+    "vi": "Khai báo",
+    "en": "Declare"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "cc",
+     "show": true
+    },
+    {
+     "id": "cs",
+     "show": true
+    },
+    {
+     "id": "svc",
+     "tone": "green",
+     "sub": "chỉ nhận dữ liệu hợp lệ"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "record CreateOrder(@NotNull Long customerId, @NotEmpty List<Line> lines) {}"
+    }
+   ],
+   "send": [
+    {
+     "link": "cc",
+     "label": "{…}"
+    },
+    {
+     "link": "cs",
+     "label": "ok"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Dòng hàng bên trong không được kiểm tra",
+    "en": "The nested lines are not checked"
+   },
+   "body": {
+    "vi": "`@Valid` không tự đi sâu vào phần tử của list. Dòng hàng có `qty = -5` vẫn lọt qua controller và làm sai tồn kho.",
+    "en": "`@Valid` does not cascade into list elements by itself. A line with `qty = -5` slips through the controller and corrupts the stock."
+   },
+   "short": {
+    "vi": "Không đi sâu",
+    "en": "No cascade"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "client",
+     "sub": "qty = -5"
+    },
+    {
+     "id": "ctl",
+     "tone": "red",
+     "sub": "cho qua ?!"
+    },
+    {
+     "id": "svc",
+     "tone": "red",
+     "sub": "tồn kho sai"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "record Line(String sku, int qty) {}   // không có ràng buộc"
+    }
+   ],
+   "send": [
+    {
+     "link": "cc",
+     "label": "qty -5"
+    },
+    {
+     "link": "cs",
+     "label": "qty -5"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "@Valid trên phần tử và ràng buộc trên field",
+    "en": "@Valid on elements and constraints on fields"
+   },
+   "body": {
+    "vi": "Viết `List<@Valid Line>` và `@Positive int qty`. Giờ request bị từ chối với 400 và thông báo chỉ rõ field nào sai.",
+    "en": "Write `List<@Valid Line>` and `@Positive int qty`. Now the request is rejected with 400 and a message naming the bad field."
+   },
+   "short": {
+    "vi": "Sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "ctl",
+     "tone": "green",
+     "sub": "chặn ở cửa vào"
+    },
+    {
+     "id": "svc",
+     "tone": "neutral",
+     "sub": "không bị gọi"
+    },
+    {
+     "id": "err",
+     "show": true,
+     "label": "400 · lines[0].qty phải > 0"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@NotEmpty List<@Valid Line> lines;   record Line(@NotBlank String sku, @Positive int qty) {}",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "cc",
+     "label": "qty -5"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Trả lỗi",
+    "en": "Errors"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Trả lỗi validation gọn gàng",
+    "en": "Return validation errors cleanly"
+   },
+   "body": {
+    "vi": "Bắt `MethodArgumentNotValidException` trong `@RestControllerAdvice` và trả danh sách field lỗi. Validation ở server là bắt buộc; kiểm tra phía client chỉ để trải nghiệm tốt hơn.",
+    "en": "Catch `MethodArgumentNotValidException` in a `@RestControllerAdvice` and return the list of bad fields. Server-side validation is mandatory; client checks are only for a nicer experience."
+   },
+   "short": {
+    "vi": "Trả lỗi",
+    "en": "Errors"
+   },
+   "set": [
+    {
+     "id": "err",
+     "label": "{code: VALIDATION, lines[0].qty: > 0}",
+     "tone": "yellow"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@ExceptionHandler(MethodArgumentNotValidException.class) ResponseEntity<ApiError> invalid(…)"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Quy tắc nghiệp vụ phức tạp (đủ tồn kho) vẫn kiểm tra ở service.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

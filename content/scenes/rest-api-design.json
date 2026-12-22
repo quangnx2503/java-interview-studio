@@ -1,0 +1,366 @@
+{
+ "id": "rest-api-design",
+ "title": {
+  "vi": "Thiết kế REST API và idempotency key",
+  "en": "REST API design and idempotency keys"
+ },
+ "level": "API",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "app",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "cell",
+   "label": "Mobile app",
+   "sub": "",
+   "w": 170,
+   "h": 60,
+   "tone": "blue"
+  },
+  {
+   "id": "api",
+   "at": [
+    300,
+    110
+   ],
+   "kind": "box",
+   "label": "POST /v1/orders",
+   "sub": "",
+   "w": 240,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "keys",
+   "at": [
+    640,
+    40
+   ],
+   "kind": "db",
+   "label": "idempotency_keys",
+   "sub": "",
+   "w": 230,
+   "h": 90,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "orders",
+   "at": [
+    640,
+    200
+   ],
+   "kind": "db",
+   "label": "orders",
+   "sub": "",
+   "w": 230,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "status",
+   "at": [
+    300,
+    250
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 240,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "aa",
+   "from": "app",
+   "to": "api",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ak",
+   "from": "api",
+   "to": "keys",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ao",
+   "from": "api",
+   "to": "orders",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Tài nguyên",
+    "en": "Resources"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Danh từ cho tài nguyên, method cho hành động",
+    "en": "Nouns for resources, methods for actions"
+   },
+   "body": {
+    "vi": "`GET /orders/{id}`, `POST /orders`, `PATCH /orders/{id}`. Trả đúng status: 201 khi tạo, 400 khi đầu vào sai, 404 khi không có, 409 khi xung đột. Đánh version `/v1` khi thay đổi làm hỏng client.",
+    "en": "`GET /orders/{id}`, `POST /orders`, `PATCH /orders/{id}`. Return the right status: 201 on create, 400 for bad input, 404 when missing, 409 on conflict. Version with `/v1` when a change would break clients."
+   },
+   "short": {
+    "vi": "REST",
+    "en": "REST"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "aa",
+     "show": true
+    },
+    {
+     "id": "ao",
+     "show": true
+    },
+    {
+     "id": "status",
+     "show": true,
+     "label": "201 Created · Location: /v1/orders/9",
+     "tone": "green"
+    },
+    {
+     "id": "orders",
+     "sub": "order 9"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "GET, PUT, DELETE: idempotent      POST: không idempotent"
+    }
+   ],
+   "send": [
+    {
+     "link": "aa",
+     "label": "POST"
+    },
+    {
+     "link": "ao",
+     "label": "insert"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mạng chập chờn, app retry, tạo hai đơn",
+    "en": "Flaky network, the app retries, two orders"
+   },
+   "body": {
+    "vi": "Response bị mất trên đường về, app tưởng lỗi nên gửi lại. `POST` không idempotent, nên server tạo đơn thứ hai và khách bị trừ tiền hai lần.",
+    "en": "The response is lost on the way back, so the app thinks it failed and sends again. `POST` is not idempotent, so the server creates a second order and the customer pays twice."
+   },
+   "short": {
+    "vi": "Trùng đơn",
+    "en": "Duplicate"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "status",
+     "label": "timeout → retry",
+     "tone": "red"
+    },
+    {
+     "id": "orders",
+     "tone": "red",
+     "sub": "order 9, order 10 (trùng)"
+    }
+   ],
+   "send": [
+    {
+     "link": "aa",
+     "label": "POST"
+    },
+    {
+     "link": "ao",
+     "label": "order 9"
+    },
+    {
+     "link": "aa",
+     "label": "retry"
+    },
+    {
+     "link": "ao",
+     "label": "order 10"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Header Idempotency-Key",
+    "en": "An Idempotency-Key header"
+   },
+   "body": {
+    "vi": "App tạo một UUID cho mỗi lần đặt hàng và gửi lại đúng key đó khi retry. Server insert key vào bảng có unique constraint cùng transaction tạo đơn; key trùng thì trả lại kết quả lần đầu.",
+    "en": "The app creates one UUID per order attempt and resends the same key on retry. The server inserts the key into a table with a unique constraint in the same transaction as the order; a repeated key returns the first result."
+   },
+   "short": {
+    "vi": "Idempotency",
+    "en": "Idempotency"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "keys",
+     "show": true,
+     "tone": "green",
+     "sub": "k-7f3 → order 9"
+    },
+    {
+     "id": "ak",
+     "show": true
+    },
+    {
+     "id": "orders",
+     "tone": "green",
+     "sub": "chỉ order 9"
+    },
+    {
+     "id": "status",
+     "label": "retry → 201 (order 9 cũ)",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Idempotency-Key: 7f3c…   ·   UNIQUE(key)   ·   cùng key + body khác → 422",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "aa",
+     "label": "k-7f3"
+    },
+    {
+     "link": "ak",
+     "label": "insert"
+    },
+    {
+     "link": "aa",
+     "label": "k-7f3 retry"
+    },
+    {
+     "link": "ak",
+     "label": "đã có"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Hành động",
+    "en": "Actions"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hành động nghiệp vụ có endpoint riêng",
+    "en": "Business actions get their own endpoint"
+   },
+   "body": {
+    "vi": "Duyệt đơn có quy tắc và tác dụng phụ, nên dùng `POST /orders/{id}/approve` thay vì `PATCH status`. Endpoint riêng làm quy tắc rõ ràng và dễ phân quyền. Danh sách lớn thì phân trang bằng cursor.",
+    "en": "Approving an order has rules and side effects, so use `POST /orders/{id}/approve` rather than `PATCH status`. A dedicated endpoint makes the rules explicit and easy to secure. Page large lists with a cursor."
+   },
+   "short": {
+    "vi": "Hành động",
+    "en": "Actions"
+   },
+   "set": [
+    {
+     "id": "keys",
+     "show": false
+    },
+    {
+     "id": "ak",
+     "show": false
+    },
+    {
+     "id": "api",
+     "label": "POST /v1/orders/9/approve",
+     "tone": "blue"
+    },
+    {
+     "id": "status",
+     "label": "200 · 403 · 409 sai trạng thái",
+     "tone": "neutral"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "GET /v1/orders?status=PAID&cursor=eyJpZCI6OTl9&limit=20"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Lỗi trả một định dạng thống nhất: code, message, correlationId.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

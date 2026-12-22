@@ -1,0 +1,329 @@
+{
+ "id": "design-patterns",
+ "title": {
+  "vi": "Strategy thay cho khối if/else",
+  "en": "Strategy instead of an if/else chain"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "svc",
+   "at": [
+    30,
+    120
+   ],
+   "kind": "box",
+   "label": "ShippingService",
+   "sub": "if / else 300 dòng",
+   "w": 230,
+   "h": 90,
+   "tone": "red"
+  },
+  {
+   "id": "itf",
+   "at": [
+    340,
+    120
+   ],
+   "kind": "box",
+   "label": "FeeCalculator",
+   "sub": "interface",
+   "w": 220,
+   "h": 90,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "ca",
+   "at": [
+    650,
+    40
+   ],
+   "kind": "cell",
+   "label": "Carrier A",
+   "w": 200,
+   "h": 54,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "cb",
+   "at": [
+    650,
+    130
+   ],
+   "kind": "cell",
+   "label": "Carrier B",
+   "w": 200,
+   "h": 54,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "cc",
+   "at": [
+    650,
+    220
+   ],
+   "kind": "cell",
+   "label": "Carrier C",
+   "w": 200,
+   "h": 54,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "si",
+   "from": "svc",
+   "to": "itf",
+   "hidden": true,
+   "label": "gọi"
+  },
+  {
+   "id": "ia",
+   "from": "itf",
+   "to": "ca",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ib",
+   "from": "itf",
+   "to": "cb",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ic",
+   "from": "itf",
+   "to": "cc",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mỗi hãng mới lại sửa một class khổng lồ",
+    "en": "Every new carrier means editing one huge class"
+   },
+   "body": {
+    "vi": "Tính phí ship cho từng hãng nằm trong một khối `if/else` dài. Thêm hãng mới phải sửa class cũ, dễ làm hỏng hãng đang chạy, và khó test riêng.",
+    "en": "Shipping fees for every carrier live in one long `if/else`. A new carrier means editing the old class, risking the ones already working, and it is hard to test alone."
+   },
+   "short": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "if (carrier == A) {...} else if (carrier == B) {...} else if ..."
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Vi phạm Open/Closed: muốn mở rộng phải sửa.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Strategy",
+    "en": "Strategy"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mỗi hãng một class cài chung interface",
+    "en": "One class per carrier behind a shared interface"
+   },
+   "body": {
+    "vi": "Tách mỗi cách tính thành một bean cài `FeeCalculator`. Service chỉ gọi interface, không biết chi tiết từng hãng.",
+    "en": "Move each calculation into a bean implementing `FeeCalculator`. The service only calls the interface and knows nothing about each carrier."
+   },
+   "short": {
+    "vi": "Strategy",
+    "en": "Strategy"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "svc",
+     "tone": "blue",
+     "sub": "chỉ gọi interface"
+    },
+    {
+     "id": "itf",
+     "show": true,
+     "tone": "purple"
+    },
+    {
+     "id": "ca",
+     "show": true
+    },
+    {
+     "id": "cb",
+     "show": true
+    },
+    {
+     "id": "si",
+     "show": true
+    },
+    {
+     "id": "ia",
+     "show": true
+    },
+    {
+     "id": "ib",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "interface FeeCalculator { String carrier(); Money fee(Parcel p); }"
+    }
+   ],
+   "send": [
+    {
+     "link": "si",
+     "label": "fee()"
+    },
+    {
+     "link": "ia",
+     "label": "A"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Chọn lúc chạy",
+    "en": "Pick at runtime"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Spring inject sẵn tất cả strategy",
+    "en": "Spring injects every strategy for you"
+   },
+   "body": {
+    "vi": "Inject `List<FeeCalculator>` rồi gom thành `Map` theo mã hãng. Chọn strategy theo dữ liệu đầu vào, không cần `if` nào.",
+    "en": "Inject `List<FeeCalculator>` and turn it into a `Map` keyed by carrier code. Pick the strategy from the input, with no `if` at all."
+   },
+   "short": {
+    "vi": "Chọn",
+    "en": "Pick"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "Map<String, FeeCalculator> byCarrier = list.stream().collect(toMap(FeeCalculator::carrier, c -> c));"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Factory đơn giản: chọn implementation theo key."
+    }
+   ],
+   "send": [
+    {
+     "link": "si",
+     "label": "B"
+    },
+    {
+     "link": "ib",
+     "label": "fee()"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Mở rộng",
+    "en": "Extend"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Hãng mới chỉ là một class mới",
+    "en": "A new carrier is just a new class"
+   },
+   "body": {
+    "vi": "Thêm `CarrierC` là thêm một bean, không sửa dòng nào cũ. Spring cũng dùng sẵn nhiều pattern: Proxy (AOP, transaction), Template (`JdbcTemplate`), Observer (`ApplicationEvent`), Builder.",
+    "en": "Adding `CarrierC` means adding one bean and editing nothing old. Spring itself uses many patterns: Proxy (AOP, transactions), Template (`JdbcTemplate`), Observer (`ApplicationEvent`), Builder."
+   },
+   "short": {
+    "vi": "Mở rộng",
+    "en": "Extend"
+   },
+   "set": [
+    {
+     "id": "cc",
+     "show": true
+    },
+    {
+     "id": "ic",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "@Component class CarrierC implements FeeCalculator { ... }",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Composition thay cho kế thừa: ghép và thay hành vi lúc chạy.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ic",
+     "label": "C"
+    }
+   ]
+  }
+ ]
+}

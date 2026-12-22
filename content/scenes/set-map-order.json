@@ -1,0 +1,254 @@
+{
+ "id": "set-map-order",
+ "title": {
+  "vi": "Thứ tự duyệt của Hash, LinkedHash và Tree",
+  "en": "Iteration order: Hash, LinkedHash and Tree"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "in",
+   "at": [
+    310,
+    20
+   ],
+   "kind": "pill",
+   "label": "Thêm vào: C, A, B",
+   "w": 300,
+   "h": 34,
+   "tone": "neutral"
+  },
+  {
+   "id": "hash",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "box",
+   "label": "HashSet",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "linked",
+   "at": [
+    330,
+    110
+   ],
+   "kind": "box",
+   "label": "LinkedHashSet",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "tree",
+   "at": [
+    630,
+    110
+   ],
+   "kind": "box",
+   "label": "TreeSet",
+   "sub": "",
+   "w": 260,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "cost",
+   "at": [
+    180,
+    240
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 560,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Không thứ tự",
+    "en": "No order"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "HashSet: không đảm bảo thứ tự",
+    "en": "HashSet: no guaranteed order"
+   },
+   "body": {
+    "vi": "`HashSet` đặt phần tử theo bucket của hash, nên thứ tự duyệt không đoán được và có thể đổi sau khi resize. Nhanh nhất: O(1).",
+    "en": "`HashSet` places elements by hash bucket, so iteration order is unpredictable and can change after a resize. It is the fastest: O(1)."
+   },
+   "short": {
+    "vi": "HashSet",
+    "en": "HashSet"
+   },
+   "set": [
+    {
+     "id": "hash",
+     "tone": "blue",
+     "sub": "duyệt: B, C, A (?)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "new HashSet<>(List.of(\"C\", \"A\", \"B\"))   // thứ tự không đảm bảo"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Màn hình thấy thứ tự tag đổi mỗi lần tải lại: đây là nguyên nhân."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Thứ tự thêm",
+    "en": "Insertion order"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "LinkedHashSet: giữ thứ tự thêm vào",
+    "en": "LinkedHashSet: keeps insertion order"
+   },
+   "body": {
+    "vi": "`LinkedHashSet` thêm một danh sách liên kết nối các phần tử, nên duyệt đúng thứ tự thêm. Vẫn O(1), tốn thêm chút bộ nhớ.",
+    "en": "`LinkedHashSet` adds a linked list across the entries, so it iterates in insertion order. Still O(1), with a little more memory."
+   },
+   "short": {
+    "vi": "LinkedHashSet",
+    "en": "LinkedHashSet"
+   },
+   "set": [
+    {
+     "id": "linked",
+     "tone": "green",
+     "sub": "duyệt: C, A, B"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "new LinkedHashSet<>(List.of(\"C\", \"A\", \"B\"))   // C, A, B"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "LinkedHashMap còn có access order: nền tảng của LRU cache."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Sắp xếp",
+    "en": "Sorted"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "TreeSet / TreeMap: luôn sắp xếp, tìm theo khoảng",
+    "en": "TreeSet / TreeMap: always sorted, range queries"
+   },
+   "body": {
+    "vi": "`TreeSet` giữ phần tử trong cây đỏ-đen theo `compareTo` hoặc `Comparator`, nên duyệt theo thứ tự sắp xếp. Đổi lại thao tác là O(log n), nhưng có `floor`, `ceiling`, `subSet`.",
+    "en": "`TreeSet` keeps elements in a red-black tree ordered by `compareTo` or a `Comparator`, so it iterates sorted. Operations are O(log n), but you get `floor`, `ceiling` and `subSet`."
+   },
+   "short": {
+    "vi": "TreeSet",
+    "en": "TreeSet"
+   },
+   "set": [
+    {
+     "id": "tree",
+     "tone": "purple",
+     "sub": "duyệt: A, B, C"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "treeMap.floorEntry(time)   // đơn gần nhất trước thời điểm này"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Cần \"gần nhất trước/sau X\" hay \"trong khoảng\" → TreeMap."
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đánh đổi",
+    "en": "Trade-off"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "Mỗi kiểu thứ tự đều có giá",
+    "en": "Each kind of order has a cost"
+   },
+   "body": {
+    "vi": "Chọn cái rẻ nhất đáp ứng đủ nhu cầu: không cần thứ tự thì Hash; cần thứ tự thêm thì LinkedHash; cần sắp xếp hay tìm khoảng thì Tree.",
+    "en": "Pick the cheapest one that meets the need: no order, Hash; insertion order, LinkedHash; sorting or range queries, Tree."
+   },
+   "short": {
+    "vi": "Đánh đổi",
+    "en": "Trade-off"
+   },
+   "set": [
+    {
+     "id": "cost",
+     "show": true,
+     "label": "Hash O(1)   ·   LinkedHash O(1) + bộ nhớ   ·   Tree O(log n) + khoảng",
+     "tone": "neutral"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Set → Hash / LinkedHash / Tree     Map → HashMap / LinkedHashMap / TreeMap"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Không cần thứ tự thì đừng trả giá cho thứ tự.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

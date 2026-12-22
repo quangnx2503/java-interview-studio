@@ -1,0 +1,338 @@
+{
+ "id": "java-8-21",
+ "title": {
+  "vi": "Java 8 đến 21: những gì hay dùng",
+  "en": "Java 8 to 21: what you actually use"
+ },
+ "level": "Java core",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "j8",
+   "at": [
+    30,
+    90
+   ],
+   "kind": "box",
+   "label": "Java 8",
+   "sub": "lambda · stream · Optional",
+   "w": 200,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "j11",
+   "at": [
+    250,
+    90
+   ],
+   "kind": "box",
+   "label": "Java 11",
+   "sub": "var · HttpClient",
+   "w": 190,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "j17",
+   "at": [
+    460,
+    90
+   ],
+   "kind": "box",
+   "label": "Java 17",
+   "sub": "record · sealed · switch",
+   "w": 210,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "j21",
+   "at": [
+    690,
+    90
+   ],
+   "kind": "box",
+   "label": "Java 21",
+   "sub": "virtual thread · pattern",
+   "w": 200,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "ex",
+   "at": [
+    130,
+    230
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 660,
+   "h": 40,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "j8",
+   "to": "j11",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "j11",
+   "to": "j17",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "c",
+   "from": "j17",
+   "to": "j21",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Java 8",
+    "en": "Java 8"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Lambda, Stream và Optional",
+    "en": "Lambdas, streams and Optional"
+   },
+   "body": {
+    "vi": "Java 8 đưa lập trình hàm vào: lambda, Stream API để lọc và gom dữ liệu, `Optional` để trả về \"có thể rỗng\" một cách rõ ràng, và API ngày giờ `java.time`.",
+    "en": "Java 8 brought functional style: lambdas, the Stream API to filter and aggregate, `Optional` to return \"maybe empty\" explicitly, and the `java.time` API."
+   },
+   "short": {
+    "vi": "Java 8",
+    "en": "Java 8"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "j8",
+     "tone": "blue"
+    },
+    {
+     "id": "ex",
+     "show": true,
+     "label": "orders.stream().filter(Order::isPaid).mapToLong(Order::total).sum()"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Optional<Customer> findByEmail(String email);   // dùng làm kiểu trả về, không làm field"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Java 11",
+    "en": "Java 11"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "var và HttpClient",
+    "en": "var and HttpClient"
+   },
+   "body": {
+    "vi": "Java 11 là bản LTS phổ biến: `var` cho biến cục bộ, `HttpClient` mới có hỗ trợ async và HTTP/2, và vài method tiện như `String.isBlank()`.",
+    "en": "Java 11 is a widely used LTS: `var` for local variables, the new `HttpClient` with async and HTTP/2, and handy methods like `String.isBlank()`."
+   },
+   "short": {
+    "vi": "Java 11",
+    "en": "Java 11"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "j11",
+     "tone": "blue"
+    },
+    {
+     "id": "ex",
+     "label": "var client = HttpClient.newHttpClient();"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Java 17",
+    "en": "Java 17"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Record, sealed và switch mới",
+    "en": "Records, sealed types and the new switch"
+   },
+   "body": {
+    "vi": "`record` là class dữ liệu bất biến gọn, rất hợp cho DTO. `sealed interface` liệt kê đủ các trường hợp. Switch expression và pattern matching cho `instanceof` làm code gọn hơn.",
+    "en": "A `record` is a compact immutable data class, ideal for DTOs. A `sealed interface` lists every allowed case. Switch expressions and `instanceof` pattern matching make code shorter."
+   },
+   "short": {
+    "vi": "Java 17",
+    "en": "Java 17"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "j17",
+     "tone": "purple"
+    },
+    {
+     "id": "ex",
+     "label": "record OrderDto(long id, BigDecimal total) {}"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Java 21",
+    "en": "Java 21"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Virtual thread và pattern matching cho switch",
+    "en": "Virtual threads and switch pattern matching"
+   },
+   "body": {
+    "vi": "Virtual thread là thread rẻ do JVM quản lý: việc I/O blocking không cần pool lớn nữa. Pattern matching cho `switch` kết hợp với sealed type để compiler kiểm tra đủ mọi trường hợp.",
+    "en": "Virtual threads are cheap threads managed by the JVM, so blocking I/O no longer needs a big pool. Switch pattern matching combines with sealed types so the compiler checks every case."
+   },
+   "short": {
+    "vi": "Java 21",
+    "en": "Java 21"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "j21",
+     "tone": "green"
+    },
+    {
+     "id": "ex",
+     "label": "Executors.newVirtualThreadPerTaskExecutor()"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Spring Boot 3.2+: spring.threads.virtual.enabled=true"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Tình huống",
+    "en": "Case"
+   },
+   "tagKind": "case",
+   "title": {
+    "vi": "Thêm trạng thái thanh toán mà không quên chỗ nào",
+    "en": "Add a payment state without missing any place"
+   },
+   "body": {
+    "vi": "Mô hình hoá kết quả bằng `sealed interface` + record, rồi xử lý bằng `switch` pattern matching. Thêm trạng thái mới thì mọi `switch` chưa xử lý đều báo lỗi compile.",
+    "en": "Model the result as a `sealed interface` plus records, and handle it with a pattern-matching `switch`. Add a new state and every `switch` that misses it fails to compile."
+   },
+   "short": {
+    "vi": "Tình huống",
+    "en": "Case"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "j17",
+     "tone": "green"
+    },
+    {
+     "id": "j21",
+     "tone": "green"
+    },
+    {
+     "id": "ex",
+     "label": "sealed interface PaymentResult permits Success, Failed, Pending {}",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "return switch (r) { case Success s -> ok(s); case Failed f -> fail(f); case Pending p -> wait(p); };",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

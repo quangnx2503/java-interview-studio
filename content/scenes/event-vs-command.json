@@ -1,0 +1,421 @@
+{
+ "id": "event-vs-command",
+ "title": {
+  "vi": "Event, command, choreography và orchestration",
+  "en": "Events, commands, choreography and orchestration"
+ },
+ "level": "Kiến trúc",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "order",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "box",
+   "label": "Order service",
+   "sub": "",
+   "w": 200,
+   "h": 80,
+   "tone": "blue"
+  },
+  {
+   "id": "orch",
+   "at": [
+    330,
+    20
+   ],
+   "kind": "box",
+   "label": "Orchestrator",
+   "sub": "giữ trạng thái",
+   "w": 220,
+   "h": 70,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "stock",
+   "at": [
+    680,
+    30
+   ],
+   "kind": "cell",
+   "label": "Stock",
+   "w": 200,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "pay",
+   "at": [
+    680,
+    140
+   ],
+   "kind": "cell",
+   "label": "Payment",
+   "w": 200,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "mail",
+   "at": [
+    680,
+    250
+   ],
+   "kind": "cell",
+   "label": "Email",
+   "w": 200,
+   "h": 54,
+   "tone": "neutral"
+  },
+  {
+   "id": "bus",
+   "at": [
+    330,
+    140
+   ],
+   "kind": "queue",
+   "label": "Event bus",
+   "w": 220,
+   "h": 70,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "os",
+   "from": "order",
+   "to": "stock",
+   "hidden": true,
+   "label": "ReserveStock"
+  },
+  {
+   "id": "ob",
+   "from": "order",
+   "to": "bus",
+   "hidden": true,
+   "label": "OrderPlaced"
+  },
+  {
+   "id": "bs",
+   "from": "bus",
+   "to": "stock",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "bp",
+   "from": "bus",
+   "to": "pay",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "bm",
+   "from": "bus",
+   "to": "mail",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "oo",
+   "from": "order",
+   "to": "orch",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "xs",
+   "from": "orch",
+   "to": "stock",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "xp",
+   "from": "orch",
+   "to": "pay",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Command",
+    "en": "Command"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Yêu cầu một người nhận làm việc",
+    "en": "Ask one receiver to do something"
+   },
+   "body": {
+    "vi": "`ReserveStock` gửi tới đúng service tồn kho và có thể bị từ chối (hết hàng). Bên gửi biết bên nhận và cần kết quả.",
+    "en": "`ReserveStock` goes to exactly the stock service and can be rejected (out of stock). The sender knows the receiver and needs the outcome."
+   },
+   "short": {
+    "vi": "Command",
+    "en": "Command"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "os",
+     "show": true
+    },
+    {
+     "id": "stock",
+     "tone": "blue",
+     "sub": "OK / từ chối"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Command: mệnh lệnh · một người nhận · từ chối được"
+    }
+   ],
+   "send": [
+    {
+     "link": "os",
+     "label": "ReserveStock"
+    },
+    {
+     "link": "os",
+     "label": "OK",
+     "back": true
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Event",
+    "en": "Event"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Thông báo một việc đã xảy ra",
+    "en": "Announce something that happened"
+   },
+   "body": {
+    "vi": "`OrderPlaced` được phát lên bus; ai quan tâm thì nghe. Thêm service email mới không cần sửa service đơn hàng.",
+    "en": "`OrderPlaced` is published on the bus, and whoever cares listens. Adding the email service doesn't change the order service."
+   },
+   "short": {
+    "vi": "Event",
+    "en": "Event"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "os",
+     "show": false
+    },
+    {
+     "id": "stock",
+     "tone": "neutral",
+     "sub": ""
+    },
+    {
+     "id": "bus",
+     "show": true
+    },
+    {
+     "id": "ob",
+     "show": true
+    },
+    {
+     "id": "bs",
+     "show": true
+    },
+    {
+     "id": "bp",
+     "show": true
+    },
+    {
+     "id": "bm",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Event: quá khứ · nhiều người nghe · không từ chối được"
+    }
+   ],
+   "send": [
+    {
+     "link": "ob",
+     "label": "OrderPlaced"
+    },
+    {
+     "link": "bs",
+     "label": "evt",
+     "par": true
+    },
+    {
+     "link": "bp",
+     "label": "evt",
+     "par": true
+    },
+    {
+     "link": "bm",
+     "label": "evt"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Choreography",
+    "en": "Choreography"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Mỗi service tự phản ứng: không ai thấy toàn luồng",
+    "en": "Each service reacts alone: nobody sees the whole flow"
+   },
+   "body": {
+    "vi": "Với 2–3 bước thì gọn. Với 6 bước nối nhau bằng event, câu hỏi \"đơn này đang ở đâu\" không ai trả lời được, và bù trừ khi lỗi bị rải khắp nơi.",
+    "en": "With two or three steps it's neat. With six steps chained by events, nobody can say where an order is, and compensation logic is scattered everywhere."
+   },
+   "short": {
+    "vi": "Choreography",
+    "en": "Choreography"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "pay",
+     "tone": "red",
+     "sub": "lỗi → ai bù trừ?"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Luồng ngắn: choreography. Luồng dài, nhiều bù trừ: orchestration.",
+     "tone": "yellow"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Orchestration",
+    "en": "Orchestration"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Một orchestrator gửi lệnh và giữ trạng thái",
+    "en": "One orchestrator sends commands and keeps the state"
+   },
+   "body": {
+    "vi": "Orchestrator gửi `ReserveStock`, rồi `Charge`; lỗi thì gửi `ReleaseStock`. Trạng thái từng bước nằm ở một chỗ nên dễ theo dõi và khôi phục. Email vẫn chỉ nghe event.",
+    "en": "The orchestrator sends `ReserveStock`, then `Charge`; on failure it sends `ReleaseStock`. Each step's state lives in one place, so it's easy to track and recover. Email still just listens to events."
+   },
+   "short": {
+    "vi": "Orchestration",
+    "en": "Orchestration"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "bs",
+     "show": false
+    },
+    {
+     "id": "bp",
+     "show": false
+    },
+    {
+     "id": "orch",
+     "show": true
+    },
+    {
+     "id": "oo",
+     "show": true
+    },
+    {
+     "id": "xs",
+     "show": true
+    },
+    {
+     "id": "xp",
+     "show": true
+    },
+    {
+     "id": "pay",
+     "tone": "green",
+     "sub": "Charge"
+    },
+    {
+     "id": "stock",
+     "tone": "green",
+     "sub": "Reserve / Release"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "PENDING → STOCK_RESERVED → PAID → CONFIRMED   (lỗi: → RELEASING → CANCELLED)",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "oo",
+     "label": "start"
+    },
+    {
+     "link": "xs",
+     "label": "ReserveStock"
+    },
+    {
+     "link": "xp",
+     "label": "Charge"
+    }
+   ]
+  }
+ ]
+}

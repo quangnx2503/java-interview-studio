@@ -1,0 +1,283 @@
+{
+ "id": "serialization",
+ "title": {
+  "vi": "Serialization và bản deploy mới",
+  "en": "Serialization across a new deploy"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "v1",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "box",
+   "label": "App v1",
+   "sub": "class Cart (2 field)",
+   "w": 220,
+   "h": 90,
+   "tone": "blue"
+  },
+  {
+   "id": "redis",
+   "at": [
+    360,
+    110
+   ],
+   "kind": "db",
+   "label": "Redis cache",
+   "sub": "bytes",
+   "w": 200,
+   "h": 100,
+   "tone": "neutral"
+  },
+  {
+   "id": "v2",
+   "at": [
+    670,
+    110
+   ],
+   "kind": "box",
+   "label": "App v2",
+   "sub": "class Cart (3 field)",
+   "w": 220,
+   "h": 90,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "w",
+   "from": "v1",
+   "to": "redis",
+   "hidden": true,
+   "label": "ghi"
+  },
+  {
+   "id": "r",
+   "from": "redis",
+   "to": "v2",
+   "hidden": true,
+   "label": "đọc"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Cơ chế",
+    "en": "How it works"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Java serialization ghi cả object thành byte",
+    "en": "Java serialization writes the object as bytes"
+   },
+   "body": {
+    "vi": "Class cài `Serializable`; JVM ghi field và thông tin class, kèm một `serialVersionUID`. Nếu không khai báo, UID được tính tự động từ cấu trúc class.",
+    "en": "The class implements `Serializable`; the JVM writes its fields and class info, plus a `serialVersionUID`. If you don't declare it, the UID is computed from the class structure."
+   },
+   "short": {
+    "vi": "Cơ chế",
+    "en": "How"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "w",
+     "show": true
+    },
+    {
+     "id": "redis",
+     "sub": "Cart, UID = 81…"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "class Cart implements Serializable { List<Item> items; BigDecimal total; }"
+    }
+   ],
+   "send": [
+    {
+     "link": "w",
+     "label": "bytes"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Thêm một field, đọc cache cũ thì lỗi",
+    "en": "Add one field and old cache entries fail"
+   },
+   "body": {
+    "vi": "Bản v2 thêm field nên UID tự sinh đổi. Đọc byte do v1 ghi thì ném `InvalidClassException`, và mọi giỏ hàng đang cache đều lỗi ngay sau deploy.",
+    "en": "v2 adds a field, so the generated UID changes. Reading bytes written by v1 throws `InvalidClassException`, and every cached cart fails right after the deploy."
+   },
+   "short": {
+    "vi": "UID đổi",
+    "en": "UID changes"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "v2",
+     "show": true,
+     "tone": "red"
+    },
+    {
+     "id": "r",
+     "show": true
+    },
+    {
+     "id": "v2",
+     "sub": "InvalidClassException",
+     "delay": 800
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "java.io.InvalidClassException: Cart; local class incompatible: stream classdesc serialVersionUID = 81…"
+    }
+   ],
+   "send": [
+    {
+     "link": "r",
+     "label": "bytes v1"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Trước mắt",
+    "en": "Short term"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Khai báo serialVersionUID cố định",
+    "en": "Declare a fixed serialVersionUID"
+   },
+   "body": {
+    "vi": "Khai báo `private static final long serialVersionUID = 1L;` để thêm field không đổi UID; field mới nhận giá trị mặc định. Hoặc xoá cache khi deploy.",
+    "en": "Declare `private static final long serialVersionUID = 1L;` so adding a field keeps the UID; new fields get default values. Or clear the cache on deploy."
+   },
+   "short": {
+    "vi": "UID cố định",
+    "en": "Fixed UID"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "v2",
+     "tone": "green",
+     "sub": "đọc được, field mới = null"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "private static final long serialVersionUID = 1L;",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "r",
+     "label": "bytes v1"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Lâu dài",
+    "en": "Long term"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Dùng JSON thay cho Java serialization",
+    "en": "Use JSON instead of Java serialization"
+   },
+   "body": {
+    "vi": "Lưu JSON bằng Jackson, bỏ qua field lạ (`FAIL_ON_UNKNOWN_PROPERTIES = false`): thêm hay bớt field đều không vỡ, đọc được bằng mắt. Java serialization còn là lỗ hổng bảo mật khi đọc dữ liệu không tin cậy.",
+    "en": "Store JSON with Jackson and ignore unknown fields (`FAIL_ON_UNKNOWN_PROPERTIES = false`): adding or removing fields breaks nothing, and it is human-readable. Java deserialization of untrusted data is also a security hole."
+   },
+   "short": {
+    "vi": "JSON",
+    "en": "JSON"
+   },
+   "set": [
+    {
+     "id": "redis",
+     "sub": "{\"items\":[…],\"total\":…}",
+     "tone": "green"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "GenericJackson2JsonRedisSerializer   ·   mapper.configure(FAIL_ON_UNKNOWN_PROPERTIES, false)",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Không bao giờ deserialize byte Java từ nguồn không tin cậy.",
+     "tone": "red"
+    }
+   ],
+   "send": [
+    {
+     "link": "w",
+     "label": "JSON"
+    },
+    {
+     "link": "r",
+     "label": "JSON"
+    }
+   ]
+  }
+ ]
+}

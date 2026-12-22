@@ -1,0 +1,374 @@
+{
+ "id": "service-discovery",
+ "title": {
+  "vi": "Service discovery và load balancing",
+  "en": "Service discovery and load balancing"
+ },
+ "level": "Microservices",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "client",
+   "at": [
+    30,
+    130
+   ],
+   "kind": "cell",
+   "label": "Order service",
+   "w": 170,
+   "h": 60,
+   "tone": "blue"
+  },
+  {
+   "id": "lb",
+   "at": [
+    280,
+    120
+   ],
+   "kind": "box",
+   "label": "Load balancer",
+   "sub": "round robin",
+   "w": 210,
+   "h": 80,
+   "tone": "neutral"
+  },
+  {
+   "id": "reg",
+   "at": [
+    280,
+    250
+   ],
+   "kind": "box",
+   "label": "Registry",
+   "sub": "ai đang sống?",
+   "w": 210,
+   "h": 70,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "i1",
+   "at": [
+    640,
+    30
+   ],
+   "kind": "cell",
+   "label": "stock #1",
+   "sub": "ready",
+   "w": 220,
+   "h": 56,
+   "tone": "green"
+  },
+  {
+   "id": "i2",
+   "at": [
+    640,
+    130
+   ],
+   "kind": "cell",
+   "label": "stock #2",
+   "sub": "ready",
+   "w": 220,
+   "h": 56,
+   "tone": "green"
+  },
+  {
+   "id": "i3",
+   "at": [
+    640,
+    230
+   ],
+   "kind": "cell",
+   "label": "stock #3",
+   "sub": "",
+   "w": 220,
+   "h": 56,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "cl",
+   "from": "client",
+   "to": "lb",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "l1",
+   "from": "lb",
+   "to": "i1",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "l2",
+   "from": "lb",
+   "to": "i2",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "l3",
+   "from": "lb",
+   "to": "i3",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "rl",
+   "from": "reg",
+   "to": "lb",
+   "hidden": true,
+   "label": "danh sách"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Phân tải",
+    "en": "Spread load"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Load balancer chia request cho các instance",
+    "en": "The load balancer spreads requests across instances"
+   },
+   "body": {
+    "vi": "Client gọi một địa chỉ duy nhất; load balancer chọn instance theo round robin hoặc ít kết nối nhất. Thêm instance là tăng sức chịu tải.",
+    "en": "The client calls one address, and the load balancer picks an instance by round robin or least connections. Adding instances adds capacity."
+   },
+   "short": {
+    "vi": "Phân tải",
+    "en": "Spread"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "cl",
+     "show": true
+    },
+    {
+     "id": "l1",
+     "show": true
+    },
+    {
+     "id": "l2",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "GET http://stock-service/stock/A   →   #1, #2, #1, #2 …"
+    }
+   ],
+   "send": [
+    {
+     "link": "cl",
+     "label": "req"
+    },
+    {
+     "link": "l1",
+     "label": "req"
+    },
+    {
+     "link": "cl",
+     "label": "req"
+    },
+    {
+     "link": "l2",
+     "label": "req"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Discovery",
+    "en": "Discovery"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Registry biết instance nào đang sống",
+    "en": "A registry knows which instances are alive"
+   },
+   "body": {
+    "vi": "Instance tự đăng ký khi khởi động (Eureka, Consul) hoặc nền tảng làm việc đó (Kubernetes Service, ECS + ALB). Load balancer lấy danh sách từ registry nên instance mới tự có traffic.",
+    "en": "Instances register when they start (Eureka, Consul), or the platform does it (a Kubernetes Service, ECS with an ALB). The load balancer reads the registry, so new instances get traffic automatically."
+   },
+   "short": {
+    "vi": "Registry",
+    "en": "Registry"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "reg",
+     "show": true
+    },
+    {
+     "id": "rl",
+     "show": true
+    },
+    {
+     "id": "i3",
+     "show": true,
+     "tone": "yellow",
+     "sub": "đang khởi động"
+    }
+   ],
+   "send": [
+    {
+     "link": "rl",
+     "label": "list"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Gửi traffic tới instance chưa sẵn sàng",
+    "en": "Traffic sent to an instance that is not ready"
+   },
+   "body": {
+    "vi": "Health check chỉ hỏi \"process còn chạy không\" nên #3 nhận request khi chưa kết nối xong DB. Một phút đầu sau mỗi lần deploy đầy lỗi 502.",
+    "en": "The health check only asks whether the process is running, so #3 gets requests before it has connected to the database. The first minute after each deploy is full of 502s."
+   },
+   "short": {
+    "vi": "Chưa sẵn sàng",
+    "en": "Not ready"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "l3",
+     "show": true
+    },
+    {
+     "id": "i3",
+     "tone": "red",
+     "sub": "502 · chưa nối DB"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "livenessProbe OK  ≠  sẵn sàng phục vụ"
+    }
+   ],
+   "send": [
+    {
+     "link": "l3",
+     "label": "req"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Readiness thật và tắt máy êm",
+    "en": "Real readiness and graceful shutdown"
+   },
+   "body": {
+    "vi": "Chỉ nhận traffic khi `/actuator/health/readiness` báo UP (đã kiểm tra DB, cache). Khi tắt, `server.shutdown=graceful` cho instance xử lý xong request đang chạy rồi mới dừng.",
+    "en": "Only take traffic when `/actuator/health/readiness` is UP (database and cache checked). On shutdown, `server.shutdown=graceful` lets the instance finish in-flight requests before stopping."
+   },
+   "short": {
+    "vi": "Readiness",
+    "en": "Readiness"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "l3",
+     "show": false
+    },
+    {
+     "id": "i3",
+     "tone": "yellow",
+     "sub": "readiness: DOWN"
+    },
+    {
+     "id": "i3",
+     "tone": "green",
+     "sub": "readiness: UP",
+     "delay": 1400
+    },
+    {
+     "id": "l3",
+     "show": true,
+     "delay": 1400
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "management.endpoint.health.probes.enabled=true   server.shutdown=graceful",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "l1",
+     "label": "req"
+    },
+    {
+     "link": "l2",
+     "label": "req"
+    }
+   ]
+  }
+ ]
+}

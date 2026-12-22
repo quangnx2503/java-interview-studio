@@ -1,0 +1,367 @@
+{
+ "id": "solid",
+ "title": {
+  "vi": "SOLID trong một service Spring",
+  "en": "SOLID in a Spring service"
+ },
+ "level": "Java core",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "god",
+   "at": [
+    30,
+    100
+   ],
+   "kind": "box",
+   "label": "OrderService",
+   "sub": "lưu · email · PDF · kế toán",
+   "w": 260,
+   "h": 110,
+   "tone": "red"
+  },
+  {
+   "id": "repo",
+   "at": [
+    400,
+    30
+   ],
+   "kind": "cell",
+   "label": "OrderRepository",
+   "w": 220,
+   "h": 54,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "pdf",
+   "at": [
+    400,
+    105
+   ],
+   "kind": "cell",
+   "label": "InvoiceRenderer",
+   "w": 220,
+   "h": 54,
+   "tone": "blue",
+   "hidden": true
+  },
+  {
+   "id": "notify",
+   "at": [
+    400,
+    180
+   ],
+   "kind": "cell",
+   "label": "Notifier",
+   "sub": "interface",
+   "w": 220,
+   "h": 54,
+   "tone": "purple",
+   "hidden": true
+  },
+  {
+   "id": "evt",
+   "at": [
+    400,
+    255
+   ],
+   "kind": "cell",
+   "label": "OrderPlaced event",
+   "w": 220,
+   "h": 54,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "impl",
+   "at": [
+    700,
+    160
+   ],
+   "kind": "cell",
+   "label": "EmailNotifier",
+   "sub": "",
+   "w": 190,
+   "h": 54,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "acct",
+   "at": [
+    700,
+    255
+   ],
+   "kind": "cell",
+   "label": "AccountingListener",
+   "w": 190,
+   "h": 54,
+   "tone": "green",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "gr",
+   "from": "god",
+   "to": "repo",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "gp",
+   "from": "god",
+   "to": "pdf",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "gn",
+   "from": "god",
+   "to": "notify",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ge",
+   "from": "god",
+   "to": "evt",
+   "hidden": true,
+   "label": "publish"
+  },
+  {
+   "id": "ni",
+   "from": "notify",
+   "to": "impl",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ea",
+   "from": "evt",
+   "to": "acct",
+   "hidden": true,
+   "label": "nghe"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Một class làm mọi thứ",
+    "en": "One class does everything"
+   },
+   "body": {
+    "vi": "`OrderService` vừa lưu đơn, gửi email, xuất PDF, gọi kế toán. Đổi một việc là đụng tới cả class, và unit test phải mock 9 thứ.",
+    "en": "`OrderService` saves orders, sends email, renders PDFs and calls accounting. Changing one job touches the whole class, and its unit test needs nine mocks."
+   },
+   "short": {
+    "vi": "God class",
+    "en": "God class"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "class OrderService { save() + sendEmail() + renderPdf() + postToAccounting() }"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "S: mỗi class chỉ nên có một lý do để thay đổi.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "S: Single responsibility",
+    "en": "S: Single responsibility"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Tách thành các bean nhỏ",
+    "en": "Split into small beans"
+   },
+   "body": {
+    "vi": "Mỗi trách nhiệm thành một bean: lưu trữ, xuất hoá đơn, thông báo. `OrderService` chỉ còn điều phối nghiệp vụ đơn hàng.",
+    "en": "Each responsibility becomes a bean: storage, invoice rendering, notifications. `OrderService` only coordinates the order logic."
+   },
+   "short": {
+    "vi": "S",
+    "en": "S"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "god",
+     "tone": "blue",
+     "sub": "chỉ nghiệp vụ đơn hàng"
+    },
+    {
+     "id": "repo",
+     "show": true
+    },
+    {
+     "id": "pdf",
+     "show": true
+    },
+    {
+     "id": "notify",
+     "show": true
+    },
+    {
+     "id": "gr",
+     "show": true
+    },
+    {
+     "id": "gp",
+     "show": true
+    },
+    {
+     "id": "gn",
+     "show": true
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "D: Dependency inversion",
+    "en": "D: Dependency inversion"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Phụ thuộc vào interface, không vào cài đặt",
+    "en": "Depend on interfaces, not implementations"
+   },
+   "body": {
+    "vi": "`OrderService` phụ thuộc `Notifier` (interface), inject qua constructor. Test chỉ cần một mock; đổi email sang SMS không sửa service. Đó cũng là L và I: cài đặt thay thế được, interface nhỏ.",
+    "en": "`OrderService` depends on the `Notifier` interface, injected through the constructor. A test needs one mock, and switching email to SMS does not touch the service. That is L and I too: substitutable implementations, small interfaces."
+   },
+   "short": {
+    "vi": "D, L, I",
+    "en": "D, L, I"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "impl",
+     "show": true
+    },
+    {
+     "id": "ni",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "OrderService(OrderRepository repo, Notifier notifier)   // constructor injection"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "O: Open/closed",
+    "en": "O: Open/closed"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Thêm việc mới mà không sửa code cũ",
+    "en": "Add new behaviour without editing old code"
+   },
+   "body": {
+    "vi": "Phát event `OrderPlaced`; kế toán và các việc phụ tự nghe. Thêm một việc mới chỉ là thêm một listener. Nhưng đừng tạo interface cho mọi class chỉ có một cài đặt: đó là over-engineering.",
+    "en": "Publish an `OrderPlaced` event that accounting and other side jobs listen to. A new job is just a new listener. But don't give every single-implementation class an interface: that is over-engineering."
+   },
+   "short": {
+    "vi": "O",
+    "en": "O"
+   },
+   "set": [
+    {
+     "id": "evt",
+     "show": true
+    },
+    {
+     "id": "acct",
+     "show": true
+    },
+    {
+     "id": "ge",
+     "show": true
+    },
+    {
+     "id": "ea",
+     "show": true
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "publisher.publishEvent(new OrderPlaced(id));   @EventListener void on(OrderPlaced e) {...}",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Thêm trừu tượng khi có biến thể thứ hai thật hoặc cần điểm cắt cho test.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "ge",
+     "label": "event"
+    },
+    {
+     "link": "ea",
+     "label": "event"
+    }
+   ]
+  }
+ ]
+}

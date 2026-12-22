@@ -1,0 +1,342 @@
+{
+ "id": "pool-exhaustion",
+ "title": {
+  "vi": "Connection pool bị cạn",
+  "en": "An exhausted connection pool"
+ },
+ "level": "Hệ thống",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "q",
+   "at": [
+    30,
+    110
+   ],
+   "kind": "queue",
+   "label": "Request chờ",
+   "sub": "",
+   "w": 180,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "pool",
+   "at": [
+    300,
+    80
+   ],
+   "kind": "box",
+   "label": "HikariCP",
+   "sub": "10 connection",
+   "w": 260,
+   "h": 150,
+   "tone": "blue"
+  },
+  {
+   "id": "db",
+   "at": [
+    680,
+    100
+   ],
+   "kind": "db",
+   "label": "MySQL",
+   "sub": "CPU 20%",
+   "w": 200,
+   "h": 110,
+   "tone": "neutral"
+  },
+  {
+   "id": "slow",
+   "at": [
+    300,
+    260
+   ],
+   "kind": "cell",
+   "label": "Gọi API thanh toán (5–10 s)",
+   "w": 260,
+   "h": 50,
+   "tone": "orange",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "qp",
+   "from": "q",
+   "to": "pool",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "pd",
+   "from": "pool",
+   "to": "db",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "ps",
+   "from": "pool",
+   "to": "slow",
+   "hidden": true,
+   "label": "giữ trong lúc chờ"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Bình thường",
+    "en": "Normal"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Mượn, dùng vài mili giây, trả lại",
+    "en": "Borrow, use for milliseconds, return"
+   },
+   "body": {
+    "vi": "Mỗi request mượn một connection, chạy query vài mili giây rồi trả. 10 connection phục vụ được hàng trăm request mỗi giây.",
+    "en": "Each request borrows a connection, runs queries for a few milliseconds and returns it. Ten connections serve hundreds of requests per second."
+   },
+   "short": {
+    "vi": "Bình thường",
+    "en": "Normal"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "qp",
+     "show": true
+    },
+    {
+     "id": "pd",
+     "show": true
+    },
+    {
+     "id": "pool",
+     "sub": "active 3/10 · pending 0"
+    },
+    {
+     "id": "q",
+     "sub": "0"
+    }
+   ],
+   "send": [
+    {
+     "link": "qp",
+     "label": "req"
+    },
+    {
+     "link": "pd",
+     "label": "SQL 5ms"
+    },
+    {
+     "link": "qp",
+     "label": "req"
+    },
+    {
+     "link": "pd",
+     "label": "SQL 5ms"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Vấn đề",
+    "en": "Problem"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "Connection bị giữ trong lúc chờ bên ngoài",
+    "en": "Connections held while waiting outside"
+   },
+   "body": {
+    "vi": "Method `@Transactional` gọi API thanh toán mất 5–10 giây. Suốt thời gian đó connection bị giữ mà database không làm gì. Giờ cao điểm, cả 10 connection đều bị giữ như vậy.",
+    "en": "A `@Transactional` method calls a payment API that takes 5–10 seconds. The connection is held all that time while the database does nothing. At peak, all 10 connections are held this way."
+   },
+   "short": {
+    "vi": "Giữ lâu",
+    "en": "Held long"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "slow",
+     "show": true
+    },
+    {
+     "id": "ps",
+     "show": true
+    },
+    {
+     "id": "pool",
+     "tone": "red",
+     "sub": "active 10/10 · pending 40"
+    },
+    {
+     "id": "q",
+     "tone": "red",
+     "sub": "40 đang chờ"
+    },
+    {
+     "id": "db",
+     "sub": "CPU 20% (rảnh)"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Connection is not available, request timed out after 30000ms"
+    }
+   ],
+   "send": [
+    {
+     "link": "ps",
+     "label": "chờ…",
+     "dur": 2000
+    },
+    {
+     "link": "qp",
+     "label": "req"
+    },
+    {
+     "link": "qp",
+     "label": "req"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Điều tra",
+    "en": "Investigate"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Leak detection chỉ ra ai giữ connection",
+    "en": "Leak detection shows who holds the connection"
+   },
+   "body": {
+    "vi": "Bật `leakDetectionThreshold`: Hikari log stack trace của mọi lần giữ connection quá ngưỡng. Stack trace chỉ thẳng tới method `@Transactional` gọi API thanh toán.",
+    "en": "Turn on `leakDetectionThreshold`: Hikari logs the stack trace of any borrow held past the threshold. It points straight at the `@Transactional` method calling the payment API."
+   },
+   "short": {
+    "vi": "Điều tra",
+    "en": "Investigate"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": true,
+     "label": "spring.datasource.hikari.leak-detection-threshold=20000"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "\"Apparent connection leak detected\" ← PaymentClient.charge ← OrderService.pay",
+     "tone": "orange"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Gọi bên ngoài trước hoặc sau transaction",
+    "en": "Make the remote call before or after the transaction"
+   },
+   "body": {
+    "vi": "Gọi API thanh toán ngoài transaction, có timeout 3 giây và circuit breaker; transaction chỉ còn các câu ghi ngắn. Pool trở lại `pending = 0` mà không cần tăng kích thước.",
+    "en": "Call the payment API outside the transaction, with a 3-second timeout and a circuit breaker; the transaction keeps only short writes. The pool is back to `pending = 0` without being enlarged."
+   },
+   "short": {
+    "vi": "Sửa",
+    "en": "Fix"
+   },
+   "set": [
+    {
+     "id": "ps",
+     "show": false
+    },
+    {
+     "id": "slow",
+     "tone": "green",
+     "label": "Gọi ngoài transaction · 3 s"
+    },
+    {
+     "id": "pool",
+     "tone": "green",
+     "sub": "active 3/10 · pending 0"
+    },
+    {
+     "id": "q",
+     "tone": "neutral",
+     "sub": "0"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "charge = payment.charge(req);   // ngoài transaction   tx.execute(s -> orders.markPaid(id, charge));",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Tăng pool không sửa được connection bị giữ lâu.",
+     "tone": "green"
+    }
+   ],
+   "send": [
+    {
+     "link": "qp",
+     "label": "req"
+    },
+    {
+     "link": "pd",
+     "label": "SQL 5ms"
+    }
+   ]
+  }
+ ]
+}

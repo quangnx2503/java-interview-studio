@@ -1,0 +1,351 @@
+{
+ "id": "design-frame",
+ "title": {
+  "vi": "Khung trả lời system design",
+  "en": "A frame for system design answers"
+ },
+ "level": "Kiến trúc",
+ "minutes": 5,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "s1",
+   "at": [
+    30,
+    40
+   ],
+   "kind": "cell",
+   "label": "1 · Yêu cầu",
+   "sub": "5 phút",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "s2",
+   "at": [
+    250,
+    40
+   ],
+   "kind": "cell",
+   "label": "2 · Ước lượng",
+   "sub": "3–5 phút",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "s3",
+   "at": [
+    470,
+    40
+   ],
+   "kind": "cell",
+   "label": "3 · API + dữ liệu",
+   "sub": "5–10 phút",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "s4",
+   "at": [
+    690,
+    40
+   ],
+   "kind": "cell",
+   "label": "4 · Tổng quan",
+   "sub": "10 phút",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "s5",
+   "at": [
+    250,
+    140
+   ],
+   "kind": "cell",
+   "label": "5 · Đào sâu",
+   "sub": "10–15 phút",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "s6",
+   "at": [
+    470,
+    140
+   ],
+   "kind": "cell",
+   "label": "6 · Đánh đổi",
+   "sub": "3–5 phút",
+   "w": 200,
+   "h": 56,
+   "tone": "neutral"
+  },
+  {
+   "id": "out",
+   "at": [
+    30,
+    240
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 44,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "a",
+   "from": "s1",
+   "to": "s2",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "b",
+   "from": "s2",
+   "to": "s3",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "c",
+   "from": "s3",
+   "to": "s4",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "d",
+   "from": "s4",
+   "to": "s5",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "e",
+   "from": "s5",
+   "to": "s6",
+   "hidden": true,
+   "label": ""
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Yêu cầu",
+    "en": "Requirements"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Hỏi trước khi vẽ",
+    "en": "Ask before you draw"
+   },
+   "body": {
+    "vi": "Ví dụ URL shortener: tạo link ngắn và chuyển hướng; 100 triệu link mới mỗi tháng; chuyển hướng dưới 50 ms; link sống 5 năm; có cần thống kê click không?",
+    "en": "Take a URL shortener: create short links and redirect; 100 million new links a month; redirects under 50 ms; links live 5 years; do we need click stats?"
+   },
+   "short": {
+    "vi": "Yêu cầu",
+    "en": "Requirements"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "s1",
+     "tone": "blue"
+    },
+    {
+     "id": "out",
+     "show": true,
+     "label": "Chức năng: tạo, chuyển hướng · Phi chức năng: p99 < 50 ms, sẵn sàng cao, đọc:ghi ≈ 100:1"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Ước lượng",
+    "en": "Estimate"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Con số quyết định thiết kế",
+    "en": "Numbers drive the design"
+   },
+   "body": {
+    "vi": "100 triệu link/tháng ≈ 40 lượt ghi/giây; đọc gấp 100 lần ≈ 4.000/giây, cao điểm khoảng 10.000. 5 năm ≈ 6 tỷ link × 500 byte ≈ 3 TB.",
+    "en": "100 million links a month is about 40 writes per second; reads are 100 times that, about 4,000 per second, roughly 10,000 at peak. Five years is about 6 billion links × 500 bytes ≈ 3 TB."
+   },
+   "short": {
+    "vi": "Ước lượng",
+    "en": "Estimate"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "a",
+     "show": true
+    },
+    {
+     "id": "s2",
+     "tone": "blue"
+    },
+    {
+     "id": "out",
+     "label": "≈ 40 ghi/s · ≈ 4.000 đọc/s (đỉnh 10k) · ≈ 3 TB / 5 năm"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "API, dữ liệu, tổng quan",
+    "en": "API, data, overview"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Từ hợp đồng tới các khối chính",
+    "en": "From the contract to the main blocks"
+   },
+   "body": {
+    "vi": "`POST /links {url}` → mã; `GET /{code}` → 302. Bảng `code → url, createdAt`. Tổng quan: load balancer → service → cache → database; bộ sinh id cho mã base62.",
+    "en": "`POST /links {url}` → a code; `GET /{code}` → 302. A table `code → url, createdAt`. Overview: load balancer → service → cache → database, plus an id generator for base62 codes."
+   },
+   "short": {
+    "vi": "Thiết kế",
+    "en": "Design"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "b",
+     "show": true
+    },
+    {
+     "id": "c",
+     "show": true
+    },
+    {
+     "id": "s3",
+     "tone": "blue"
+    },
+    {
+     "id": "s4",
+     "tone": "blue"
+    },
+    {
+     "id": "out",
+     "label": "LB → service → Redis → DB   ·   id + base62 → 7 ký tự"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Đào sâu, đánh đổi",
+    "en": "Deep dive, trade-offs"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Tìm điểm nghẽn và nói rõ đã đánh đổi gì",
+    "en": "Find the bottleneck and name the trade-offs"
+   },
+   "body": {
+    "vi": "Điểm nóng là chuyển hướng: cache + CDN, vì link nóng chiếm phần lớn traffic. Đánh đổi: `302` đếm được click nhưng tốn tải hơn `301`; mã từ id tăng dần thì đoán được.",
+    "en": "The hot path is the redirect: a cache and a CDN, because hot links take most of the traffic. Trade-offs: `302` counts clicks but costs more load than `301`; codes from increasing ids are guessable."
+   },
+   "short": {
+    "vi": "Đánh đổi",
+    "en": "Trade-offs"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "d",
+     "show": true
+    },
+    {
+     "id": "e",
+     "show": true
+    },
+    {
+     "id": "s5",
+     "tone": "green"
+    },
+    {
+     "id": "s6",
+     "tone": "green"
+    },
+    {
+     "id": "out",
+     "label": "Cache + CDN cho redirect · click qua hàng đợi · 302 vs 301 · id tuần tự vs ngẫu nhiên",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Nói to suy nghĩ và hỏi lại người phỏng vấn ở mỗi bước.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}

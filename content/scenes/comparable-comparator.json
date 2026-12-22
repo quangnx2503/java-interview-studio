@@ -1,0 +1,323 @@
+{
+ "id": "comparable-comparator",
+ "title": {
+  "vi": "Comparable và Comparator",
+  "en": "Comparable and Comparator"
+ },
+ "level": "Java core",
+ "minutes": 4,
+ "viewBox": [
+  920,
+  440
+ ],
+ "actors": [
+  {
+   "id": "p1",
+   "at": [
+    30,
+    60
+   ],
+   "kind": "cell",
+   "label": "Áo · 200k",
+   "sub": "id 1",
+   "w": 170,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "p2",
+   "at": [
+    30,
+    150
+   ],
+   "kind": "cell",
+   "label": "Mũ · 200k",
+   "sub": "id 2",
+   "w": 170,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "p3",
+   "at": [
+    30,
+    240
+   ],
+   "kind": "cell",
+   "label": "Giày · 150k",
+   "sub": "id 3",
+   "w": 170,
+   "h": 56,
+   "tone": "blue"
+  },
+  {
+   "id": "rule",
+   "at": [
+    330,
+    60
+   ],
+   "kind": "box",
+   "label": "Comparable",
+   "sub": "trong class Product",
+   "w": 240,
+   "h": 90,
+   "tone": "neutral"
+  },
+  {
+   "id": "set",
+   "at": [
+    650,
+    120
+   ],
+   "kind": "box",
+   "label": "TreeSet",
+   "sub": "",
+   "w": 240,
+   "h": 120,
+   "tone": "neutral"
+  },
+  {
+   "id": "code",
+   "at": [
+    30,
+    340
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "neutral",
+   "hidden": true
+  },
+  {
+   "id": "note",
+   "at": [
+    30,
+    390
+   ],
+   "kind": "pill",
+   "label": "",
+   "w": 860,
+   "h": 34,
+   "tone": "yellow",
+   "hidden": true
+  }
+ ],
+ "links": [
+  {
+   "id": "r1",
+   "from": "p1",
+   "to": "rule",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "r2",
+   "from": "p2",
+   "to": "rule",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "r3",
+   "from": "p3",
+   "to": "rule",
+   "hidden": true,
+   "label": ""
+  },
+  {
+   "id": "rs",
+   "from": "rule",
+   "to": "set",
+   "hidden": true,
+   "label": "sắp xếp"
+  }
+ ],
+ "steps": [
+  {
+   "tag": {
+    "vi": "Thứ tự tự nhiên",
+    "en": "Natural order"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Comparable: thứ tự nằm trong class",
+    "en": "Comparable: the order lives in the class"
+   },
+   "body": {
+    "vi": "Class tự cài `Comparable<Product>` và `compareTo`, ví dụ theo id. Mỗi class chỉ có một thứ tự tự nhiên như vậy.",
+    "en": "The class implements `Comparable<Product>` and `compareTo`, for example by id. A class has only one such natural order."
+   },
+   "short": {
+    "vi": "Comparable",
+    "en": "Comparable"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "r1",
+     "show": true
+    },
+    {
+     "id": "r2",
+     "show": true
+    },
+    {
+     "id": "r3",
+     "show": true
+    },
+    {
+     "id": "rs",
+     "show": true
+    },
+    {
+     "id": "rule",
+     "tone": "blue",
+     "sub": "compareTo theo id"
+    },
+    {
+     "id": "set",
+     "sub": "Áo, Mũ, Giày"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "class Product implements Comparable<Product> { public int compareTo(Product o) { return Long.compare(id, o.id); } }"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Thứ tự bên ngoài",
+    "en": "External order"
+   },
+   "tagKind": "idea",
+   "title": {
+    "vi": "Comparator: truyền thứ tự từ bên ngoài",
+    "en": "Comparator: pass the order in from outside"
+   },
+   "body": {
+    "vi": "Cần nhiều cách sắp (theo giá, theo tên) mà không sửa class thì dùng `Comparator`, ghép bằng `comparing(...).thenComparing(...)`.",
+    "en": "For several sort orders (by price, by name) without changing the class, use a `Comparator`, chained with `comparing(...).thenComparing(...)`."
+   },
+   "short": {
+    "vi": "Comparator",
+    "en": "Comparator"
+   },
+   "set": [
+    {
+     "id": "note",
+     "show": false
+    },
+    {
+     "id": "rule",
+     "label": "Comparator",
+     "sub": "comparing(getPrice)",
+     "tone": "purple"
+    },
+    {
+     "id": "set",
+     "sub": "Giày, Áo, Mũ ?"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "new TreeSet<>(Comparator.comparing(Product::getPrice))"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Bẫy",
+    "en": "Trap"
+   },
+   "tagKind": "problem",
+   "title": {
+    "vi": "compare == 0 nghĩa là \"trùng\" với TreeSet",
+    "en": "compare == 0 means \"duplicate\" to a TreeSet"
+   },
+   "body": {
+    "vi": "Áo và Mũ cùng giá 200k, nên comparator trả 0 và `TreeSet` coi là một phần tử: Mũ biến mất khỏi kết quả mà không có lỗi nào.",
+    "en": "The shirt and the hat both cost 200k, so the comparator returns 0 and the `TreeSet` treats them as one element: the hat silently disappears."
+   },
+   "short": {
+    "vi": "Mất phần tử",
+    "en": "Lost element"
+   },
+   "set": [
+    {
+     "id": "code",
+     "show": false
+    },
+    {
+     "id": "p2",
+     "tone": "red",
+     "sub": "bị bỏ (compare = 0)"
+    },
+    {
+     "id": "set",
+     "tone": "red",
+     "sub": "Giày, Áo  (thiếu Mũ)",
+     "delay": 700
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "TreeSet/TreeMap dùng compare thay cho equals.",
+     "tone": "red"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "vi": "Cách sửa",
+    "en": "Fix"
+   },
+   "tagKind": "fix",
+   "title": {
+    "vi": "Thêm tiêu chí phân định",
+    "en": "Add a tie-breaker"
+   },
+   "body": {
+    "vi": "Thêm `thenComparing(Product::getId)` để hai sản phẩm khác nhau không bao giờ ra 0. Với số nguyên, dùng `Integer.compare(a, b)` thay vì `a - b` để không tràn số.",
+    "en": "Add `thenComparing(Product::getId)` so two different products never compare as 0. For ints, use `Integer.compare(a, b)` instead of `a - b` to avoid overflow."
+   },
+   "short": {
+    "vi": "Phân định",
+    "en": "Tie-breaker"
+   },
+   "set": [
+    {
+     "id": "p2",
+     "tone": "green",
+     "sub": "id 2"
+    },
+    {
+     "id": "rule",
+     "sub": "giá, rồi id",
+     "tone": "green"
+    },
+    {
+     "id": "set",
+     "tone": "green",
+     "sub": "Giày, Áo, Mũ"
+    },
+    {
+     "id": "code",
+     "show": true,
+     "label": "Comparator.comparing(Product::getPrice).thenComparing(Product::getId)",
+     "tone": "green"
+    },
+    {
+     "id": "note",
+     "show": true,
+     "label": "Comparator phải nhất quán với equals khi dùng trong Tree.",
+     "tone": "green"
+    }
+   ]
+  }
+ ]
+}
