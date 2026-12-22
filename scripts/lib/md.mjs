@@ -45,20 +45,29 @@ export function render(md) {
       const items = [];
       while (i < lines.length) {
         const m = lines[i].match(/^(\s*)(?:[-*]|\d+\.)\s+(.*)/);
-        if (m) { items.push(m[2]); i++; }
-        else if (/^\s{2,}\S/.test(lines[i]) && items.length) { items[items.length - 1] += ' ' + lines[i].trim(); i++; }
+        if (m) { items.push({ t: m[2], vi: [] }); i++; }
+        else if (/^\s{2,}\S/.test(lines[i]) && items.length) {
+          // An indented "VI: ..." line is the Vietnamese version of the item above it.
+          const cont = lines[i].trim(), last = items[items.length - 1];
+          if (/^VI:\s*/.test(cont)) last.vi.push(cont.replace(/^VI:\s*/, '')); else if (last.vi.length) last.vi[last.vi.length - 1] += ' ' + cont; else last.t += ' ' + cont;
+          i++;
+        }
         else break;
       }
       const tag = ordered ? 'ol' : 'ul';
-      out.push(`<${tag}>` + items.map((t) => `<li>${inline(t.replace(/^\[[ x]\]\s*/, ''))}</li>`).join('') + `</${tag}>`);
+      out.push(`<${tag}>` + items.map(({ t, vi }) => `<li>${inline(t.replace(/^\[[ x]\]\s*/, ''))}${vi.map((v) => `<span class="fu-vi" lang="vi">${inline(v)}</span>`).join('')}</li>`).join('') + `</${tag}>`);
       continue;
     }
     const buf = [];
     while (i < lines.length && lines[i].trim() && !/^(```|\||\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])) buf.push(lines[i++]);
     if (!buf.length) { buf.push(lines[i++]); }
     const para = buf.join(' ');
-    const isAnswer = /^\*["“].*["”]\*$/.test(para.trim());
-    out.push(isAnswer ? `<p class="answer" lang="en">${inline(para)}</p>` : `<p>${inline(para)}</p>`);
+    const p = para.trim();
+    // "*"..."*" is the English model answer, "**Trả lời:**" its Vietnamese version, "**Q:**" the question in English.
+    if (/^\*["“].*["”]\*$/.test(p)) out.push(`<p class="answer" lang="en">${inline(para)}</p>`);
+    else if (/^\*\*Trả lời:\*\*/.test(p)) out.push(`<p class="answer answer-vi" lang="vi">${inline(para)}</p>`);
+    else if (/^\*\*Q:\*\*/.test(p)) out.push(`<p class="q-en" lang="en">${inline(para)}</p>`);
+    else out.push(`<p>${inline(para)}</p>`);
   }
   return out.join('\n');
 }

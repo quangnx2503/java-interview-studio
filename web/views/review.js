@@ -7,7 +7,7 @@ export async function review(el, [mode], api) {
   const deep = mode === 'deep';
   const all = await api.getCards();
   const items = deep
-    ? all.flatMap((c) => c.followUps.map((f, n) => ({ id: `${c.id}#${n}`, card: c, q: f.q, a: f.a })))
+    ? all.flatMap((c) => c.followUps.map((f, n) => ({ id: `${c.id}#${n}`, card: c, q: f.q, a: f.a, vi: f.vi })))
     : all.filter((c) => c.answerEn);
   const { queue } = await api.queue(deep ? 'deep' : 'card', items, 10);
   const tabs = `<nav class="mode-tabs" aria-label="Chế độ ôn tập"><a href="#/review" ${deep ? '' : 'aria-current="page"'}>Thẻ</a><a href="#/review/deep" ${deep ? 'aria-current="page"' : ''}>Đào sâu <small>${items.length} câu</small></a></nav>`;
@@ -17,8 +17,8 @@ export async function review(el, [mode], api) {
     if (i >= queue.length) return done();
     const c = queue[i];
     const head = deep
-      ? `<div class="meta">Câu ${i + 1}/${queue.length} · Thẻ: ${esc(c.card.title)} · Space hiện đáp án, 1-4 chấm điểm</div><h2 lang="en">${md(c.q)}</h2><div id="back" hidden><div class="answer" lang="en">${md(c.a)}</div><p><a class="btn small ghost" href="#/learn/${c.card.id}">Mở thẻ gốc</a></p></div>`
-      : `<div class="meta">Thẻ ${i + 1}/${queue.length} · Phím Space hiện đáp án, 1-4 chấm điểm</div><h2>${esc(c.title)}</h2><div id="back" hidden>${c.html}</div>`;
+      ? `<div class="meta">Câu ${i + 1}/${queue.length} · Thẻ: ${esc(c.card.title)} · Space hiện đáp án, 1-4 chấm điểm</div><h2 lang="en">${md(c.q)}</h2><div id="back" hidden><div class="answer" lang="en">${md(c.a)}</div>${c.vi ? `<p class="answer-vi" lang="vi">${md(c.vi)}</p>` : ''}<p><a class="btn small ghost" href="#/learn/${c.card.id}">Mở thẻ gốc</a></p></div>`
+      : `<div class="meta">Thẻ ${i + 1}/${queue.length} · Phím Space hiện đáp án, 1-4 chấm điểm</div><h2>${esc(c.title)}</h2>${c.questionEn ? `<p class="q-en" lang="en">${esc(c.questionEn)}</p>` : ''}<div id="back" hidden>${c.html}</div>`;
     el.innerHTML = `<div class="stage">${tabs}<div class="flash" id="fl">${head}
       <button class="btn" id="show">Hiện đáp án</button>
       <div class="grades" id="gr" hidden>${LABELS.map(([t, s], n) => `<button class="btn" data-g="${n}">${n + 1}. ${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div></div></div>`;

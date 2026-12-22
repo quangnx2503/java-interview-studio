@@ -48,7 +48,7 @@ function run(el, picked, api) {
     if (i >= picked.length) return finish();
     const c = picked[i]; shown = false;
     el.innerHTML = `<div class="stage"><div class="flash"><div class="meta">Câu ${i + 1}/${picked.length} · còn <b id="clock">${mmss(left)}</b></div>
-      <h2>${esc(c.title)}</h2>
+      <h2>${esc(c.title)}</h2>${c.questionEn ? `<p class="q-en" lang="en">${esc(c.questionEn)}</p>` : ''}
       <textarea id="ans" rows="5" placeholder="Nói to hoặc gõ ý chính của bạn ở đây (không bắt buộc)" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text)"></textarea>
       <button class="btn" id="rev">Xem đáp án mẫu</button>
       <div id="back" hidden>${c.html}</div>

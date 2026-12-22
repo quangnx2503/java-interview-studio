@@ -104,9 +104,12 @@ for (const c of chapters) {
     let md = k.lines.join('\n').trim();
     if (isPublic) {
       if (PERSONAL_TEXT.test(k.title)) { dropped.push(`card: ${k.title}`); continue; }
-      // Remove only the paragraphs that carry personal/project details.
-      const kept = md.split(/\n{2,}/).filter((para) => !PERSONAL_TEXT.test(para));
-      if (kept.length !== md.split(/\n{2,}/).length) dropped.push(`paragraphs in: ${k.title}`);
+      // Remove only the paragraphs that carry personal/project details. A Vietnamese answer
+      // ("**Trả lời:**") goes with the paragraph after it, so it is dropped when that one is.
+      const paras = md.split(/\n{2,}/);
+      const kept = paras.filter((para, n) => !PERSONAL_TEXT.test(para)
+        && !(/^\*\*Trả lời:\*\*/.test(para.trim()) && paras[n + 1] && PERSONAL_TEXT.test(paras[n + 1])));
+      if (kept.length !== paras.length) dropped.push(`paragraphs in: ${k.title}`);
       md = kept.join('\n\n').trim();
     }
     let id = slug(k.title);
@@ -117,10 +120,16 @@ for (const c of chapters) {
     // English model answers are the italic paragraphs that start with a quote.
     const answers = [...md.matchAll(/^\*["“”](.+?)["“”]\*\s*$/gm)].map((m) => m[1]);
     const answerEn = answers[0] ?? '';
-    const followUps = [...md.matchAll(/^- \*(.+?)\*\s*→\s*(.+)$/gm)].map((m) => ({ q: m[1], a: m[2] }));
+    // "**Q:** ..." is the question in English, "**Trả lời:** ..." the Vietnamese model answer.
+    const questionEn = (md.match(/^\*\*Q:\*\*\s*(.+)$/m) || [])[1]?.trim() ?? '';
+    const answerVi = (md.match(/^\*\*Trả lời:\*\*\s*(.+)$/m) || [])[1]?.trim() ?? '';
+    // A follow-up may be followed by an indented "VI: ..." line with its Vietnamese answer.
+    const followUps = [...md.matchAll(/^- \*(.+?)\*\s*→\s*(.+)$(?:\n[ \t]{2,}VI:\s*(.+)$)?/gm)]
+      .map((m) => ({ q: m[1], a: m[2], ...(m[3] ? { vi: m[3].trim() } : {}) }));
     const code = [...md.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => ({ lang: m[1] || 'text', code: m[2].trimEnd() }));
     cards.push({
       id, chapter: cid, title: k.title, answerEn, followUps,
+      ...(questionEn ? { questionEn } : {}), ...(answerVi ? { answerVi } : {}),
       hasCode: code.length > 0, hasTable: /^\|/m.test(md),
       ...(w ? { wwh: w } : {}),
       html: wwhHtml + render(md), text: md.replace(/[`*#|>\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000),
@@ -156,6 +165,8 @@ if (dropped.length) console.log('dropped:\n  ' + dropped.join('\n  '));
 const noAnswer = cards.filter((c) => !c.answerEn).length;
 console.log(`deep follow-ups added from extra: ${deepenCount}; total follow-ups: ${cards.reduce((n, c) => n + c.followUps.length, 0)}`);
 console.log(`cards with English model answer: ${cards.length - noAnswer}`);
+const allFu = cards.flatMap((c) => c.followUps);
+console.log(`cards with English question: ${cards.filter((c) => c.questionEn).length}; with Vietnamese answer: ${cards.filter((c) => c.answerVi).length}; follow-ups with Vietnamese: ${allFu.filter((f) => f.vi).length}/${allFu.length}`);
 const noWwh = cards.filter((c) => !c.wwh).map((c) => c.id);
 console.log(`cards with what/how/why: ${cards.length - noWwh.length}/${cards.length}`);
 if (process.argv.includes('--list-missing-wwh')) console.log(noWwh.join('\n'));
