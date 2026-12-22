@@ -46,6 +46,11 @@ let deepenText = '';
 // shown as a what/how/why box at the top of the card.
 const wwh = new Map();
 const WWH_KEYS = { 'Là gì': 'what', 'Thế nào': 'how', 'Vì sao': 'why' };
+// scenarios.md: "### <card id>" blocks with "- **Tình huống:** …" (VI problem), "- **Problem:** …" (EN),
+// "- **Cách xử lý:** …" (VI solution) and "- **Solution:** …" (EN). Shown as a "Tình huống thực tế" box
+// under the what/how/why box, and added to the card's follow-ups so Review → Đào sâu practises it.
+const scenarios = new Map();
+const SC_KEYS = { 'Tình huống': 'qVi', 'Problem': 'q', 'Cách xử lý': 'aVi', 'Solution': 'a' };
 // A block title may be a card title, its id, or "<chapter id>-<card id>" for cards with duplicate titles.
 const findCard = (key) => {
   for (const c of chapters) for (const k of c.cards) if (k.title === key || slug(k.title) === key) return k;
@@ -61,6 +66,13 @@ if (existsSync(extraDir)) {
         for (const m of b.lines.join('\n').matchAll(/^- \*\*(Là gì|Thế nào|Vì sao):\*\*\s*(.+)$/gm)) v[WWH_KEYS[m[1]]] = m[2].trim();
         if (!v.what || !v.how || !v.why) console.warn(`wwh: "${b.title}" is missing a line`);
         wwh.set(b.title, v);
+      }
+    } else if (f === 'scenarios.md') {
+      for (const b of parse('## x\n' + text)[0].cards) {
+        const v = {};
+        for (const m of b.lines.join('\n').matchAll(/^- \*\*(Tình huống|Problem|Cách xử lý|Solution):\*\*\s*(.+)$/gm)) v[SC_KEYS[m[1]]] = m[2].trim();
+        if (!v.qVi || !v.q || !v.aVi || !v.a) console.warn(`scenario: "${b.title}" is missing a line`);
+        scenarios.set(b.title, v);
       }
     } else if (f === 'deepen.md') {
       deepenText = text;
@@ -89,6 +101,7 @@ if (existsSync(extraDir)) {
 
 const used = new Set();
 const wwhUsed = new Set();
+const scUsed = new Set();
 const cards = [];
 const chapterMeta = [];
 const dropped = [];
@@ -117,6 +130,9 @@ for (const c of chapters) {
     used.add(id);
     const w = wwh.get(id); if (w) wwhUsed.add(id);
     const wwhHtml = w ? `<dl class="wwh">${[['what', 'Là gì'], ['how', 'Thế nào'], ['why', 'Vì sao']].map(([k, l]) => `<div class="wwh-${k}"><dt>${l}</dt><dd>${inline(w[k] || '')}</dd></div>`).join('')}</dl>\n` : '';
+    let sc = scenarios.get(id); if (sc) scUsed.add(id);
+    if (sc && isPublic && PERSONAL_TEXT.test(Object.values(sc).join(' '))) { dropped.push(`scenario: ${k.title}`); sc = null; }
+    const scHtml = sc ? `<section class="scenario"><h3>Tình huống thực tế</h3><p class="sc-q" lang="vi">${inline(sc.qVi || '')}</p><p class="sc-q-en" lang="en">${inline(sc.q || '')}</p><details class="sc-a"><summary>Xem cách xử lý</summary><p lang="vi">${inline(sc.aVi || '')}</p><p class="sc-a-en" lang="en">${inline(sc.a || '')}</p></details></section>\n` : '';
     // English model answers are the italic paragraphs that start with a quote.
     const answers = [...md.matchAll(/^\*["“”](.+?)["“”]\*\s*$/gm)].map((m) => m[1]);
     const answerEn = answers[0] ?? '';
@@ -126,13 +142,14 @@ for (const c of chapters) {
     // A follow-up may be followed by an indented "VI: ..." line with its Vietnamese answer.
     const followUps = [...md.matchAll(/^- \*(.+?)\*\s*→\s*(.+)$(?:\n[ \t]{2,}VI:\s*(.+)$)?/gm)]
       .map((m) => ({ q: m[1], a: m[2], ...(m[3] ? { vi: m[3].trim() } : {}) }));
+    if (sc) followUps.push({ q: sc.q, a: sc.a, vi: sc.aVi, scenario: true });
     const code = [...md.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => ({ lang: m[1] || 'text', code: m[2].trimEnd() }));
     cards.push({
       id, chapter: cid, title: k.title, answerEn, followUps,
       ...(questionEn ? { questionEn } : {}), ...(answerVi ? { answerVi } : {}),
       hasCode: code.length > 0, hasTable: /^\|/m.test(md),
-      ...(w ? { wwh: w } : {}),
-      html: wwhHtml + render(md), text: md.replace(/[`*#|>\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000),
+      ...(w ? { wwh: w } : {}), ...(sc ? { scenario: sc } : {}),
+      html: wwhHtml + scHtml + render(md), text: md.replace(/[`*#|>\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000),
     });
   }
 }
@@ -170,4 +187,6 @@ console.log(`cards with English question: ${cards.filter((c) => c.questionEn).le
 const noWwh = cards.filter((c) => !c.wwh).map((c) => c.id);
 console.log(`cards with what/how/why: ${cards.length - noWwh.length}/${cards.length}`);
 if (process.argv.includes('--list-missing-wwh')) console.log(noWwh.join('\n'));
+console.log(`cards with scenario: ${cards.filter((c) => c.scenario).length}/${cards.length}`);
+if (!isPublic) for (const k of scenarios.keys()) if (!scUsed.has(k)) console.warn(`scenario: no card with id "${k}"`);
 if (!isPublic) for (const k of wwh.keys()) if (!wwhUsed.has(k)) console.warn(`wwh: no card with id "${k}"`);
